@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.dustmoteattic",
   "appName": "Dustmote Attic",
   "webDir": "www",
-  "backgroundColor": "#22263b",
+  "backgroundColor": "#2a1d1a",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#22263b"
+    "backgroundColor": "#2a1d1a"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#c9463d"
     }
   }
 }

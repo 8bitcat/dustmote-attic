@@ -67,6 +67,17 @@
 	<true/>
 	<key>UIStatusBarHidden</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.eightbitcat.dustmoteattic</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>dustmote</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
