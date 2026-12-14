@@ -12,3 +12,6 @@
 - 2026-12-14: Erbjudandena kommer tidigast i rum 3. Förstoringsglaset visas från rum 3, Husnyckeln vid den fjärde dörren och Nattlampan när tiden tar slut i nattläget från rum 3. Varje erbjudande visas en gång.
 - 2026-12-14: Servern dustmote.8bitcat.io är driftsatt (Cloudflare gratisnivå, ingen ny kostnad). Kompis-pushen lyder «{namn} hittade allt i dagens rum på m:ss». Servertestet är godkänt.
 - 2026-12-14: Ny ikon: ett förstoringsglas över en gyllene nyckel på en dammig vind med ett ljusstreck. Den är ritad i kod med spelets egen nyckel-sprite, utan alfakanal.
+- 2026-12-14: 1.0 (1) är inskickad till App Review med de tre köpen i samma inskick (reviewSubmission 4cb3a7aa-e42d-427b-91ed-337b08c8ae1e). Den släpps automatiskt när den godkänts (AFTER_APPROVAL). Regeln är att inte fråga Carl före inskick.
+- 2026-12-14: 1.0 skickades in med spelets syntljud. AI-musiken och AI-ljuden ligger i grafikkortets kö (job-000051, rad 35, ai-ljud/dm_kedja.sh) och släpps som självuppdatering (tools/slapp.mjs) efter godkännandet, som Frostline gjorde. Det är rekommenderat val, eftersom kön har många timmar kvar.
+- 2026-12-14: Grafiken är gjord med egna skript i koden (js/sprites.js, js/room.js, tools/ikon.html), inte med AI-bilder. Spelet finns på engelska och svenska. Fler språk (15) kommer i nästa uppdatering.
