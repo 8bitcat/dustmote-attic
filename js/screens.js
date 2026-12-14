@@ -5,7 +5,7 @@ import { V, PAL, rect, panel, spr, sprite, glow, dust, rnd, icon, mix, BAYER, di
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, setLang } from './i18n.js';
+import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
 import { ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH } from './data.js';
 import {
@@ -170,10 +170,12 @@ M.roomcard = (c, d) => {
     panel(c, r.x, y, r.w, h, open ? 'paper' : 'dark', false);
     icon(c, open ? m.icon : 'lock', r.x + 3, y + 3);
     text(c, L(m.name), r.x + 22, y + 4, { color: open ? PAL.re2 : PAL.ink4 });
-    para(c, open ? L(m.about) : L(['Clear {0} first.', 'Klara {0} först.'], L(MODES[mi - 1].name).toLowerCase()), r.x + 22, y + 15, r.w - 82, { color: open ? PAL.ink3 : PAL.ink4 });
+    // knappen växer med texten (längre ord på andra språk), beskrivningen får det som blir över
+    const lbl = st ? L(['Again', 'Igen']) : L(['Play', 'Spela']), bw = open ? Math.max(54, textW(lbl) + 12) : 54;
+    para(c, open ? L(m.about) : L(['Clear {0} first.', 'Klara {0} först.'], L(MODES[mi - 1].name).toLowerCase()), r.x + 22, y + 15, r.w - 28 - bw, { color: open ? PAL.ink3 : PAL.ink4 });
     if (open) {
       stars(c, st, r.x + r.w - 58, y + 4);
-      button(c, r.x + r.w - 58, y + 14, 54, 19, st ? L(['Again', 'Igen']) : L(['Play', 'Spela']), () => { G.close(); startRoom(i, m.id); }, { kind: st ? 'teal' : 'red' });
+      button(c, r.x + r.w - 4 - bw, y + 14, bw, 19, lbl, () => { G.close(); startRoom(i, m.id); }, { kind: st ? 'teal' : 'red' });
     }
     y += h + 3;
   });
@@ -224,7 +226,7 @@ M.timeup = (c, d) => {
 M.letter = (c, d) => {
   const i = d.i;
   const close = () => { G.close(); music(G.screen === 'room' ? 'rum' : 'meny'); };
-  const nl = wrap(L(LETTERS[i]), 228).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
+  const lw = Math.min(236, V.cw - 8) - 20, nl = wrap(L(LETTERS[i]), lw).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
   rect(c, r.x - 2, r.y - 2, r.w + 4, r.h + 4, PAL.pa0); rect(c, r.x - 2, r.y - 2, r.w + 4, 1, PAL.pa2);
   spr(c, 'ottilia', r.x + 2, r.y + 2, { scale: 2 });
   text(c, L(['From Aunt Ottilia', 'Från faster Ottilia']), r.x + 44, r.y + 6, { color: PAL.re2 });
@@ -278,12 +280,14 @@ M.streak = (c) => {
 
 // ---------- dagens gåva: sju kort ----------
 M.gift = (c) => {
-  const r = modal(c, 236, 236, L(["Today's gift", 'Dagens gåva']), G.close);
-  para(c, L(['One gift for every day you visit. Missing a day never takes anything away.', 'En gåva för varje dag du kommer. En missad dag tar aldrig bort något.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
+  const intro = L(['One gift for every day you visit. Missing a day never takes anything away.', 'En gåva för varje dag du kommer. En missad dag tar aldrig bort något.']);
+  const ni = wrap(intro, Math.min(236, V.cw - 8) - 22).length, gy = Math.max(28, ni * LINE + 6);
+  const r = modal(c, 236, 208 + gy, L(["Today's gift", 'Dagens gåva']), G.close);
+  para(c, intro, r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
   const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7;
   GIFTS.forEach((gf, i) => {
     const big = i === 6, col = big ? 2 : i % 4, row = big ? 1 : Math.floor(i / 4);
-    const x = r.x + col * (cw + 4), y = r.y + 28 + row * (ch + 6), w = big ? cw * 2 + 4 : cw;
+    const x = r.x + col * (cw + 4), y = r.y + gy + row * (ch + 6), w = big ? cw * 2 + 4 : cw;
     const took = i < cur || (i === cur && !giftReady()), now = i === cur && giftReady();
     panel(c, x, y, w, ch, now ? 'brass' : took ? 'dark' : 'paper', now);
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.ink4 : PAL.ink3 });
@@ -322,15 +326,17 @@ function friendsToday() {
 }
 M.dagens = (c) => {
   const d = dailyRoom(), rec = S.daily[d.date] || {};
-  const r = modal(c, 240, 244, L(["Daily room #{0}", 'Dagens rum #{0}'], d.n), G.close);
+  const sub = rec.done ? L(['Best today: {0}', 'Bäst i dag: {0}'], fmtS(rec.best)) : L(['Same room and list for everyone today.', 'Samma rum och lista för alla i dag.']);
+  const ns = wrap(sub, Math.min(240, V.cw - 8) - 18 - 34).length;
+  const r = modal(c, 240, 244 + (ns - 1) * LINE, L(["Daily room #{0}", 'Dagens rum #{0}'], d.n), G.close);
   let y = r.y;
   c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 52, PAL.ink1); c.drawImage(preview(d.room), 0, 70, RW, 100, r.x, y, r.w, 50); c.restore();
   rect(c, r.x, y + 38, r.w, 12, 'rgba(22,15,13,0.75)');
   text(c, `${L(ROOMS[d.room].name)} · ${L(MODES.find((m) => m.id === d.mode).name)}`, r.x + r.w / 2, y + 40, { align: 'c', color: PAL.pa0 });
   y += 56;
   stars(c, rec.stars | 0, r.x + 2, y + 2);
-  text(c, rec.done ? L(['Best today: {0}', 'Bäst i dag: {0}'], fmtS(rec.best)) : L(['Same room and list for everyone today.', 'Samma rum och lista för alla i dag.']), r.x + 32, y + 2, { color: PAL.ink1 });
-  y += 14;
+  para(c, sub, r.x + 32, y + 2, r.w - 34, { color: PAL.ink1 });
+  y += 14 + (ns - 1) * LINE;
   const bw = rec.done ? (r.w - 6) / 2 : r.w;
   button(c, r.x, y, bw, 24, rec.done ? L(['Search again', 'Leta igen']) : L(['SEARCH · +3 keys', 'LETA · +3 nycklar']), () => { G.close(); startRoom(d.room, d.mode, { daily: true, seed: d.seed }); }, { kind: 'red', icon: 'play' });
   if (rec.done) button(c, r.x + bw + 6, y, bw, 24, L(['Share', 'Dela']), () => shareResult({ n: d.n, stars: rec.stars | 0, secs: rec.best }), { kind: 'teal', icon: 'share' });
@@ -450,7 +456,8 @@ M.settings = (c) => {
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 23;
-  toggle(c, r.x + 2, y, r.w - 4, 'Svenska', LANG === 'sv', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += 28;
+  icon(c, 'language', r.x + 2, y + 2); text(c, L(['Language', 'Språk']), r.x + 22, y + 6, { color: PAL.ink1 });
+  { const lw = Math.max(64, textW(langName()) + 16); button(c, r.x + r.w - 2 - lw, y + 1, lw, 18, langName(), () => { G.modal = 'lang'; }, { kind: 'paper' }); } y += 28;
   const b = (label, ic, fn, kind = 'paper') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 27; };
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.modal = 'more'; G.st8('fler_spel'); }, 'green');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.modal = null; G.queue = []; startRoom(0, 'dag', { guide: true }); }, 'teal');
@@ -466,6 +473,16 @@ M.settings = (c) => {
   button(c, r.x + half + 4, y, half, 22, 'Support', () => openUrl(WEB + 'support.html'), { kind: 'paper', icon: 'info' });
   text(c, `Dustmote Attic ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 10, { align: 'c', color: PAL.ink4 });
   text(c, '8bitcat', r.x + r.w / 2, r.y + r.h - 21, { align: 'c', color: PAL.ink4 });
+};
+
+// ---------- språkvalet: de 15 språken, ett tryck byter och laddar om ----------
+M.lang = (c) => {
+  const r = modal(c, 220, 30 + Math.ceil(LANGS.length / 2) * 24, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
+  const half = (r.w - 4) / 2;
+  LANGS.forEach(([id, name], k) => {
+    const x = r.x + (k % 2) * (half + 4), y = r.y + Math.floor(k / 2) * 24;
+    button(c, x, y, half, 20, name, () => setLang(id), { kind: id === LANG ? 'red' : 'paper' });
+  });
 };
 
 // ---------- fler spel ----------

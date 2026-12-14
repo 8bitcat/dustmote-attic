@@ -45,9 +45,43 @@ const G = {
   '♥': '.#.#./#####/#####/.###./..#../...../.....', '♪': '..##/..#./..#./..#./###./###./....', '→': '...../..#../...#./#####/...#./..#../.....',
   '✓': '...../....#/...#./#.#../.#.../...../.....', '✗': '...../#...#/.#.#./..#../.#.#./#...#/.....', '●': '..../.##./####/####/.##./..../....',
 };
+// ---------- bokstäver med accenter för de 15 språken: grundbokstaven + ett märke ovanför eller under ----------
+// Gemener har två tomma rader överst, där märket ritas. Versaler trycks ihop till fem rader (rad 0, 2, 3, 5, 6) under
+// märket, som É ovan. Cedilj och ogonek ritas i underhänget (rad 7–8).
+Object.assign(G, {
+  ı: './././#/#/#/#', ß: '.##./#..#/#..#/#.#./#..#/#..#/#.#.', æ: '...../...../.####/..#.#/.####/#.#../.####',
+  Æ: '.####/#.#../#.#../#####/#.#../#.#../#.###', œ: '...../...../.####/#.#.#/#.###/#.#../.####',
+  Œ: '.####/#.#../#.#../#.###/#.#../#.#../.####', ø: '..../...#/.##./#.##/##.#/.##./#...',
+  Ø: '.##./#.##/#.##/##.#/##.#/##.#/.##.', Ł: '#.../#.../#.#./##../#.../#.../####',
+  '¿': '.#../..../.#../.#../#.../#..#/.##.', '¡': '#/./#/#/#/#/#',
+});
+const MARK = { '̀': ['#.', '.#'], '́': ['.#', '#.'], '̂': ['.#.', '#.#'], '̃': ['.#.#', '#.#.'], '̈': ['#..#', '....'],
+  '̇': ['#', '.'], '̆': ['#..#', '.##.'], '̌': ['#.#', '.#.'], '̊': ['.##.', '.##.'] };
+const BELOW = { '̧': ['.#', '#.'], '̨': ['.#', '..#'] };
+const WIDE_I = ['...', '...', '.#.', '.#.', '.#.', '.#.', '.#.'];
+function compose(ch) {
+  const d = ch.normalize('NFD'), base = d[0], m = d.slice(1);
+  if (!m || m.length !== 1 || !G[base]) return null;
+  const rows0 = base === 'i' && MARK[m] ? WIDE_I : G[base].split('/'), w = Math.max(...rows0.map((r) => r.length));
+  const pad = (p) => { const s = (p.length >= w ? p.slice(0, w) : '.'.repeat(Math.floor((w - p.length) / 2)) + p); return s.padEnd(w, '.'); };
+  let rows = rows0.map((r) => r.padEnd(w, '.'));
+  if (MARK[m]) {
+    const mk = m === '̈' && w >= 3 ? ['#' + '.'.repeat(w - 2) + '#', '.'.repeat(w)] : MARK[m];
+    if (/[A-Z]/.test(base)) rows = [pad(mk[0]), pad(mk[1]), ...[0, 2, 3, 5, 6].map((i) => rows[i]), ...rows.slice(7)];
+    else { rows = rows.slice(); rows[0] = pad(mk[0]); rows[1] = pad(mk[1]); }
+  } else if (BELOW[m]) {
+    while (rows.length < 9) rows.push('.'.repeat(w));
+    const b = BELOW[m], at = m === '̨' ? w - b[1].length : Math.floor((w - 2) / 2);
+    rows[7] = ('.'.repeat(Math.max(0, at)) + b[0]).padEnd(w, '.').slice(0, w); rows[8] = ('.'.repeat(Math.max(0, at)) + b[1]).padEnd(w, '.').slice(0, w);
+  } else return null;
+  return rows.join('/');
+}
+for (const ch of 'àáâãçèêëìíîïñòóôõùúûÿąćęńśźżğşčřšžýůőűÀÁÂÃÇÈÊËÌÍÎÏÑÒÓÔÕÙÚÛÜĄĆĘŃŚŹŻĞŞİČŘŠŽÝ') if (!G[ch]) { const g = compose(ch); if (g) G[ch] = g; }
 const ROWS = 9;
 const glyphs = {};
 let atlasW = 0;
+// okänt tecken: grundbokstaven utan accent (ş → s), annars ?
+const gl = (ch) => glyphs[ch] || glyphs[ch.normalize('NFD')[0]] || glyphs['?'];
 for (const [ch, def] of Object.entries(G)) {
   const rows = def.split('/'), w = Math.max(...rows.map((r) => r.length));
   glyphs[ch] = { w, rows, x: atlasW };
@@ -66,17 +100,17 @@ function atlas(color) {
 }
 export const LINE = 11;
 // finns alla tecken i typsnittet? (priser från App Store kan ha valutatecken vi inte ritat)
-export const known = (s) => [...String(s)].every((ch) => ch === ' ' || glyphs[ch]);
+export const known = (s) => [...String(s)].every((ch) => ch === ' ' || glyphs[ch] || glyphs[ch.normalize('NFD')[0]]);
 export function textW(s, scale = 1) {
   let w = 0;
-  for (const ch of String(s)) w += (ch === ' ' ? SPACE : (glyphs[ch] || glyphs['?']).w + 1);
+  for (const ch of String(s)) w += (ch === ' ' ? SPACE : gl(ch).w + 1);
   return Math.max(0, w - 1) * scale;
 }
 function raw(c, s, x, y, color, scale) {
   const a = atlas(color);
   for (const ch of String(s)) {
     if (ch === ' ') { x += SPACE * scale; continue; }
-    const g = glyphs[ch] || glyphs['?'];
+    const g = gl(ch);
     c.drawImage(a, g.x, 0, g.w, ROWS, x, y, g.w * scale, ROWS * scale);
     x += (g.w + 1) * scale;
   }

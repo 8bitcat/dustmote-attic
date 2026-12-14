@@ -34,8 +34,10 @@ for (let i = 0; i < 6; i++) await findOne(0);
 await pg.waitForTimeout(1800); await shot('resultat');
 await ev(() => { const G = window.__dm.G; G.close(); }); await shot('brev');
 await ev(() => { const G = window.__dm.G; G.modal = null; G.queue = []; window.__dm.goHome(); }); await shot('huset');
-for (const m of ['roomcard', 'gift', 'dagens', 'shop', 'friends', 'settings', 'more', 'book', 'streak', 'notis', 'timeup', 'pause']) { await ev((k) => { const G = window.__dm.G; G.modal = k; G.mdata = k === 'roomcard' ? { i: 0 } : k === 'timeup' ? { found: 6 } : {}; }, m); await pg.waitForTimeout(m === 'friends' || m === 'more' || m === 'dagens' ? 900 : 120); await shot('ruta-' + m); }
+for (const m of ['roomcard', 'gift', 'dagens', 'shop', 'friends', 'settings', 'lang', 'more', 'book', 'streak', 'notis', 'timeup', 'pause']) { await ev((k) => { const G = window.__dm.G; G.modal = k; G.mdata = k === 'roomcard' ? { i: 0 } : k === 'timeup' ? { found: 6 } : {}; }, m); await pg.waitForTimeout(m === 'friends' || m === 'more' || m === 'dagens' ? 900 : 120); await shot('ruta-' + m); }
 await ev(() => { window.__dm.G.modal = null; });
 for (const [room, mode] of [[1, 'natt'], [4, 'skugga'], [9, 'ord'], [11, 'dag']]) { await ev(([r, md]) => { window.__dm.startRoom(r, md); }, [room, mode]); await pg.waitForTimeout(400); await shot(`rum-${room}-${mode}`); }
+const ofl = await pg.evaluate(() => [...(globalThis.__ofl || [])]);
+console.log(ofl.length ? 'TEXT FÅR INTE PLATS:\n  ' + ofl.join('\n  ') : 'alla knapptexter får plats');
 console.log(errs.length ? 'FEL:\n' + errs.join('\n') : 'inga fel i konsolen', '·', n.i, 'bilder');
 await br.close(); process.exit(0);

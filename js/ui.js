@@ -91,6 +91,7 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   if (K.gloss && !o.disabled) { rect(c, x + 3, y + 2 + dy, Math.max(2, Math.round((w - 6) * 0.4)), 1, PAL.white); }
   if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 3, y + 3 + dy); rivet(c, x + w - 5, y + 3 + dy); }
   const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
+  if (tw > w - 6) (globalThis.__ofl ||= new Set()).add(`${label} (${tw}>${w - 6})`); // testet (tools/shot.mjs) listar texter som inte får plats
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
   if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: o.disabled ? PAL.ink4 : K.ink });
   if (o.dot) dot(c, x + w - 5, y - 2);
