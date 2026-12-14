@@ -1,0 +1,48 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="game"></canvas><canvas id="ut"></canvas>
+<script type="module">
+// Appikonen och startbilden ritas med spelets egna sprites (tools/ikon.mjs sparar dem).
+// Ikonen: tornets topp i soluppgång, den gyllene klockan som lyser och Wren som flyger med den röda draken.
+import { PAL, rect, disc, sprite, rnd, sky, glow, mix } from '../js/gfx.js';
+const ut = document.getElementById('ut');
+function ikon() {
+  const S = 128, k = document.createElement('canvas'); k.width = k.height = S; const c = k.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  sky(c, 0, 0, S, S, ['#f6b98a', '#f2d3a8', '#f4ecd6']);
+  // solen och moln
+  glow(c, 100, 30, 30, PAL.lamp, 1.4); disc(c, 100, 30, 13, '#ffe9a8'); disc(c, 100, 30, 11, '#fff4cf');
+  for (const [x, y] of [[14, 22], [34, 14], [86, 58]]) { disc(c, x, y, 6, PAL.cream0); disc(c, x + 7, y - 2, 7, PAL.cream0); disc(c, x + 14, y, 5, PAL.cream0); }
+  // tornet: stenpelare nere till vänster med klocktornets tak
+  const tx = 14, tw = 60, top = 78;
+  rect(c, tx - 1, top, tw + 2, S - top, PAL.ink0);
+  rect(c, tx, top + 1, tw, S - top, '#6b7fa3');
+  for (let y = top + 8, row = 0; y < S; y += 8, row++) { rect(c, tx, y, tw, 1, '#525f82'); for (let x = tx + (row % 2 ? 6 : 14); x < tx + tw; x += 16) rect(c, x, y - 7, 1, 7, '#525f82'); }
+  // klockvalvet
+  rect(c, tx + 14, top + 6, 32, 30, PAL.ink0); rect(c, tx + 16, top + 8, 28, 28, '#22263b'); disc(c, tx + 30, top + 21, 12, '#5a4a3a'); disc(c, tx + 30, top + 21, 10, '#f4ecd6');
+  const bell = sprite('bell', 1, { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 });
+  c.drawImage(bell, tx + 30 - bell.width, top + 10, bell.width * 2, bell.height * 2);
+  // taket
+  for (let i = 0; i < 18; i++) rect(c, tx - 4 + i * 2, top - i, tw + 8 - i * 4, 1, i === 0 ? PAL.ink0 : mix('#d9483b', '#a5302a', i / 18));
+  rect(c, tx + tw / 2 - 1, top - 26, 2, 9, PAL.ink0); rect(c, tx + tw / 2 - 4, top - 27, 8, 3, PAL.gold1);
+  // draken och Wren
+  const kite = sprite('kite', 0, { X: '#d9483b', O: '#f4ecd6' }), wren = sprite('wren', 3);
+  const kx = 78, ky = 16;
+  for (let i = 0; i < 12; i++) rect(c, kx + 10 - i * 3, ky + 26 + i * 3 + Math.round(Math.sin(i) * 2), 3, 3, i % 2 ? '#f4ecd6' : '#d9483b');
+  c.strokeStyle = PAL.ink1; c.lineWidth = 1; c.beginPath(); c.moveTo(kx + 13.5, ky + 26); c.lineTo(kx + 21.5, ky + 54); c.stroke();
+  c.drawImage(kite, kx, ky, kite.width * 2, kite.height * 2);
+  c.drawImage(wren, kx + 10, ky + 46, wren.width * 2.5, wren.height * 2.5);
+  // fjädrar
+  const fe = sprite('feather', 0);
+  for (const [x, y] of [[112, 94], [86, 104]]) c.drawImage(fe, x, y, fe.width * 2, fe.height * 2);
+  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024);
+  return ut.toDataURL('image/png');
+}
+function splash() {
+  const S = 2732; ut.width = ut.height = S; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#22263b'; g.fillRect(0, 0, S, S);
+  const kite = sprite('kite', 0, { X: '#d9483b', O: '#f4ecd6' }), bell = sprite('bell', 0, { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 });
+  g.drawImage(kite, S / 2 - kite.width * 12, S / 2 - 300, kite.width * 24, kite.height * 24);
+  g.drawImage(bell, S / 2 - bell.width * 8, S / 2 + 80, bell.width * 16, bell.height * 16);
+  return ut.toDataURL('image/png');
+}
+window.__ut = { ikon, splash };
+</script></body></html>
