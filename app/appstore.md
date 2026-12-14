@@ -48,6 +48,11 @@ Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenume
 leta,hitta,gömda saker,pussel,pixel,mysterium,hus,arv,brev,dagens,avkopplande,offline,zoom,mysigt
 ```
 
+**What's New** (max 4,000 – sent only on updates, never on the first version)
+```
+Nu på 15 språk: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia och Bahasa Melayu. Byt i Inställningar → Språk. Ny musik och nya ljud i varje rum.
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/dustmote-attic/support.html

@@ -48,6 +48,11 @@ Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every r
 find,seek,search,puzzle,pixel,mystery,house,inheritance,letters,daily,relaxing,offline,spot,zoom
 ```
 
+**What's New** (max 4,000 – sent only on updates, never on the first version)
+```
+Now in 15 languages: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia and Bahasa Melayu. Change it in Settings → Language. New music and sounds for every room.
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/dustmote-attic/support.html
