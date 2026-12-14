@@ -1,6 +1,6 @@
 // Dustmote Attic köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), samma som
-// spelets butik visar (js/state.js PRODUCTS: $3.99, $1.99, $1.49). Alla länder utom Kina. Spelets sida: js/shop.js.
+// santa-surfer/app/tools/asc-iap.mjs. Priser i kronor med Sverige som basland (Apple räknar om övriga länder), konceptets
+// priser: Husnyckeln 49 kr, Förstoringsglas 29 kr, Nattlampa 19 kr (js/state.js PRODUCTS visar $-reserv på webben). Alla länder utom Kina. Spelets sida: js/shop.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846996345';   // Dustmote Attic
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into floor 1; tap the pause button at the top right and 'Back to the tower' to reach the start screen). Bell Ringer's Key (non-consumable): on the tower map (Map button) every woken floor can be chosen as a starting point, and every feather counts double. Silk Kite (non-consumable): the kite glides 30 % longer and gets a rainbow tail (visible in the Workshop under Kite cloth). Feather Basket (consumable): 800 feathers for the kite workshop. Restore purchases is in the shop and in the settings.";
+const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into the first room; tap the House button at the bottom right, or the pause button at the top left and Back to the house, to reach the start screen). House Key (non-consumable): every locked door in the house opens at once and every key earned counts double (visible on the house view). Magnifying Glass (consumable): +10 hints; the hint button in a room points out one hidden thing. Night Lamp (consumable): +10 lamps; when the clock runs out, Night Lamp: +30 s continues the room with 30 more seconds. Restore purchases is in the shop and in the settings.";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,12 +43,12 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 // ---------- köpen (1.0, val B 2026-12-13; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.dustmoteattic.';
 const PRODUKTER = [
-  { sku: PFX + 'nyckel', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
-    'en-US': ["Bell Ringer's Key", 'Start at any woken bell, double feathers'], sv: ['Klockringarens nyckel', 'Börja vid valfri klocka, dubbla fjädrar'] } },
-  { sku: PFX + 'silke', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Silk Kite', 'Glides 30 % longer, with a rainbow tail'], sv: ['Silkesdraken', 'Glider 30 % längre, med regnbågssvans'] } },
-  { sku: PFX + 'fjaderkorg', typ: 'CONSUMABLE', usd: 1.49, loc: {
-    'en-US': ['Feather Basket', '800 feathers for the kite workshop'], sv: ['Fjäderkorg', '800 fjädrar till drakateljén'] } },
+  { sku: PFX + 'husnyckel', typ: 'NON_CONSUMABLE', sek: 49, loc: {
+    'en-US': ['House Key', 'Opens every room and doubles every key'], sv: ['Husnyckeln', 'Öppnar alla rum och dubblar nycklarna'] } },
+  { sku: PFX + 'forstoring', typ: 'CONSUMABLE', sek: 29, loc: {
+    'en-US': ['Magnifying Glass', '10 hints that point out a hidden thing'], sv: ['Förstoringsglas', '10 ledtrådar som pekar ut en gömd sak'] } },
+  { sku: PFX + 'nattlampa', typ: 'CONSUMABLE', sek: 19, loc: {
+    'en-US': ['Night Lamp', '+30 seconds on the clock in 10 rooms'], sv: ['Nattlampa', '+30 sekunder på klockan i 10 rum'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
@@ -142,14 +142,14 @@ if (cmd === 'allt') {
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
       else if (fin.attributes.name !== name || fin.attributes.description !== description) console.log(`  (${locale} finns redan: "${fin.attributes.name}" / "${fin.attributes.description}" – lämnas)`);
     }
-    // priset: USA som basland, exakt Apple-prispunkt i USD
+    // priset: Sverige som basland, exakt Apple-prispunkt i kronor (konceptets priser; Apple räknar om övriga länder)
     const sched = await tyst404(call('GET', `/v2/inAppPurchases/${id}/iapPriceSchedule`));
     if (!sched?.data) {
-      const pts = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=USA&limit=200`);
-      const pt = pts.find((p) => Math.abs(+p.attributes.customerPrice - P.usd) < 0.001);
-      if (!pt) throw new Error(`ingen prispunkt $${P.usd} för ${P.sku}`);
-      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'USA' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
-      console.log(`  + pris $${P.usd} (basland USA)`);
+      const pts = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=SWE&limit=200`);
+      const pt = pts.find((p) => Math.abs(+p.attributes.customerPrice - P.sek) < 0.001);
+      if (!pt) throw new Error(`ingen prispunkt ${P.sek} kr för ${P.sku}`);
+      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'SWE' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
+      console.log(`  + pris ${P.sek} kr (basland Sverige)`);
     }
     // alla länder utom Kina, även nya
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));
