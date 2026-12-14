@@ -1,63 +1,117 @@
-// Dustmote Attic – världarna, drakdelarna, invånarna, gåvorna, uppdragen och «Fler spel».
+// Dustmote Attic – föremålen, rummen i Kvistgården, gammelfaster Ottilias brev, gåvorna och «Fler spel».
 // All text är par [engelska, svenska].
 
-// Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39), sedan börjar varvet om med starkare vind.
-export const WORLDS = [
-  { id: 'ivy', name: ['Ivy Halls', 'Murgrönssalarna'], sky: ['#f6b98a', '#f2d3a8', '#f4ecd6'], wall: '#6b7fa3', about: ['Sleepy stone halls wrapped in ivy. The sun is just rising.', 'Sömniga stensalar inlindade i murgröna. Solen har precis gått upp.'] },
-  { id: 'cloud', name: ['Cloud Garden', 'Molnträdgården'], sky: ['#9fc4e8', '#cfe2f2', '#f4ecd6'], wall: '#8494b3', about: ['Flower pots on the window sills and warm updrafts between the clouds.', 'Blomkrukor i fönstren och varma uppvindar mellan molnen.'] },
-  { id: 'clock', name: ['The Clockwork', 'Urverket'], sky: ['#c98a5a', '#e8b878', '#f2d3a8'], wall: '#7a6a5a', about: ['Brass cogs that never stopped turning, even when the wind slept.', 'Kugghjul i mässing som aldrig slutade snurra, inte ens när vinden sov.'] },
-  { id: 'storm', name: ['Storm Roof', 'Stormtaket'], sky: ['#3a3f5e', '#5a6284', '#8494b3'], wall: '#4f5d80', about: ['Slate tiles, lightning and the crows\' own nests. Hold on to your kite!', 'Skifferplattor, blixtar och kråkornas egna bon. Håll i draken!'] },
-];
-export const FLOOR_H = 480;        // en våning i pixlar (8 px = 1 meter, alltså 60 m per våning)
-export const PX_PER_M = 8;
-export const worldOf = (floor1) => WORLDS[Math.floor(floor1 / 10) % WORLDS.length];
-export const worldIdx = (floor1) => Math.floor(floor1 / 10) % WORLDS.length;
-export const lapOf = (floor1) => Math.floor(floor1 / 40);
-
-// invånarna som vaknar när klockan ringer (en per värld) och deras hälsningar
-export const FOLK = {
-  ivy: { name: 'Pim', who: ['the bell mouse', 'klockmusen'], spr: 'pim' },
-  cloud: { name: 'Nimbus', who: ['the cloud sheep', 'molnfåret'], spr: 'nimbus' },
-  clock: { name: 'Kuggis', who: ['the clock beetle', 'urverksbaggen'], spr: 'kuggis' },
-  storm: { name: 'Tova', who: ['the storm owl', 'stormugglan'], spr: 'tova' },
+// ---------- föremålen (spritenamn = id, js/sprites.js) ----------
+export const OBJ = {
+  key: ['Brass key', 'Mässingsnyckel'], watch: ['Pocket watch', 'Fickur'], seal: ['Owl seal', 'Ugglesigill'],
+  quill: ['Quill pen', 'Fjäderpenna'], monocle: ['Monocle', 'Monokel'], teacup: ['Teacup', 'Tekopp'],
+  candle: ['Candle', 'Ljus'], glasses: ['Spectacles', 'Glasögon'], compass: ['Compass', 'Kompass'],
+  thimble: ['Thimble', 'Fingerborg'], scissors: ['Scissors', 'Sax'], spool: ['Thread spool', 'Trådrulle'],
+  coin: ['Gold coin', 'Guldmynt'], ring: ['Ring', 'Ring'], envelope: ['Letter', 'Brev'],
+  bell: ['Little bell', 'Bjällra'], cog: ['Cog', 'Kugghjul'], wrench: ['Tongs', 'Tång'],
+  bulb: ['Light bulb', 'Glödlampa'], harmonica: ['Harmonica', 'Munspel'], soldier: ['Tin soldier', 'Tennsoldat'],
+  marble: ['Marble', 'Glaskula'], die: ['Die', 'Tärning'], knight: ['Chess knight', 'Springare'],
+  ladybug: ['Ladybird', 'Nyckelpiga'], butterfly: ['Butterfly', 'Fjäril'], shell: ['Snail shell', 'Snäckskal'],
+  acorn: ['Acorn', 'Ekollon'], mushroom: ['Toadstool', 'Flugsvamp'], apple: ['Apple', 'Äpple'],
+  pear: ['Pear', 'Päron'], egg: ['Egg', 'Ägg'], sock: ['Striped sock', 'Randig strumpa'],
+  mitten: ['Mitten', 'Vante'], hat: ['Top hat', 'Hög hatt'], umbrella: ['Umbrella', 'Paraply'],
+  potion: ['Ink bottle', 'Bläckflaska'], hourglass: ['Hourglass', 'Timglas'], brush: ['Paintbrush', 'Pensel'],
+  pencil: ['Pencil', 'Blyertspenna'], button: ['Button', 'Knapp'], feather: ['Feather', 'Fjäder'],
+  anchor: ['Anchor', 'Ankare'], medal: ['Medal', 'Medalj'], fish: ['Tin fish', 'Plåtfisk'],
+  locket: ['Locket', 'Medaljong'], crown: ['Toy crown', 'Leksakskrona'], teapot: ['Teapot', 'Tekanna'],
+  lantern: ['Lantern', 'Lykta'], boot: ['Boot', 'Känga'], frame: ['Tiny painting', 'Liten tavla'],
+  bird: ['Bluebird', 'Blåfågel'],
 };
-export const HELLO = [
-  ['Thank you, Wren!', 'Tack, Wren!'], ['The bell! I heard the bell!', 'Klockan! Jag hörde klockan!'], ['Our floor is awake again!', 'Vår våning är vaken igen!'],
-  ['The wind is back!', 'Vinden är tillbaka!'], ['Look at the colours!', 'Titta på färgerna!'], ['A hundred years of quiet …', 'Hundra år av tystnad …'],
-  ['Mind the crows up there.', 'Akta kråkorna där uppe.'], ['What a kite!', 'Vilken drake!'],
+export const OBJ_IDS = Object.keys(OBJ);
+
+// ---------- lägena: dag, natt (bara lyktan lyser), skuggor (listan visar skuggor) och ord (listan visar bara namn) ----------
+export const MODES = [
+  { id: 'dag', name: ['Day', 'Dag'], about: ['Pictures in the list.', 'Bilder i listan.'], icon: 'star' },
+  { id: 'natt', name: ['Night', 'Natt'], about: ['Only your lantern lights the room.', 'Bara din lykta lyser upp rummet.'], icon: 'lamp' },
+  { id: 'skugga', name: ['Shadows', 'Skuggor'], about: ['The list shows only shadows.', 'Listan visar bara skuggor.'], icon: 'hint' },
+  { id: 'ord', name: ['Words', 'Ord'], about: ['The list shows only names, in a new order.', 'Listan visar bara namn, i ny ordning.'], icon: 'book' },
+];
+export const modeIdx = (id) => MODES.findIndex((m) => m.id === id);
+
+// ---------- rummen i Kvistgården ----------
+// wall: [tapet, tapetmönster, panel], floor: [ljus, mörk], pat: tapetmönster, fav: föremål som gärna göms här,
+// pieces: möblerna (js/room.js ritar dem), door: nycklar som krävs för dörren
+export const ROOMS = [
+  { id: 'farstu', name: ['The Hall', 'Farstun'], wall: ['#6f8a6e', '#5f7a5e', '#4d3829'], floor: ['#8a6a4f', '#6b4f3a'], pat: 'stripe',
+    fav: ['umbrella', 'hat', 'boot', 'key', 'mitten', 'envelope', 'lantern', 'coin', 'bell', 'glasses', 'sock', 'watch'],
+    pieces: [['window', 20, 22, 44, 56], ['portrait', 90, 18], ['coatrack', 150, 40], ['shelf', 82, 92, 56], ['bench', 12, 160, 76], ['stand', 186, 150], ['chest', 120, 178, 56, 26], ['rug', 30, 204, 150, 22]] },
+  { id: 'bibliotek', name: ['The Library', 'Biblioteket'], wall: ['#7a3e3a', '#6a3431', '#4d3829'], floor: ['#7a5c44', '#5c4332'], pat: 'damask',
+    fav: ['quill', 'seal', 'glasses', 'monocle', 'envelope', 'candle', 'potion', 'compass', 'feather', 'pencil', 'hourglass', 'watch'],
+    pieces: [['bookcase', 8, 14, 84, 150, 4], ['bookcase', 124, 14, 84, 150, 4], ['lamp', 104, 70], ['table', 70, 178, 80], ['globe', 26, 182], ['rug', 20, 208, 176, 20]] },
+  { id: 'kok', name: ['The Kitchen', 'Köket'], wall: ['#d8c9a0', '#c8b890', '#5f7a5e'], floor: ['#9a7a5a', '#7a5c44'], pat: 'tile',
+    fav: ['teacup', 'teapot', 'egg', 'apple', 'pear', 'mushroom', 'candle', 'spool', 'button', 'fish', 'acorn', 'bell'],
+    pieces: [['window', 84, 20, 48, 50], ['stove', 10, 110], ['shelf', 140, 40, 68], ['shelf', 140, 80, 68], ['cupboard', 150, 120, 58, 56], ['table', 66, 172, 80], ['shelf', 20, 50, 52], ['rug', 40, 210, 140, 18]] },
+  { id: 'verkstad', name: ['The Workshop', 'Verkstaden'], wall: ['#5c5a52', '#4f4d46', '#3d2b25'], floor: ['#6b5a48', '#524435'], pat: 'plank',
+    fav: ['cog', 'wrench', 'bulb', 'compass', 'scissors', 'coin', 'medal', 'anchor', 'pencil', 'hourglass', 'fish', 'key'],
+    pieces: [['pegboard', 14, 22, 112, 60], ['window', 150, 22, 44, 46], ['workbench', 8, 120, 130], ['shelf', 148, 92, 60], ['shelf', 148, 128, 60], ['crate', 154, 170, 48, 30], ['crate', 20, 194, 40, 22]] },
+  { id: 'vaxthus', name: ['The Glasshouse', 'Växthuset'], wall: ['#9ccbc0', '#86b8ac', '#55722f'], floor: ['#7a6a52', '#5e5040'], pat: 'glass',
+    fav: ['butterfly', 'ladybug', 'shell', 'acorn', 'mushroom', 'pear', 'apple', 'bird', 'feather', 'egg', 'brush', 'umbrella'],
+    pieces: [['plants', 0, 0], ['shelf', 10, 70, 90], ['shelf', 116, 60, 90], ['shelf', 10, 120, 90], ['shelf', 116, 110, 90], ['table', 70, 168, 76], ['pots', 10, 196], ['cage', 170, 150]] },
+  { id: 'musik', name: ['The Music Room', 'Musikrummet'], wall: ['#4a5a7a', '#3e4d6a', '#4d3829'], floor: ['#8a6a4f', '#6b4f3a'], pat: 'damask',
+    fav: ['harmonica', 'bell', 'glasses', 'candle', 'quill', 'teacup', 'ring', 'locket', 'medal', 'feather', 'envelope', 'monocle'],
+    pieces: [['window', 152, 20, 46, 58], ['frame', 20, 24, 40, 30], ['piano', 12, 104], ['gramophone', 150, 120], ['shelf', 72, 60, 64], ['stool', 40, 182], ['rug', 100, 204, 110, 22]] },
+  { id: 'sovrum', name: ['The Bedroom', 'Sovrummet'], wall: ['#b88a9a', '#a87a8a', '#4d3829'], floor: ['#8a6a4f', '#6b4f3a'], pat: 'flower',
+    fav: ['locket', 'ring', 'sock', 'mitten', 'glasses', 'candle', 'button', 'thimble', 'envelope', 'frame', 'crown', 'watch'],
+    pieces: [['window', 86, 18, 44, 54], ['bed', 8, 120], ['wardrobe', 150, 40, 56, 140], ['dresser', 90, 130, 52, 46], ['shelf', 14, 60, 60], ['rug', 30, 206, 120, 20]] },
+  { id: 'observatorium', name: ['The Observatory', 'Observatoriet'], wall: ['#2e3a5a', '#26304c', '#3d2b25'], floor: ['#5c4a3a', '#46382c'], pat: 'stars',
+    fav: ['compass', 'monocle', 'hourglass', 'quill', 'medal', 'coin', 'pencil', 'watch', 'bulb', 'anchor', 'envelope', 'cog'],
+    pieces: [['roundwin', 120, 14], ['telescope', 130, 100], ['charts', 14, 22, 70, 46], ['desk', 10, 128, 90, 50], ['shelf', 14, 90, 80], ['globe', 186, 178], ['rug', 40, 208, 130, 20]] },
+  { id: 'syrum', name: ['The Sewing Room', 'Syrummet'], wall: ['#c8a06a', '#b8905a', '#4d3829'], floor: ['#8a6a4f', '#6b4f3a'], pat: 'stripe',
+    fav: ['thimble', 'scissors', 'spool', 'button', 'sock', 'mitten', 'glasses', 'ring', 'brush', 'pencil', 'hat', 'feather'],
+    pieces: [['window', 20, 20, 44, 52], ['fabric', 80, 18, 120, 70], ['sewing', 12, 120], ['mannequin', 170, 106], ['shelf', 90, 100, 70], ['basket', 110, 186], ['rug', 20, 210, 120, 18]] },
+  { id: 'leksak', name: ['The Toy Room', 'Leksaksrummet'], wall: ['#e0c070', '#d0b060', '#5f7a5e'], floor: ['#9a7a5a', '#7a5c44'], pat: 'dots',
+    fav: ['soldier', 'marble', 'die', 'knight', 'crown', 'fish', 'bell', 'ladybug', 'butterfly', 'medal', 'button', 'bird'],
+    pieces: [['window', 150, 20, 46, 52], ['toyshelf', 10, 20, 110, 140, 4], ['horse', 140, 140], ['blocks', 70, 196], ['chest', 160, 186, 46, 24], ['rug', 10, 206, 196, 22]] },
+  { id: 'klockloft', name: ['The Clock Loft', 'Klockloftet'], wall: ['#6a5040', '#5a4436', '#3d2b25'], floor: ['#5c4a3a', '#46382c'], pat: 'plank',
+    fav: ['watch', 'cog', 'hourglass', 'bell', 'key', 'compass', 'coin', 'wrench', 'bulb', 'medal', 'lantern', 'anchor'],
+    pieces: [['bigclock', 108, 8], ['gears', 0, 0], ['shelf', 10, 110, 70], ['shelf', 140, 110, 70], ['grandclock', 16, 130], ['workbench', 96, 150, 110], ['crate', 30, 200, 40, 20]] },
+  { id: 'vind', name: ['The Attic', 'Vinden'], wall: ['#7a6450', '#6a5444', '#3d2b25'], floor: ['#6b5440', '#524030'], pat: 'plank',
+    fav: ['locket', 'envelope', 'crown', 'frame', 'lantern', 'teapot', 'soldier', 'key', 'umbrella', 'hat', 'medal', 'bird'],
+    pieces: [['roof', 0, 0], ['roundwin', 86, 30], ['boxes', 8, 100], ['trunk', 120, 160, 70, 40], ['cage', 30, 60], ['shelf', 140, 98, 66], ['mirror', 176, 120], ['rug', 30, 210, 150, 18]] },
+];
+export const DOOR = (i) => (i <= 0 ? 0 : 2 + i);                 // nycklar som krävs för att låsa upp rum i
+export const TIME = (i, mode) => Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140 })[mode] || 150) - Math.min(i, 11) * 3);
+export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
+
+// ---------- gammelfaster Ottilias brev: ett per rum, öppnas första gången rummet klaras i dagsläget ----------
+export const LETTERS = [
+  ['My dear, if you are reading this, the old house is yours. Everyone said I kept too much. I say I kept the right things – you only have to look closely. Start in the hall. Your umbrella is where mine always was.',
+    'Min kära, läser du det här är det gamla huset ditt. Alla sa att jag sparade för mycket. Jag säger att jag sparade rätt saker – man måste bara titta noga. Börja i farstun. Ditt paraply står där mitt alltid stod.'],
+  ['I learned to read in this library, under the table with a candle I was not allowed to have. Every book here has a note in the margin. Some are mine. Some are your great-grandfather\'s. One is about you.',
+    'Jag lärde mig läsa i det här biblioteket, under bordet med ett ljus jag inte fick ha. Varje bok här har en anteckning i marginalen. Några är mina. Några är din farfarsfars. En handlar om dig.'],
+  ['The kitchen was where every invention began. Steam, sugar and a little patience. My first machine poured tea by itself – it poured it mostly on the floor. Keep the teapot. It survived everything.',
+    'Köket var där varje uppfinning började. Ånga, socker och lite tålamod. Min första maskin hällde upp te själv – mest på golvet. Behåll tekannan. Den överlevde allt.'],
+  ['My workshop! Mind the cogs, they bite. Here I built the clock that runs backwards and the lamp that turns on when you whistle. Neither was useful. Both made people smile, and that is a kind of use.',
+    'Min verkstad! Akta kugghjulen, de biter. Här byggde jag klockan som går baklänges och lampan som tänds när man visslar. Ingen av dem var nyttig. Båda fick folk att le, och det är också en sorts nytta.'],
+  ['The glasshouse is warm even in January. I grew pears here that tasted of summer, and once a butterfly lived here all winter. I named her Agnes. If you see a butterfly, say hello from me.',
+    'Växthuset är varmt även i januari. Jag odlade päron här som smakade sommar, och en gång bodde en fjäril här hela vintern. Jag döpte henne till Agnes. Ser du en fjäril, hälsa från mig.'],
+  ['I never learned to play the piano properly. I played it anyway, loudly, every Sunday. Your mother danced in this room when she was small. The harmonica is hers. She will want it back, I think.',
+    'Jag lärde mig aldrig spela piano ordentligt. Jag spelade ändå, högt, varje söndag. Din mamma dansade i det här rummet när hon var liten. Munspelet är hennes. Hon vill nog ha tillbaka det.'],
+  ['This was my room for sixty years. The bed creaks on the left side, so sleep on the right. In the top drawer is a locket with two faces in it. One of them is me, before I had wrinkles. Guess the other.',
+    'Det här var mitt rum i sextio år. Sängen knarrar på vänster sida, så sov på höger. I översta lådan ligger en medaljong med två ansikten. Det ena är jag, innan jag fick rynkor. Gissa det andra.'],
+  ['On clear nights I watched the stars from up here and wrote down everything I could not explain. The list got very long. I am leaving it to you. Add to it. That is how we keep the sky interesting.',
+    'Klara nätter tittade jag på stjärnorna härifrån och skrev upp allt jag inte kunde förklara. Listan blev väldigt lång. Jag lämnar den till dig. Fyll på den. Så håller vi himlen intressant.'],
+  ['I sewed every curtain in this house, and most of the costumes for the village play. The thimble was my mother\'s. Lose anything you like in this house, but please, never lose the thimble.',
+    'Jag sydde varje gardin i det här huset och de flesta kläderna till byns teater. Fingerborgen var min mammas. Tappa bort vad du vill i det här huset, men snälla, tappa aldrig bort fingerborgen.'],
+  ['Every toy in this room was broken once and mended by me. The tin soldier has a new leg. The horse has a new tail, made of my old hair. Toys deserve a second chance. So do people.',
+    'Varje leksak i det här rummet har varit trasig och lagats av mig. Tennsoldaten har ett nytt ben. Hästen har en ny svans, gjord av mitt gamla hår. Leksaker förtjänar en andra chans. Det gör människor också.'],
+  ['The big clock has not stopped once in forty years. I wind it every Sunday. Now you will have to. It is heavy work, but you will find it gives you time to think. Time is the one thing I could never invent.',
+    'Den stora klockan har inte stannat en enda gång på fyrtio år. Jag drar upp den varje söndag. Nu får du göra det. Det är tungt, men du kommer att märka att det ger tid att tänka. Tid var det enda jag aldrig kunde uppfinna.'],
+  ['You found the attic. Of course you did – you always noticed the small things, even as a child. That is why the house is yours. Everything here is a memory waiting for someone to find it. Thank you for finding mine. Love, Aunt Ottilia.',
+    'Du hittade vinden. Klart du gjorde – du såg alltid de små sakerna, redan som barn. Därför är huset ditt. Allt här är ett minne som väntar på att någon ska hitta det. Tack för att du hittade mina. Kram, faster Ottilia.'],
 ];
 
-// drakdelarna i ateljén: kostnad i fjädrar per nivå
-export const PARTS = [
-  { id: 'glid', icon: 'kite', name: ['Longer wings', 'Längre vingar'], about: ['The kite glides longer before it tires.', 'Draken glider längre innan den tröttnar.'], cost: [60, 150, 300, 500, 800] },
-  { id: 'dubbel', icon: 'wind', name: ['Double jump', 'Dubbelhopp'], about: ['Tap again in the air for a second jump.', 'Tryck igen i luften för ett andra hopp.'], cost: [400] },
-  { id: 'magnet', icon: 'feather', name: ['Wind magnet', 'Vindmagnet'], about: ['A little breeze pulls feathers to you.', 'En liten bris drar fjädrarna till dig.'], cost: [200, 450, 900] },
-];
-// drakens utseende (svansen och duken). lapp = start, sol = sviten dag 7, regnbage = Silkesdraken
-export const LOOKS = {
-  lapp: { name: ['Patched kite', 'Lappad drake'], short: ['Patched', 'Lappad'], a: '#d9483b', b: '#f4ecd6', tail: ['#d9483b', '#f4ecd6'] },
-  sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], short: ['Sunrise', 'Solgång'], a: '#f2b134', b: '#f28c7a', tail: ['#f2b134', '#f28c7a', '#f4ecd6'] },
-  regnbage: { name: ['Silk kite', 'Silkesdraken'], short: ['Silk', 'Silke'], a: '#8f6bd6', b: '#f4ecd6', tail: ['#d9483b', '#f2b134', '#6fae4f', '#5b8fd6', '#8f6bd6'] },
-};
-
-// dagens gåva: sju kort, ett per dag man kommer. Dag 7 = en drakdel (gratis nivå) och första gången solskinnsdraken
-export const GIFTS = [{ f: 30 }, { f: 40 }, { f: 50 }, { f: 60 }, { box: 1 }, { f: 80 }, { part: 1, f: 100 }];
-
-// invånarnas små uppdrag (tre om dagen, fröet är datumet)
-export const QUESTS = [
-  { id: 'klockor', n: 3, f: 40, t: ['Ring {0} bells', 'Ring i {0} klockor'] },
-  { id: 'klockor2', n: 5, f: 70, t: ['Ring {0} bells', 'Ring i {0} klockor'], key: 'klockor' },
-  { id: 'fjadrar', n: 60, f: 40, t: ['Collect {0} feathers', 'Samla {0} fjädrar'] },
-  { id: 'fjadrar2', n: 120, f: 70, t: ['Collect {0} feathers', 'Samla {0} fjädrar'], key: 'fjadrar' },
-  { id: 'glid', n: 20, f: 50, t: ['Glide for {0} seconds', 'Glid i {0} sekunder'] },
-  { id: 'vind', n: 4, f: 40, t: ['Ride {0} updrafts', 'Åk med {0} uppvindar'] },
-  { id: 'dagens', n: 1, f: 50, t: ["Climb today's tower", 'Klättra i dagens torn'] },
-  { id: 'hojd', n: 300, f: 60, t: ["Reach {0} m in today's tower", 'Nå {0} m i dagens torn'] },
-];
+// ---------- dagens gåva: sju kort, ett per dag man kommer. k = nycklar, h = ledtrådar ----------
+export const GIFTS = [{ k: 1 }, { h: 1 }, { k: 2 }, { h: 2 }, { box: 1 }, { k: 3 }, { k: 5, h: 3 }];
 
 // smeknamn till kompislistan (ingen textinmatning)
-export const NICK_A = ['Windy', 'Brave', 'Lucky', 'Swift', 'Sunny', 'Brassy', 'Tiny', 'Misty', 'Merry', 'Quiet', 'Bouncy', 'Cozy', 'Jolly', 'Wise', 'Breezy', 'Mossy'];
-export const NICK_B = ['Wren', 'Kite', 'Bell', 'Feather', 'Gust', 'Ringer', 'Climber', 'Owl', 'Mouse', 'Cog', 'Cloud', 'Sparrow', 'Ribbon', 'Tower', 'Lantern', 'Swallow'];
+export const NICK_A = ['Dusty', 'Curious', 'Lucky', 'Quiet', 'Sunny', 'Brassy', 'Tiny', 'Misty', 'Merry', 'Sharp', 'Cozy', 'Jolly', 'Wise', 'Nimble', 'Mossy', 'Keen'];
+export const NICK_B = ['Seeker', 'Finder', 'Owl', 'Lantern', 'Key', 'Spool', 'Quill', 'Mouse', 'Cog', 'Teacup', 'Sparrow', 'Thimble', 'Attic', 'Candle', 'Locket', 'Compass'];
 
 // «Fler spel från 8bitcat» (ikonerna i img/more/<id>.jpg). Appen själv visas aldrig.
 export const MORE = [

@@ -1,8 +1,8 @@
 // Gränssnittets grund: tryck, rullning och knappar. Allt ritas om varje bildruta; varje knapp anmäler sin yta
 // med hit(), och ett tryck går till den yta som anmäldes sist (överst). block() spärrar allt under en ruta.
-// Utseendet: knapparna är tygvimplar (röd duk som draken) och mässingsplåtar med nitar; rutorna är stenramar
-// med pergament i mitten och en vimpel som rubrik.
-import { V, PAL, rect, panel, icon, rivet, pennant } from './gfx.js';
+// Utseendet: knapparna är lackade träplattor (röd lack, teal emalj) och mässingsplåtar med nitar; rutorna är
+// ekramar med gulnat papper i mitten och en pappersetikett i ett snöre som rubrik.
+import { V, PAL, rect, panel, icon, rivet, tag } from './gfx.js';
 import { text, textW } from './font.js';
 import { play } from './sound.js';
 
@@ -33,7 +33,7 @@ export function block() { barrier = hits.length; }
 // tryck som inte träffade någon knapp (spelet använder det för hopp): → true om trycket togs av en knapp
 export function end() {
   const tp = P.tap; P.tap = null;
-  if (window.__prov && window.__kb) window.__kb.hits = hits.slice(barrier).map((h) => ({ x: h.x, y: h.y, w: h.w, h: h.h }));
+  if (window.__prov && window.__dm) window.__dm.hits = hits.slice(barrier).map((h) => ({ x: h.x, y: h.y, w: h.w, h: h.h }));
   if (!tp) return false;
   for (let i = hits.length - 1; i >= barrier; i--) {
     const h = hits[i];
@@ -58,67 +58,68 @@ export function scroll(c, id, x, y, w, h, contentH) {
   s.off = Math.max(0, Math.min(max, s.off));
   c.save(); c.beginPath(); c.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); c.clip();
   clipStack.push({ x, y, w, h });
-  if (max > 0) { const bh = Math.max(8, Math.round(h * h / contentH)); rect(c, x + w - 2, y + Math.round((h - bh) * s.off / max), 2, bh, 'rgba(69,77,107,0.7)'); }
+  if (max > 0) { const bh = Math.max(8, Math.round(h * h / contentH)); rect(c, x + w - 2, y + Math.round((h - bh) * s.off / max), 2, bh, 'rgba(90,64,54,0.7)'); }
   return Math.round(s.off);
 }
 export function endScroll(c) { clipStack.pop(); c.restore(); }
 export function resetScroll(id) { scrolls.delete(id); }
 export function scrollTo(id, off) { const s = scrolls.get(id) || { off: 0, v: 0 }; s.off = off; scrolls.set(id, s); }
 
-// knapptyper: red (drakduk, huvudknapp), brass (mässingsplåt), sky (himmelsblå duk), stone, cream, dark
+// knapptyper: red (röd lack, huvudknapp), brass (mässingsplåt), teal (emalj), wood (ek), paper, green, dark
 const KINDS = {
-  red: { top: PAL.red0, mid: PAL.red1, low: PAL.red2, edge: PAL.ink0, ink: PAL.cream0, cloth: true },
-  brass: { top: PAL.gold0, mid: PAL.gold1, low: PAL.gold2, edge: PAL.gold4, ink: PAL.ink1, plate: true },
-  sky: { top: '#cfe2f2', mid: '#9fc4e8', low: '#5b8fd6', edge: PAL.ink1, ink: PAL.ink1, cloth: true },
-  stone: { top: PAL.st2, mid: PAL.st3, low: PAL.st4, edge: PAL.ink1, ink: PAL.cream0, plate: true },
-  cream: { top: PAL.cream0, mid: PAL.cream, low: PAL.cream2, edge: PAL.ink2, ink: PAL.ink1 },
-  green: { top: PAL.grn0, mid: PAL.grn1, low: PAL.grn2, edge: PAL.grn3, ink: PAL.ink0, cloth: true },
-  dark: { top: PAL.ink3, mid: PAL.ink2, low: PAL.ink1, edge: PAL.ink0, ink: PAL.st1 },
+  red: { top: PAL.re0, mid: PAL.re1, low: PAL.re2, edge: PAL.ink0, ink: PAL.pa0, gloss: true },
+  brass: { top: PAL.br0, mid: PAL.br1, low: PAL.br2, edge: PAL.br4, ink: PAL.ink1, plate: true },
+  teal: { top: PAL.te0, mid: PAL.te1, low: PAL.te2, edge: PAL.ink1, ink: PAL.ink1, gloss: true },
+  sky: { top: PAL.te0, mid: PAL.te1, low: PAL.te2, edge: PAL.ink1, ink: PAL.ink1, gloss: true },
+  wood: { top: PAL.wd1, mid: PAL.wd2, low: PAL.wd3, edge: PAL.ink1, ink: PAL.pa0, plate: true },
+  stone: { top: PAL.wd1, mid: PAL.wd2, low: PAL.wd3, edge: PAL.ink1, ink: PAL.pa0, plate: true },
+  paper: { top: PAL.pa0, mid: PAL.pa1, low: PAL.pa2, edge: PAL.ink3, ink: PAL.ink1 },
+  cream: { top: PAL.pa0, mid: PAL.pa1, low: PAL.pa2, edge: PAL.ink3, ink: PAL.ink1 },
+  green: { top: PAL.gr0, mid: PAL.gr1, low: PAL.gr2, edge: PAL.ink1, ink: PAL.ink0, gloss: true },
+  dark: { top: PAL.ink3, mid: PAL.ink2, low: PAL.ink1, edge: PAL.ink0, ink: PAL.wd1 },
 };
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = KINDS[o.disabled ? 'dark' : o.kind || 'brass'];
+  const K = KINDS[o.disabled ? 'dark' : o.kind || 'brass'] || KINDS.brass;
   const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const dy = down ? 1 : 0;
-  rect(c, x + 2, y + h - 1, w - 2, 2, 'rgba(10,12,28,0.5)');
+  rect(c, x + 2, y + h - 1, w - 2, 2, 'rgba(14,8,6,0.5)');
   rect(c, x + 1, y + dy, w - 2, h - 1, K.edge); rect(c, x, y + 1 + dy, w, h - 3, K.edge);
   rect(c, x + 1, y + 1 + dy, w - 2, h - 3, K.mid);
   rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, h - 6, K.top);
   rect(c, x + 1, y + h - 4 + dy, w - 2, 2, K.low);
-  if (K.cloth && !o.disabled) {   // stygn längs kanten, som på draken
-    for (let i = x + 4; i < x + w - 4; i += 4) { rect(c, i, y + 3 + dy, 2, 1, K.low); rect(c, i, y + h - 6 + dy, 2, 1, K.top); }
-  }
+  if (K.gloss && !o.disabled) { rect(c, x + 3, y + 2 + dy, Math.max(2, Math.round((w - 6) * 0.4)), 1, PAL.white); }
   if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 3, y + 3 + dy); rivet(c, x + w - 5, y + 3 + dy); }
   const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
   if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: o.disabled ? PAL.ink4 : K.ink });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
-export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.ink0); rect(c, x + 1, y + 1, 4, 4, PAL.red1); rect(c, x + 1, y + 1, 2, 1, PAL.red0); }
+export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.ink0); rect(c, x + 1, y + 1, 4, 4, PAL.re1); rect(c, x + 1, y + 1, 2, 1, PAL.re0); }
 // rund ikonknapp: en mässingsmedaljong
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
-  rect(c, x + 2, y + s - 1, s - 2, 2, 'rgba(10,12,28,0.5)');
+  rect(c, x + 2, y + s - 1, s - 2, 2, 'rgba(14,8,6,0.5)');
   rect(c, x + 2, y + dy, s - 4, s - 1, PAL.ink0); rect(c, x, y + 2 + dy, s, s - 5, PAL.ink0); rect(c, x + 1, y + 1 + dy, s - 2, s - 3, PAL.ink0);
-  const fill = o.on ? PAL.red1 : o.kind === 'stone' ? PAL.st3 : PAL.gold2, hi = o.on ? PAL.red0 : o.kind === 'stone' ? PAL.st2 : PAL.gold1;
+  const fill = o.on ? PAL.re1 : o.kind === 'wood' ? PAL.wd2 : PAL.br2, hi = o.on ? PAL.re0 : o.kind === 'wood' ? PAL.wd1 : PAL.br1;
   rect(c, x + 2, y + 1 + dy, s - 4, s - 3, fill); rect(c, x + 1, y + 2 + dy, s - 2, s - 5, fill);
   rect(c, x + 3, y + 1 + dy, s - 6, 1, hi); rect(c, x + 1, y + 3 + dy, 1, s - 8, hi);
   icon(c, name, x + ((s - 16) >> 1), y + ((s - 16) >> 1) + dy);
   if (o.dot) dot(c, x + s - 5, y - 2);
-  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.ink0); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.gold1 }); }
+  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.ink0); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.br1 }); }
 }
-// mörk slöja + centrerad stenram med pergament. → { x, y, w, h } för innehållet
-export function modal(c, w, h, title, onClose, kind = 'stone') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(14,16,34,0.72)');
+// mörk slöja + centrerad ekram med papper. → { x, y, w, h } för innehållet
+export function modal(c, w, h, title, onClose, kind = 'wood') {
+  rect(c, 0, 0, V.W, V.H, 'rgba(18,10,8,0.74)');
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
-  if (kind === 'stone') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.ink1); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.cream); rect(c, x + 6, y + 13, w - 12, 1, PAL.cream0); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.cream2); }
-  if (title) pennant(c, V.W / 2, y - 7, title);
+  if (kind === 'wood') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.ink1); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.pa1); rect(c, x + 6, y + 13, w - 12, 1, PAL.pa0); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.pa2); }
+  if (title) tag(c, V.W / 2, y - 6, title);
   if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18, on: true });
-  return kind === 'stone' ? { x: x + 9, y: y + 17, w: w - 18, h: h - 23 } : { x: x + 6, y: y + 12, w: w - 12, h: h - 18 };
+  return kind === 'wood' ? { x: x + 9, y: y + 17, w: w - 18, h: h - 23 } : { x: x + 6, y: y + 12, w: w - 12, h: h - 18 };
 }

@@ -1,47 +1,41 @@
 // Skärmbilder med Playwright: node tools/shot.mjs [sv|en] [bredd höjd dpr]
-// Går igenom start (ny spelare → fall 1), scen, förhör, tavla, anklagelse, resultat, start, karta, kontor och rutorna.
+// Ny spelare (farstun med guiden) → hitta föremål → resultat och brev → husvyn → rutorna → natt, skuggor, ord.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 393), H = +(process.argv[4] || 852), D = +(process.argv[5] || 3);
-const PORT = 8981 + Math.floor(Math.random() * 500);
-const srv = await startServer(PORT);
+const PORT = 9100 + Math.floor(Math.random() * 500);
+await startServer(PORT);
 const br = await chromium.launch();
 const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: D });
 const errs = [];
-pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+pg.on('response', (r) => { if (r.status() >= 400 && !/\/audio\//.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-await pg.route('**/dustmote.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"123456","vanner":[{"kod":"222333","namn":"Brass Owl","rang":1,"streak":4,"idag":{"stjarnor":3,"tips":0,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Inky Fox","rang":0,"streak":0,"idag":null,"inne":false}]}' }));
+await pg.route('**/dustmote.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[{"kod":"222333","namn":"Brassy Owl","rang":3,"streak":4,"idag":{"stjarnor":3,"tips":41,"ledtradar":0},"inne":true},{"kod":"444555","namn":"Misty Quill","rang":1,"streak":0,"idag":null,"inne":false}]}' }));
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1&dag=2026-12-14`);
-await pg.waitForFunction(() => window.__qm?.ready, null, { timeout: 20000 });
+await pg.waitForFunction(() => window.__dm?.ready, null, { timeout: 20000 });
 const n = { i: 0 };
-const shot = async (name) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/${lang}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
-const tap = async (lx, ly) => { const p = await pg.evaluate(([x, y]) => { const v = window.__qm.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [lx, ly]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(120); };
+const shot = async (name) => { await pg.waitForTimeout(300); await pg.screenshot({ path: `shots/${lang}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
 const ev = (f, a) => pg.evaluate(f, a);
-const skipTalk = async () => { for (let i = 0; i < 30; i++) { await tap(100, 200); } };
-await shot('intro');
-await skipTalk();
-await shot('scen');
-// hitta alla ledtrådar genom att låtsas undersöka (via sparläget) och visa scenen
-await ev(() => { const q = window.__qm, cs = q.currentCase(); q.S.cur.found = Object.keys(cs.clues).slice(0, 3); q.S.cur.seen = cs.objects.slice(0, 3).map((o) => o.at); });
-await shot('scen-3');
-const V = await ev(() => ({ ...window.__qm.V }));
-const tabY = V.H - V.bot - 15, tw = V.cw / 4;
-await ev(() => { const q = window.__qm, cs = q.currentCase(); q.S.cur.found = Object.keys(cs.clues); });
-await tap(V.cx + tw * 1.5, tabY); await shot('forhor');
-await tap(V.cx + tw * 2.5, tabY); await shot('tavla');
-await ev(() => { const q = window.__qm, cs = q.currentCase(); q.S.cur.links = { prints: { bertil: 0, corvin: 1 }, hook: { ada: 0 }, mint: { corvin: 1 } }; q.S.known.bertil = { boots: 1 }; });
-await shot('tavla-tradar');
-await tap(V.cx + tw * 3.5, tabY); await shot('anklaga');
-await ev(async () => { const m = await import('./js/play.js'); m._play.finish(); });
-await pg.waitForTimeout(1500); await shot('resultat');
-await ev(() => { window.__qm.G.go('home'); });
-await shot('start');
-for (const m of ['gift', 'shop', 'friends', 'settings', 'more', 'folk', 'archive', 'notis', 'lupp', 'daily']) { await ev((k) => { const G = window.__qm.G; G.modal = k; G.mdata = {}; }, m); await pg.waitForTimeout(m === 'friends' || m === 'more' ? 900 : 100); await shot('ruta-' + m); }
-await ev(() => { const G = window.__qm.G; G.modal = 'district'; G.mdata = 'lantern'; }); await shot('ruta-district');
-await ev(() => { const G = window.__qm.G; G.modal = 'rankup'; G.mdata = 1; }); await shot('ruta-rang');
-await ev(() => { const G = window.__qm.G; G.modal = null; G.go('map'); }); await shot('karta');
-await ev(() => { window.__qm.G.go('office'); }); await shot('kontor');
-await ev(() => { window.__qm.G.go('home'); window.__qm.resumeOrDaily(); }); await pg.waitForTimeout(300); await skipTalk(); await shot('dagsfall');
-console.log(errs.length ? 'FEL I KONSOLEN:\n' + [...new Set(errs)].join('\n') : 'inga konsolfel', `· ${n.i} bilder i shots/`);
-await br.close(); srv.close();
+const tapL = async (lx, ly) => { const p = await ev(([x, y]) => { const v = window.__dm.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [lx, ly]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(150); };
+// trycker på ett föremål i rummet via scenens egna koordinater
+// riktiga klick när föremålet syns; annars (inzoomat) går trycket rakt till scenens tapRoom
+const findOne = async (k) => { const p = await ev(async (k) => { const m = await import('/js/scene.js'); const R = m.current(), it = R.items.filter((x) => !x.found)[k || 0]; if (!it) return null; const s = m._scene.toScreen(it.x + it.w / 2, it.y + it.h / 2), L = m._scene.layout(); if (s.x < L.vx || s.y < L.vy || s.x > L.vx + L.vw || s.y > L.vy + L.vh) { m._scene.tapRoom(s); return null; } return [s.x, s.y]; }, k); if (p) await tapL(p[0], p[1]); else await pg.waitForTimeout(150); };
+await shot('guide-1');
+for (let i = 1; i < 5; i++) { await ev(async () => { const m = await import('/js/scene.js'); m.current().guide++; }); await shot('guide-' + (i + 1)); }
+await ev(async () => { const m = await import('/js/scene.js'); m.current().guide = -1; });
+await shot('rum');
+await findOne(0); await findOne(0); await findOne(0);
+await tapL(30, 200); await shot('rum-3-hittade');
+await ev(async () => { const m = await import('/js/scene.js'); m.zoomStep(); }); await pg.waitForTimeout(500); await shot('rum-zoom');
+await ev(async () => { const m = await import('/js/scene.js'); m.useHint(); }); await pg.waitForTimeout(300); await shot('rum-ledtrad');
+for (let i = 0; i < 6; i++) await findOne(0);
+await pg.waitForTimeout(1800); await shot('resultat');
+await ev(() => { const G = window.__dm.G; G.close(); }); await shot('brev');
+await ev(() => { const G = window.__dm.G; G.modal = null; G.queue = []; window.__dm.goHome(); }); await shot('huset');
+for (const m of ['roomcard', 'gift', 'dagens', 'shop', 'friends', 'settings', 'more', 'book', 'streak', 'notis', 'timeup', 'pause']) { await ev((k) => { const G = window.__dm.G; G.modal = k; G.mdata = k === 'roomcard' ? { i: 0 } : k === 'timeup' ? { found: 6 } : {}; }, m); await pg.waitForTimeout(m === 'friends' || m === 'more' || m === 'dagens' ? 900 : 120); await shot('ruta-' + m); }
+await ev(() => { window.__dm.G.modal = null; });
+for (const [room, mode] of [[1, 'natt'], [4, 'skugga'], [9, 'ord'], [11, 'dag']]) { await ev(([r, md]) => { window.__dm.startRoom(r, md); }, [room, mode]); await pg.waitForTimeout(400); await shot(`rum-${room}-${mode}`); }
+console.log(errs.length ? 'FEL:\n' + errs.join('\n') : 'inga fel i konsolen', '·', n.i, 'bilder');
+await br.close(); process.exit(0);

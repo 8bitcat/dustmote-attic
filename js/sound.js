@@ -1,4 +1,4 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/kb_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/dm_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'dustmote.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
@@ -7,8 +7,8 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'hopp', 'dubbelhopp', 'landa', 'fjader', 'klocka', 'vakna', 'vind', 'kra', 'kugge', 'fall', 'kop', 'gava', 'del_ny', 'streak', 'rekord', 'varld', 'halsning', 'amb_torn', 'amb_glid'];
-const MUSIC = ['meny', 'klattra', 'urverk'];
+const SFX = ['klick', 'oppna', 'stang', 'ding', 'knack', 'puff', 'ledtrad', 'nyckel', 'dorr', 'sida', 'tick', 'tid_slut', 'lykta', 'zoom', 'stjarna', 'kop', 'gava', 'streak', 'rekord', 'amb_hus', 'amb_natt'];
+const MUSIC = ['meny', 'rum', 'natt', 'brev'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,13 +38,13 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [1200], 0.025, 0.04], oppna: ['triangle', [392, 523], 0.05, 0.08], stang: ['triangle', [523, 392], 0.05, 0.08], fel: ['square', [140], 0.12, 0.08],
-  hopp: ['triangle', [330, 520], 0.04, 0.07], dubbelhopp: ['triangle', [440, 660, 880], 0.035, 0.07], landa: ['square', [110], 0.03, 0.05], fjader: ['sine', [1760, 2349], 0.05, 0.07],
-  klocka: ['sine', [262, 262, 0, 262], 0.5, 0.16], vakna: ['triangle', [523, 659, 784, 1047, 1319], 0.1, 0.1], vind: ['sawtooth', [90], 0.5, 0.02],
-  kra: ['sawtooth', [520, 380], 0.08, 0.06], kugge: ['square', [180, 90], 0.05, 0.1], fall: ['triangle', [660, 520, 400, 300], 0.09, 0.08],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], del_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1],
-  streak: ['triangle', [784, 988, 1175], 0.09, 0.08], rekord: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], varld: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13],
-  halsning: ['square', [500, 620, 560], 0.05, 0.04],
+  klick: ['square', [1100], 0.02, 0.035], oppna: ['triangle', [330, 440], 0.05, 0.07], stang: ['triangle', [440, 330], 0.05, 0.07],
+  ding: ['sine', [1568, 2093], 0.09, 0.12], knack: ['square', [110, 90], 0.06, 0.09], puff: ['sawtooth', [180, 140, 110], 0.08, 0.03],
+  ledtrad: ['sine', [1319, 1568, 1976, 2637], 0.06, 0.08], nyckel: ['triangle', [2349, 2093, 2637], 0.04, 0.06], dorr: ['sawtooth', [120, 160, 140, 100], 0.12, 0.03],
+  sida: ['triangle', [800, 600], 0.03, 0.03], tick: ['square', [1800], 0.012, 0.04], tid_slut: ['square', [880, 880, 880, 880], 0.07, 0.07],
+  lykta: ['triangle', [300, 500], 0.08, 0.05], zoom: ['sine', [500, 700], 0.04, 0.04], stjarna: ['sine', [2093, 2637], 0.05, 0.07],
+  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11],
+  streak: ['triangle', [784, 988, 1175], 0.09, 0.08], rekord: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -81,9 +81,10 @@ export function blip(pitch = 'mellan') {
 
 // reservmusik: pentatoniska slingor (midinoter, 0 = paus), melodi i åttondelar och bas i fjärdedelar
 const PAT = {
-  meny: { bpm: 84, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 69, 72, 0, 74, 76, 0] },
-  klattra: { bpm: 112, bas: [45, 52, 48, 55, 43, 50, 47, 52], mel: [69, 72, 76, 72, 74, 76, 79, 76, 72, 76, 81, 79, 76, 74, 72, 0] },
-  urverk: { bpm: 96, bas: [43, 50, 47, 50, 41, 48, 45, 50], mel: [67, 71, 74, 71, 72, 74, 76, 0, 74, 72, 71, 67, 69, 71, 72, 0] },
+  meny: { bpm: 76, bas: [53, 48, 50, 45, 46, 53, 48, 48], mel: [77, 0, 81, 84, 0, 81, 79, 0, 77, 0, 72, 74, 0, 76, 77, 0] },
+  rum: { bpm: 92, bas: [50, 45, 46, 48, 50, 45, 43, 45], mel: [74, 77, 81, 77, 76, 0, 74, 0, 72, 76, 79, 76, 74, 0, 0, 0] },
+  natt: { bpm: 70, bas: [45, 52, 41, 48, 43, 50, 45, 45], mel: [81, 0, 0, 76, 0, 0, 77, 0, 76, 0, 72, 0, 74, 0, 0, 0] },
+  brev: { bpm: 66, bas: [43, 47, 48, 50, 43, 47, 50, 43], mel: [79, 0, 83, 0, 81, 79, 0, 78, 79, 0, 74, 0, 76, 0, 0, 0] },
 };
 function synthMusic(name) {
   const p = PAT[name], len = 60 / p.bpm / 2;
@@ -130,7 +131,7 @@ async function setLoop(kind, name, path) {
 }
 export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
-// drakens fladder: en slinga som går medan Wren glider
+// en extra slinga (används inte i 1.0)
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
 export function loopOff() { setLoop('glide', null, null); }
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
