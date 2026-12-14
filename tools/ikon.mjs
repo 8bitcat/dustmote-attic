@@ -3,8 +3,11 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
+import { execFileSync } from 'child_process';
 const srv = await startServer(8993);
 const b = await chromium.launch(); const pg = await b.newPage();
 await pg.goto('http://127.0.0.1:8993/tools/ikon.html'); await pg.waitForFunction(() => window.__ut);
 for (const [n, f] of [['appicon', 'ikon'], ['splash', 'splash']]) { const d = await pg.evaluate((f) => window.__ut[f](), f); fs.writeFileSync(`assets/ui/${n}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('✓ assets/ui/' + n + '.png'); }
 await b.close(); srv.close();
+// Apple vill ha ikonen utan alfakanal
+execFileSync('python', ['-c', "from PIL import Image\nfor n in ['appicon','splash']:\n p='assets/ui/'+n+'.png'; Image.open(p).convert('RGB').save(p)\nprint('utan alfa')"], { stdio: 'inherit' });
