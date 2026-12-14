@@ -35,14 +35,15 @@ const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 const TITEL = 'Dustmote Attic';
 const TEXT = {
   van: {
-    en: (n, m) => `${n} climbed ${m} m in today's tower. Can you climb higher?`,
-    sv: (n, m) => `${n} klättrade ${m} m i dagens torn. Klättrar du högre?`,
+    en: (n, m) => `${n} found everything in today's room in ${m}. Can you beat that?`,
+    sv: (n, m) => `${n} hittade allt i dagens rum på ${m}. Slår du det?`,
   },
   tillbaka: {
-    en: () => 'The wind has turned – today\'s tower has a new course, and the bells are waiting.',
-    sv: () => 'Vinden har vänt – dagens torn har en ny bana, och klockorna väntar.',
+    en: () => 'Something creaked in the attic… Today\'s room has new things hidden in it.',
+    sv: () => 'Det knakar på vinden… Dagens rum har nya saker gömda.',
   },
 };
+const mss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;   // sekunder → m:ss
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
@@ -133,12 +134,12 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=6846996345"><meta name="robots" content="noindex"><title>Dustmote Attic</title>
-<style>html,body{height:100%;margin:0}body{background:#22263b;color:#f4ecd6;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#b9c1d9}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c96b;margin:0 0 28px}
-a.knapp{display:block;background:#f2c96b;color:#0d1730;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#9fb4ee;font-size:15px}</style></head><body><main>
-<h1>Dustmote Attic</h1><p>A climbing friend wants to compare heights in today's tower.</p>
+<style>html,body{height:100%;margin:0}body{background:#2a1d1a;color:#f2e2c0;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#c9b08f}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#e8b860;margin:0 0 28px}
+a.knapp{display:block;background:#c9463d;color:#f2e2c0;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#5fa8a0;font-size:15px}</style></head><body><main>
+<h1>Dustmote Attic</h1><p>A friend wants to see who finds everything fastest in today's room.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="dustmote://v/${kod}">Open Dustmote Attic</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -153,7 +154,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Dustmote Attic – the bells are waiting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Dustmote Attic – the attic is waiting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -223,8 +224,8 @@ export default {
       };
       const r = await hub.dag(id, p, nu);
       if (!r.ok) return svar(r);
-      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, String(p.tips).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) })) });
-      if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, String(p.tips).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), r.push));
+      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, mss(p.tips)) })) });
+      if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, mss(p.tips), r.push));
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));

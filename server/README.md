@@ -49,10 +49,10 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dustmote.8bit
 Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Dustmote Attic». Språk efter mottagaren.
 
 - **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte spelat dagens is.
-  «{namn} climbed {tips} m in today's tower. Can you climb higher?» / «{namn} klättrade {tips} m i dagens torn. Klättrar du högre?». Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
+  «{namn} found everything in today's room in {m:ss}. Can you beat that?» / «{namn} hittade allt i dagens rum på {m:ss}. Slår du det?» (tips = sekunder för att hitta allt). Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
 - **Kom tillbaka** (cron var 20:e minut): en gång efter 3 dagar utan besök och en gång efter 7, sedan tyst tills
   spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv.
-  «The wind has turned – today's tower has a new course, and the bells are waiting.» / «Vinden har vänt – dagens torn har en ny bana, och klockorna väntar.»
+  «Something creaked in the attic… Today's room has new things hidden in it.» / «Det knakar på vinden… Dagens rum har nya saker gömda.»
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 
 ## Vad som lagras
