@@ -51,7 +51,7 @@ G.onRoomDone = (d) => {
 // tiden tog slut. Nattlampan erbjuds första gången man förlorar på tid i nattläge
 G.onTimeUp = (d) => {
   G.st8('tid_slut');
-  if (d.mode === 'natt' && S.lamps <= 0 && !S.seen.offerLampa) {
+  if (d.mode === 'natt' && d.room >= 2 && !d.daily && S.lamps <= 0 && !S.seen.offerLampa) {
     S.seen.offerLampa = 1; persist();
     G.show('shop', { mark: 'nattlampa', pitch: L(['Night mode is hard! The Night Lamp gives +30 seconds in 10 rooms.', 'Nattläget är svårt! Nattlampan ger +30 sekunder i 10 rum.']) });
     G.st8('erbj_lampa');

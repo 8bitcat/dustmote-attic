@@ -10,39 +10,42 @@ Dustmote Attic
 
 **Subtitle** (max 30)
 ```
-One-Thumb Kite Climber
+Cozy Hidden Object Rooms
 ```
 
 **Promotional Text** (max 170)
 ```
-The wind stopped and the tower fell asleep. Climb with one thumb, glide across gaps with your patched kite and ring every bell to wake the floors back up.
+You have inherited Aunt Ottilia's dusty old house. Find the hidden things in twelve rooms, open every door and read the letters she left for you.
 ```
 
 **Description** (max 4,000)
 ```
-The wind stopped blowing a hundred years ago, and the great bell tower fell asleep. Wren, a small bell ringer with a patched kite, sets out to climb it floor by floor and ring every bell to wake it up again.
+Your great-aunt Ottilia was an inventor who never threw anything away. Now the old house at the end of the lane is yours – twelve rooms full of dust, clutter and forgotten treasures. Tidy them one by one, open the locked doors and find out what she hid for you.
 
-ONE THUMB
-Wren runs by herself and turns at the walls. Tap anywhere to jump. Hold your finger down while she falls and the kite opens, so she glides across wide gaps. That is all – easy to learn, and every floor asks for good timing.
+FIND THE EIGHT THINGS
+Every room hides eight things among the furniture, shelves and boxes. The list at the bottom shows what to look for. Pinch to zoom in, tap a thing when you spot it, and watch the clock: a wrong tap costs five seconds. Every attempt hides the things in new places.
 
-WAKE THE TOWER
-At the top of every floor a sleeping bell is waiting. Ring it, and the grey stone fills with colour, the windows light up and the tower folk come out to say hello. The bell is also your checkpoint: if a crow or a cog knocks you down, you start again from the last bell.
+FOUR WAYS TO SEARCH
+Each room has four modes. By Day you see pictures in the list. At Night only your lantern lights the room. In Shadows the list shows only outlines, and in Words only the names.
 
-FOUR WORLDS
-Every ten floors the tower changes: the Ivy Halls, the Cloud Garden with warm updrafts, the Clockwork with turning brass cogs and the Storm Roof with lightning and crow nests.
+TWELVE ROOMS AND A LOCKED HOUSE
+The hall, the library, the kitchen, the workshop, the greenhouse, the music room, the observatory, the toy room, the clock loft, the attic and more. Earn stars and keys by tidying rooms, and use the keys to open the next door.
 
-BUILD A BETTER KITE
-Collect feathers on the way and spend them in the kite workshop: longer wings to glide further, a double jump and a wind magnet that pulls feathers to you.
+AUNT OTTILIA'S LETTERS
+The first time you tidy a room, a letter from Aunt Ottilia appears. Together they tell the story of the house – and why she wanted you to have it.
 
-TODAY'S TOWER
-Every day there is a new tower, the same for everyone. Climb as high as you can, earn up to three stars, share your height and compare with friends using a six-digit code – no account needed. The tower folk give you three small tasks every day, and a daily gift waits for you.
+COLLECTOR'S BOOK
+Every thing you find goes into your collector's book. Can you find all 52?
 
-Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every floor can be climbed without paying. Optional one-time purchases: the Bell Ringer's Key, the Silk Kite and the Feather Basket.
+THE DAILY ROOM
+Every day there is a new daily room with the same things for everyone. Find them as fast as you can, earn extra keys and compare your time with friends using a six-digit code – no account needed. A daily gift and a forgiving streak keep the house glad to see you.
+
+Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every room can be opened with keys you earn by playing. Optional purchases: the House Key, the Magnifying Glass and the Night Lamp.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-platformer,jump,glide,tower climb,bell,pixel,retro,arcade,casual,daily,offline,cozy,wind,feather
+find,seek,search,puzzle,pixel,mystery,house,inheritance,letters,daily,relaxing,offline,spot,zoom
 ```
 
 **Support URL**
@@ -62,21 +65,23 @@ https://8bitcat.github.io/dustmote-attic/
 
 **Notes**
 ```
-1) No account or login. The first start goes straight into the first floor of the tower with a short guide (TAP to jump, HOLD while falling to glide, feathers, ring the bell). The guide can be skipped ("Skip guide") and is shown again from Settings → How to play (5 steps).
+1) No account or login. The first start goes straight into the first room (the Hall) with a short guide in 5 steps that points at the real controls: the list of things, the room, zoom, the magnifying glass (hint) and the clock. The guide can be skipped ("Skip") and is shown again from Settings → How to play.
 
-2) How to play (portrait, one thumb): Wren runs by herself. Tap anywhere to jump; hold the finger down while falling to glide with the kite. Landing on the full-width floor at the top of a floor rings its bell, wakes the floor up and saves a checkpoint. Crows, cogs and spikes knock Wren down; she then starts again from the last bell. There is no game over in the main tower.
+2) How to play (portrait): eight things are hidden in each room. The list at the bottom shows them. Tap a thing in the room to find it; pinch or use the zoom button to look closer, drag to move around. A wrong tap costs 5 seconds. Find all eight before the clock runs out to tidy the room and earn stars and keys. If time runs out you simply try again; there is no game over.
 
-3) Purpose and audience: a cozy climbing platformer for all ages (4+). No violence (Wren only tumbles down and tries again), no chat, no user generated content, no gambling, no loot boxes.
+3) Modes: Day (pictures in the list), Night (only a lantern around your last tap lights the room), Shadows (the list shows outlines) and Words (the list shows names). Each mode opens when the previous one in that room is done.
 
-4) Start screen: CLIMB (continues from the last bell), and at the bottom Workshop (kite parts bought with feathers), Map (the tower map), Daily (today's tower, daily tasks and friends) and Shop. At the top: streak, settings, daily gift and friends.
+4) Purpose and audience: a cozy hidden-object game for all ages (4+). No violence, no chat, no user generated content, no gambling, no loot boxes.
 
-5) In-app purchases (all non-consumable except the Feather Basket): Bell Ringer's Key (start from any woken bell on the tower map and double feathers; offered once when floor 20 is reached), Silk Kite (glides 30 % longer, rainbow look; offered once after falling three times on the same floor, from the 3rd session), Feather Basket (consumable, 800 feathers; shown in the Workshop when an upgrade is at most 800 feathers away). Every floor can be climbed without paying. Restore purchases is in the Shop and in Settings.
+5) Start screen: the house with its twelve rooms, SEARCH (plays the next room), and at the bottom Book (collector's book and letters), Daily (today's daily room and friends) and Shop. At the top: streak, settings, daily gift and friends. Doors are opened with keys earned by playing.
 
-6) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares heights in today's tower. Data is stored on our own server dustmote.8bitcat.io and is erased with "Reset my climber code" in Settings.
+6) In-app purchases: House Key (non-consumable: opens every room right away and doubles all keys earned; offered once at the earliest when the 4th door is locked and the player lacks keys), Magnifying Glass (consumable, 10 hints; offered once when the player has no hints left, 1–2 things remain and less than 15 seconds are left, from the 3rd room), Night Lamp (consumable, +30 seconds in 10 rooms; offered once when time runs out in Night mode, from the 3rd room). Every room can be played without paying. Restore purchases is in the Shop and in Settings.
 
-7) Notifications: the game asks only after the first bell is rung, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (today's tower, a streak about to end, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to dustmote.8bitcat.io, which can send "a friend climbed X m in today's tower" (at most once a day). Turned off in Settings.
+7) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares times in today's daily room. Data is stored on our own server dustmote.8bitcat.io and is erased with "Reset my finder code" in Settings.
 
-8) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
+8) Notifications: the game asks only after the first room is tidied, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (the daily room, a streak about to end, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to dustmote.8bitcat.io, which can send "a friend found everything in today's room in m:ss" (at most once a day). Turned off in Settings.
 
-9) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
+9) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
+
+10) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
 ```

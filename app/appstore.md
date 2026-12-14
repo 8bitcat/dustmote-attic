@@ -10,39 +10,42 @@ Dustmote Attic
 
 **Subtitle** (högst 30)
 ```
-Klättra och glid med draken
+Mysigt letarspel i gamla huset
 ```
 
 **Promotional Text** (högst 170)
 ```
-Vinden slutade blåsa och tornet somnade. Klättra med en tumme, glid över gliporna med din lappade drake och ring i varje klocka så att våningarna vaknar igen.
+Du har ärvt faster Ottilias dammiga gamla hus. Hitta de gömda sakerna i tolv rum, öppna varje dörr och läs breven hon lämnade åt dig.
 ```
 
 **Description** (högst 4 000)
 ```
-För hundra år sedan slutade vinden blåsa, och det stora klocktornet somnade. Wren, en liten klockringare med en lappad drake, ger sig av för att klättra upp våning för våning och ringa i varje klocka så att tornet vaknar igen.
+Gammelfaster Ottilia var uppfinnare och kastade aldrig något. Nu är det gamla huset längst bort på gatan ditt – tolv rum fulla av damm, bråte och bortglömda skatter. Städa dem ett i taget, öppna de låsta dörrarna och ta reda på vad hon gömde åt dig.
 
-EN TUMME
-Wren springer själv och vänder vid väggarna. Tryck var som helst för att hoppa. Håll fingret nere när hon faller så öppnas draken och hon glider över breda glipor. Mer behövs inte – lätt att lära sig, och varje våning kräver bra tajming.
+HITTA DE ÅTTA SAKERNA
+I varje rum är åtta saker gömda bland möbler, hyllor och lådor. Listan längst ned visar vad du letar efter. Nyp för att zooma in, tryck på saken när du ser den, och håll koll på klockan: ett fel tryck kostar fem sekunder. Varje försök gömmer sakerna på nya ställen.
 
-VÄCK TORNET
-Högst upp på varje våning väntar en sovande klocka. Ring i den så fylls den grå stenen med färg, fönstren tänds och tornets invånare kommer ut och hälsar. Klockan är också din kontrollpunkt: knuffar en kråka eller ett kugghjul ned dig börjar du om vid den senaste klockan.
+FYRA SÄTT ATT LETA
+Varje rum har fyra lägen. På Dag visar listan bilder. På Natt lyser bara din lykta upp rummet. I Skuggor visar listan bara konturer, och i Ord bara namnen.
 
-FYRA VÄRLDAR
-Var tionde våning byter tornet skepnad: Murgrönssalarna, Molnträdgården med varma uppvindar, Urverket med snurrande kugghjul i mässing och Stormtaket med blixtar och kråkbon.
+TOLV RUM OCH ETT LÅST HUS
+Farstun, biblioteket, köket, verkstaden, växthuset, musikrummet, observatoriet, leksaksrummet, klockloftet, vinden och fler. Städa rummen för att få stjärnor och nycklar, och öppna nästa dörr med nycklarna.
 
-BYGG EN BÄTTRE DRAKE
-Samla fjädrar på vägen och använd dem i drakateljén: längre vingar som glider längre, dubbelhopp och en vindmagnet som drar fjädrarna till dig.
+FASTER OTTILIAS BREV
+Första gången du städar ett rum dyker ett brev från faster Ottilia upp. Tillsammans berättar de husets historia – och varför hon ville att just du skulle få det.
 
-DAGENS TORN
-Varje dag finns ett nytt torn, samma för alla. Klättra så högt du kan, ta upp till tre stjärnor, dela din höjd och jämför med kompisar med en sexsiffrig kod – inget konto behövs. Tornets invånare ger dig tre små uppdrag varje dag, och en gåva väntar varje dag du kommer.
+SAMLARBOKEN
+Allt du hittar hamnar i samlarboken. Hittar du alla 52?
 
-Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenumerationer. Varje våning går att klättra utan att betala. Frivilliga engångsköp: Klockringarens nyckel, Silkesdraken och Fjäderkorgen.
+DAGENS RUM
+Varje dag finns ett nytt dagens rum med samma saker för alla. Hitta dem så fort du kan, få extra nycklar och jämför din tid med kompisar med en sexsiffrig kod – inget konto behövs. En daglig gåva och en förlåtande svit gör att huset blir glatt när du kommer tillbaka.
+
+Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenumerationer. Varje rum kan öppnas med nycklar du får när du spelar. Köp som går att välja till: Husnyckeln, Förstoringsglas och Nattlampa.
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag)
 ```
-plattformsspel,hoppa,glida,torn,klocka,drake,pixel,retro,arkad,dagens,offline,mysig,vind,fjäder
+leta,hitta,gömda saker,pussel,pixel,mysterium,hus,arv,brev,dagens,avkopplande,offline,zoom,mysigt
 ```
 
 **Support URL**
