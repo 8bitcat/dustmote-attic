@@ -1,4 +1,4 @@
-// Kitebell Tower – start och huvudloop. Krokarna från klättringen (klocka, fall, dagens torn slut) delar ut
+// Dustmote Attic – start och huvudloop. Krokarna från klättringen (klocka, fall, dagens torn slut) delar ut
 // belöningar, erbjudanden, notisfrågan och betygsfrågan i tur och ordning.
 import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
@@ -89,7 +89,7 @@ function boot() {
   ambience('amb_torn'); music('meny');
   // första starten går rakt in på våning 1 med guiden (ingen inloggning, inga frågor)
   if (isNew && !S.seen.first) { S.seen.first = 1; persist(); G.st8('intro_start'); startClimb(0); }
-  // djuplänk kitebell://v/<kod> lägger till en kompis
+  // djuplänk dustmote://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
     App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });

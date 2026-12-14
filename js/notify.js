@@ -1,4 +1,4 @@
-// Notiserna (grundreglerna: lokala påminnelser + push från vår egen server kitebell.8bitcat.io).
+// Notiserna (grundreglerna: lokala påminnelser + push från vår egen server dustmote.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: dagens torn nästa dag vid den tid man brukar spela (texterna
 //   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
@@ -9,7 +9,7 @@ import { S, streakNow, today, nick, floorsWoken } from './state.js';
 import { vanner } from './vanner.js';
 import { worldOf } from './data.js';
 
-const KEY = 'kitebell.notis';
+const KEY = 'dustmote.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
 const TESTN = (() => { try { return new URLSearchParams(location.search).has('testnotis'); } catch { return false; } })();
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
@@ -43,7 +43,7 @@ export function plan(now = Date.now()) {
   const w = worldOf(floorsWoken() + 1);
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['The bells in {0} are still asleep. Wren\'s kite is ready.', 'Klockorna i {0} sover fortfarande. Wrens drake är redo.'], L(w.name)) });
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The wind has been waiting for you all week. The tower is quiet without its bell ringer.', 'Vinden har väntat på dig hela veckan. Tornet är tyst utan sin klockringare.']) });
-  for (const n of out) { n.t = allowed(n.t); n.title = 'Kitebell Tower'; }
+  for (const n of out) { n.t = allowed(n.t); n.title = 'Dustmote Attic'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now && n.t < now + 14 * DAY).sort((a, b) => a.t - b.t);

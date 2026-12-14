@@ -1,6 +1,6 @@
 // Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/kb_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
-const KEY = 'kitebell.ljud';
+const KEY = 'dustmote.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
 export const soundOn = () => S.sfx, musicOn = () => S.music;

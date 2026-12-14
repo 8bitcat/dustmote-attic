@@ -12,7 +12,7 @@ const prova = (T, n, namn) => {
     if (bad.length) { fel++; console.log(namn, 'våning', f + 1, 'går inte att nå:', JSON.stringify(bad)); }
   }
 };
-prova(makeTower('kitebell'), 160, 'huvudtornet');
+prova(makeTower('dustmote'), 160, 'huvudtornet');
 for (const d of ['2026-12-14', '2026-12-15', '2027-01-01', '2027-03-09', '2027-06-30']) prova(makeTower('dagens-' + d, { daily: true }), 30, 'dagens ' + d);
 
 // räckvidden i fysiken: hur långt kommer Wren i sidled med och utan glid, upp 50 px?

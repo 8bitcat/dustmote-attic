@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Lägger upp Kitebell Tower som SwiftPM-projekt för xtool i WSL
+# Lägger upp Dustmote Attic som SwiftPM-projekt för xtool i WSL
 # (~/xt/<APPNAMN>, se variant.sh). Mallen är ios-linux/mall/ (@BUNDLE@, @APPNAMN@ … byts här).
 # Före: på Windows i repot  cd app && npm ci && node build.mjs && npx cap sync ios
 # (bygg.sh gör allt i ordning).
-#   bash ios-linux/forbered.sh <version> <byggnummer> [kitebell]      (t.ex. 1.0 1)
+#   bash ios-linux/forbered.sh <version> <byggnummer> [dustmote]      (t.ex. 1.0 1)
 set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-kitebell}"
+. "$HAR/variant.sh" "${3:-dustmote}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"

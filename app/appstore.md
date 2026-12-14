@@ -1,11 +1,11 @@
-# Kitebell Tower – den svenska App Store-sidan (sv)
+# Dustmote Attic – den svenska App Store-sidan (sv)
 
 Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Den engelska sidan är `app/appstore-en.md`
 (huvudspråket, och där står också granskningsanteckningarna). Skriven 2026-12-14.
 
 **Name** (högst 30)
 ```
-Kitebell Tower
+Dustmote Attic
 ```
 
 **Subtitle** (högst 30)
@@ -47,12 +47,12 @@ plattformsspel,hoppa,glida,torn,klocka,drake,pixel,retro,arkad,dagens,offline,my
 
 **Support URL**
 ```
-https://8bitcat.github.io/kitebell-tower/support.html
+https://8bitcat.github.io/dustmote-attic/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/kitebell-tower/
+https://8bitcat.github.io/dustmote-attic/
 ```
 
 **Copyright**

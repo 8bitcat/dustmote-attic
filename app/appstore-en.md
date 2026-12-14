@@ -1,11 +1,11 @@
-# Kitebell Tower – the English App Store page (en-US, primary language)
+# Dustmote Attic – the English App Store page (en-US, primary language)
 
 Read by `node app/tools/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
 Written 2026-12-14 from KONCEPT.md and the finished game (button names as in the game).
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Dustmote Attic
 ```
 
 **Subtitle** (max 30)
@@ -47,12 +47,12 @@ platformer,jump,glide,tower climb,bell,pixel,retro,arcade,casual,daily,offline,c
 
 **Support URL**
 ```
-https://8bitcat.github.io/kitebell-tower/support.html
+https://8bitcat.github.io/dustmote-attic/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/kitebell-tower/
+https://8bitcat.github.io/dustmote-attic/
 ```
 
 **Copyright**
@@ -72,9 +72,9 @@ https://8bitcat.github.io/kitebell-tower/
 
 5) In-app purchases (all non-consumable except the Feather Basket): Bell Ringer's Key (start from any woken bell on the tower map and double feathers; offered once when floor 20 is reached), Silk Kite (glides 30 % longer, rainbow look; offered once after falling three times on the same floor, from the 3rd session), Feather Basket (consumable, 800 feathers; shown in the Workshop when an upgrade is at most 800 feathers away). Every floor can be climbed without paying. Restore purchases is in the Shop and in Settings.
 
-6) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares heights in today's tower. Data is stored on our own server kitebell.8bitcat.io and is erased with "Reset my climber code" in Settings.
+6) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares heights in today's tower. Data is stored on our own server dustmote.8bitcat.io and is erased with "Reset my climber code" in Settings.
 
-7) Notifications: the game asks only after the first bell is rung, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (today's tower, a streak about to end, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to kitebell.8bitcat.io, which can send "a friend climbed X m in today's tower" (at most once a day). Turned off in Settings.
+7) Notifications: the game asks only after the first bell is rung, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (today's tower, a streak about to end, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to dustmote.8bitcat.io, which can send "a friend climbed X m in today's tower" (at most once a day). Turned off in Settings.
 
 8) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
 

@@ -28,15 +28,15 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, hasTouch: true });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-  await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(VANNER) }));
+  await pg.route('**/dustmote.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(VANNER) }));
   // en spelare en bit upp i tornet: 24 klockor ringda, några drakdelar, solgångsdraken, en svit och dagens torn klättrat
   await pg.addInitScript(() => {
     const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 640, rung: 23, parts: { glid: 2, dubbel: 1, magnet: 1 }, look: 'sol', looks: { lapp: 1, sol: 1 },
+    localStorage.setItem('dustmote.save', JSON.stringify({ v: 1, feathers: 640, rung: 23, parts: { glid: 2, dubbel: 1, magnet: 1 }, look: 'sol', looks: { lapp: 1, sol: 1 },
       best: 1490, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, daily: { [idag]: { done: true, best: 612, stars: 2, tries: 3 } },
       quests: { d: '', list: [] }, days: [idag], nick: 'Swift Wren', seen: { first: 1, tut: 1, offerNyckel: 1, offerSilke: 1 }, sessions: 9, fallsAt: {}, falls: 4,
       tot: { bells: 24, feathers: 1900, glide: 300 }, t0: Date.now() - 6 * 864e5 }));
-    localStorage.setItem('kitebell.ljud', JSON.stringify({ music: false, sfx: false }));
+    localStorage.setItem('dustmote.ljud', JSON.stringify({ music: false, sfx: false }));
   });
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__kb?.ready, null, { timeout: 20000 });

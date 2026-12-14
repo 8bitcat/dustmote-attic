@@ -1,5 +1,5 @@
 // Språk: engelska och svenska. All text i spelet är par [engelska, svenska]; L() väljer. {0}, {1} byts mot argument.
-const KEY = 'kitebell.sprak';
+const KEY = 'dustmote.sprak';
 function pick() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'sv' || q === 'en') return q; } catch { /* ok */ }
   try { const s = localStorage.getItem(KEY); if (s === 'sv' || s === 'en') return s; } catch { /* ok */ }

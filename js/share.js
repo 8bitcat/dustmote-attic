@@ -8,7 +8,7 @@ import { APP_STORE_ID } from './config.js';
 
 export function shareText(r) {
   const st = '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0));
-  return L(["Kitebell Tower – today's tower #{0}\n{1}  {2} m\nCan you climb higher?", 'Kitebell Tower – dagens torn #{0}\n{1}  {2} m\nKlättrar du högre?'], r.n, st, r.m) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`;
+  return L(["Dustmote Attic – today's tower #{0}\n{1}  {2} m\nCan you climb higher?", 'Dustmote Attic – dagens torn #{0}\n{1}  {2} m\nKlättrar du högre?'], r.n, st, r.m) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`;
 }
 export function shareCanvas(r) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
@@ -24,7 +24,7 @@ export function shareCanvas(r) {
   spr(c, 'wren', tx + tw / 2 - 6, hy - 13, { f: 5 });
   spr(c, 'kite', tx + tw / 2 - 6, hy - 30, { swap: { X: lookOf().a, O: lookOf().b } });
   spr(c, 'bell', tx + tw / 2 - 7, top - 16, { swap: { Y: PAL.gold1 } });
-  text(c, 'KITEBELL TOWER', W / 2, 6, { align: 'c', scale: 2, color: PAL.cream0, outline: PAL.ink0 });
+  text(c, 'DUSTMOTE ATTIC', W / 2, 6, { align: 'c', scale: 2, color: PAL.cream0, outline: PAL.ink0 });
   text(c, L(["Today's tower #{0}", 'Dagens torn #{0}'], r.n), W / 2, 26, { align: 'c', color: PAL.ink1 });
   text(c, `${r.m} m`, 40, 90, { align: 'c', scale: 2, color: PAL.red2, outline: PAL.cream0 });
   for (let i = 0; i < 3; i++) text(c, i < r.stars ? '★' : '☆', 26 + i * 12, 112, { color: i < r.stars ? PAL.gold2 : PAL.st2, outline: PAL.ink0 });
@@ -42,20 +42,20 @@ export async function shareResult(r) {
   try {
     if (P?.Filesystem && P?.Share) {
       const data = cv.toDataURL('image/png').split(',')[1];
-      const f = await P.Filesystem.writeFile({ path: 'kitebell-torn.png', data, directory: 'CACHE' });
+      const f = await P.Filesystem.writeFile({ path: 'dustmote-torn.png', data, directory: 'CACHE' });
       await P.Share.share({ text: msg, files: [f.uri] });
       return true;
     }
     const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-    const file = new File([blob], 'kitebell-torn.png', { type: 'image/png' });
+    const file = new File([blob], 'dustmote-torn.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ text: msg, files: [file] }); return true; }
     if (navigator.share) { await navigator.share({ text: msg }); return true; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kitebell-torn.png'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dustmote-torn.png'; a.click();
     return true;
   } catch { return false; }
 }
 export async function shareInvite(link, code) {
-  const msg = L(['Climb with me in Kitebell Tower! My climber code: {0}', 'Klättra med mig i Kitebell Tower! Min klätterkod: {0}'], code);
+  const msg = L(['Climb with me in Dustmote Attic! My climber code: {0}', 'Klättra med mig i Dustmote Attic! Min klätterkod: {0}'], code);
   const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
   try { if (P?.Share) await P.Share.share({ text: msg, url: link }); else if (navigator.share) await navigator.share({ text: msg, url: link }); else await navigator.clipboard?.writeText(msg + ' ' + link); return true; } catch { return false; }
 }

@@ -1,8 +1,8 @@
-// Sparläget (kitebell.save) och köpen (kitebell.kop, för sig så att inget i spelet kan ta bort ett köp).
+// Sparläget (dustmote.save) och köpen (dustmote.kop, för sig så att inget i spelet kan ta bort ett köp).
 import { PARTS, LOOKS, GIFTS, QUESTS, NICK_A, NICK_B, FLOOR_H, PX_PER_M } from './data.js';
 import { rng, hashStr } from './world.js';
 
-const KEY = 'kitebell.save', KOP_KEY = 'kitebell.kop';
+const KEY = 'dustmote.save', KOP_KEY = 'dustmote.kop';
 const fresh = () => ({
   v: 1, feathers: 0, rung: -1, parts: { glid: 0, dubbel: 0, magnet: 0 }, look: 'lapp', looks: { lapp: 1 },
   best: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, daily: {}, quests: { d: '', list: [] },

@@ -1,4 +1,4 @@
-// Kitebell Towers handpixlade grafik (12×12 för figurerna, 16×16 för ikonerna). Varje sprite = palett + ramar av
+// Dustmote Attics handpixlade grafik (12×12 för figurerna, 16×16 för ikonerna). Varje sprite = palett + ramar av
 // teckenrader ('.' = genomskinligt). Drakens färger byts vid ritning: X = duken, O = lappen (se gfx.js spr(..., { swap })).
 const C = {
   k: '#14162a', w: '#ffffff', n: '#f4ecd6', N: '#e3d6b4',
@@ -107,7 +107,7 @@ export const SPR = {
   i_back: { p: P(), f: [['................', '................', '......kk........', '.....kgk........', '....kggkkkkkkk..', '...kgggggggggk..', '..kgglggggggGk..', '...kgggggggGGk..', '....kggkkkkkkk..', '.....kgk........', '......kk........', '................', '................', '................', '................', '................']] },
   i_broom: { p: P(), f: [['................', '.............kk.', '............kek.', '...........kek..', '..........kek...', '.........kek....', '....kkkkkek.....', '...kTTTTTkk.....', '..kTTxTTTTk.....', '.kTTTTTxTk......', 'kTxTTTTTk.......', 'kTTTTxTk........', '.kkTTTk.........', '...kkk..........', '................', '................']] },
   i_coin: { p: P(), f: [['................', '................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kyyuuuuyyyyk..', '..kyuyyyyyyyzk..', '.kyuyyyzzyyyyzk.', '.kyuyyzyyzyyyzk.', '.kyuyyzyyzyyyzk.', '.kyyyyyzzyyyyzk.', '..kyyyyyyyyyzk..', '..kzyyyyyyyzzk..', '...kkzzzzzzkk...', '.....kkkkkk.....', '................', '................']] },
-  // ---------- Kitebells egna ikoner 16×16 ----------
+  // ---------- Dustmotes egna ikoner 16×16 ----------
   i_feather: { p: P(), f: [['................', '...........kk...', '..........kwnk..', '.........kwnnk..', '........kwnnk...', '.......kwnNnk...', '......kwnNnk....', '.....kwnNnk.....', '....kwnNnk......', '....knNnk.......', '...kwnnk........', '...knk..........', '..kk............', '..k.............', '.k..............', '................']] },
   i_kite: { p: P(), f: [['.......k........', '......krk.......', '.....krrrk......', '....krrrnnk.....', '...krrrrnnnk....', '..kkkkkkkkkkk...', '...knnnrkrrk....', '....knnrkrk.....', '.....knrkk......', '......kkk.......', '.......k........', '........k.......', '.......krk......', '........k.......', '.........kyk....', '..........k.....']] },
   i_map: { p: P(), f: [['......kk........', '.....kyyk.......', '....kkkkkk......', '....ksssskk.....', '....ksjjsk......', '....kssssk......', '....kkkkkk......', '....ksjjsk......', '....ksssskk.....', '....kssssk......', '...kkkkkkkk.....', '...ksjjsssk.....', '...kssssssk.....', '..kkkkkkkkkk....', '..kSSSSSSSSk....', '..kkkkkkkkkk....']] },

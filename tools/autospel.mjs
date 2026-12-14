@@ -7,7 +7,7 @@ const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 393, height: 852 } });
 const fel = [];
 pg.on('pageerror', (e) => fel.push(e.message));
-await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+await pg.route('**/dustmote.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 for (const mode of ['main', 'daily']) {
   await pg.goto('http://127.0.0.1:8985/?lang=sv&fart=2');

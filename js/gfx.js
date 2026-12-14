@@ -1,4 +1,4 @@
-// Ritytan och grafiken för Kitebell Tower. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
+// Ritytan och grafiken för Dustmote Attic. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
 // All grafik är handpixlad i koden (js/sprites.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket: sten och mässing, nitade mässingsskyltar, tygvimplar som i en drake, vind som streck.
 import { text, textW } from './font.js';

@@ -1,4 +1,4 @@
-// (Kitebell Tower: Codemagic-delen borttagen, vi bygger hemma.)
+// (Dustmote Attic: Codemagic-delen borttagen, vi bygger hemma.)
 // Förbereder en ny iOS-app så långt det går utan klick (Carl 2026-11-25: "automatisera hela skapandet av app id
 // profiles osv"). Kan köras om hur många gånger som helst – det som redan finns lämnas.
 //   node app/tools/ny-app.mjs --bundle io.eightbitcat.mobilfabriken --namn "Smartphone Empire" [--repo <git-url>]

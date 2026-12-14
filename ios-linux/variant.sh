@@ -1,4 +1,4 @@
-# Varianten för bygget i WSL (kopierat från mobilfabriken/ios-linux via Kitebell Tower, 2026-12-14). Dustmote Attic har bara en variant.
+# Varianten för bygget i WSL (kopierat från mobilfabriken/ios-linux via Dustmote Attic, 2026-12-14). Dustmote Attic har bara en variant.
 #   . ios-linux/variant.sh [dustmote]     sätter VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA
 # APPNAMN = SwiftPM-produkten (körbara filen, modulen, ~/xt/<APPNAMN>, ~/xt/ut/<APPNAMN>.ipa).
 # APPID = appens Apple ID i App Store Connect.

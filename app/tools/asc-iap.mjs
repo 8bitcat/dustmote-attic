@@ -1,4 +1,4 @@
-// Kitebell Tower köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// Dustmote Attic köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), samma som
 // spelets butik visar (js/state.js PRODUCTS: $3.99, $1.99, $1.49). Alla länder utom Kina. Spelets sida: js/shop.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';   // Kitebell Tower
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846996345';   // Dustmote Attic
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
 const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into floor 1; tap the pause button at the top right and 'Back to the tower' to reach the start screen). Bell Ringer's Key (non-consumable): on the tower map (Map button) every woken floor can be chosen as a starting point, and every feather counts double. Silk Kite (non-consumable): the kite glides 30 % longer and gets a rainbow tail (visible in the Workshop under Kite cloth). Feather Basket (consumable): 800 feathers for the kite workshop. Restore purchases is in the shop and in the settings.";
@@ -41,7 +41,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, val B 2026-12-13; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.kitebelltower.';
+const PFX = 'io.eightbitcat.dustmoteattic.';
 const PRODUKTER = [
   { sku: PFX + 'nyckel', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
     'en-US': ["Bell Ringer's Key", 'Start at any woken bell, double feathers'], sv: ['Klockringarens nyckel', 'Börja vid valfri klocka, dubbla fjädrar'] } },

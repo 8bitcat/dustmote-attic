@@ -1,4 +1,4 @@
-// Kitebell Tower – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
+// Dustmote Attic – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
 // Kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push. Inget konto, ingen inloggning.
 // Hela kontraktet står i README.md. Kort:
 //   POST /reg       {id, namn, sprak, tz, token?, rang?, streak?}            → {kod}
@@ -13,8 +13,8 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
-const APPSTORE = 'https://apps.apple.com/app/id6846888788';
-const TILLATNA = new Set(['capacitor://localhost', 'https://kitebell.8bitcat.io']);
+const APPSTORE = 'https://apps.apple.com/app/id6846996345';
+const TILLATNA = new Set(['capacitor://localhost', 'https://dustmote.8bitcat.io']);
 const LOKALT = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // utveckling i webbläsaren
 function cors(req) {
   const o = req.headers.get('origin') || '';
@@ -32,7 +32,7 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB1 = 3 * DAG, TB2 = 7 * DAG, GLOM = 180 * DAG;
 const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 
-const TITEL = 'Kitebell Tower';
+const TITEL = 'Dustmote Attic';
 const TEXT = {
   van: {
     en: (n, m) => `${n} climbed ${m} m in today's tower. Can you climb higher?`,
@@ -132,15 +132,15 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id=6846888788"><meta name="robots" content="noindex"><title>Kitebell Tower</title>
+<meta name="apple-itunes-app" content="app-id=6846996345"><meta name="robots" content="noindex"><title>Dustmote Attic</title>
 <style>html,body{height:100%;margin:0}body{background:#22263b;color:#f4ecd6;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
 main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#b9c1d9}
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c96b;margin:0 0 28px}
 a.knapp{display:block;background:#f2c96b;color:#0d1730;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#9fb4ee;font-size:15px}</style></head><body><main>
-<h1>Kitebell Tower</h1><p>A climbing friend wants to compare heights in today's tower.</p>
+<h1>Dustmote Attic</h1><p>A climbing friend wants to compare heights in today's tower.</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="kitebell://v/${kod}">Open Kitebell Tower</a>
+<a class="knapp" href="dustmote://v/${kod}">Open Dustmote Attic</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -153,7 +153,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Kitebell Tower – the bells are waiting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Dustmote Attic – the bells are waiting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });

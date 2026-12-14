@@ -41,7 +41,7 @@ function run(T, kite, f0, { secs, floors, oneLife }) {
   return { W, t, deaths, per, cp };
 }
 const n = Number(process.argv[2] || 40);
-const T = makeTower('kitebell');
+const T = makeTower('dustmote');
 for (const [namn, kite] of [['utan delar', { glide: 0, dubbel: 0, magnet: 0 }], ['fulla delar', { glide: 5, dubbel: 1, magnet: 3 }]]) {
   const r = run(T, kite, 0, { secs: 60 * 60, floors: n });
   console.log(`${namn}: ${r.cp}/${n} våningar på ${Math.floor(r.t / 60)} min ${Math.round(r.t % 60)} s, ${r.deaths} fall. Snitt ${(r.t / Math.max(1, r.cp)).toFixed(1)} s/våning`);

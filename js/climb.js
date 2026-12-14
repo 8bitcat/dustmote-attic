@@ -12,7 +12,7 @@ import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf } from './data.js';
 import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today } from './state.js';
 import { dailyTower, starsFor } from './daily.js';
 
-export const MAIN = makeTower('kitebell');
+export const MAIN = makeTower('dustmote');
 let R = null;                         // pågående klättring
 export const current = () => R;
 const FOLKS = ['ivy', 'cloud', 'clock', 'storm'];

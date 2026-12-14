@@ -1,6 +1,6 @@
-# Kitebell Tower – servern
+# Dustmote Attic – servern
 
-`https://kitebell.8bitcat.io` · Cloudflare Worker `kitebell` + en SQLite-Durable Object (`Hub`) + en cron.
+`https://dustmote.8bitcat.io` · Cloudflare Worker `dustmote` + en SQLite-Durable Object (`Hub`) + en cron.
 Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Klienten: [../js/vanner.js](../js/vanner.js).
 
 Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (så att kompisar kan jämföra) och push
@@ -8,7 +8,7 @@ Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (så att ko
 
 ## Kontraktet
 
-JSON in och ut. CORS släpper in `capacitor://localhost`, `https://kitebell.8bitcat.io` och `http://localhost[:port]`
+JSON in och ut. CORS släpper in `capacitor://localhost`, `https://dustmote.8bitcat.io` och `http://localhost[:port]`
 (utveckling). Fel svarar `{ ok:false, fel:'…' }`. Klienten ska tåla att servern inte svarar.
 
 | Väg | In | Ut |
@@ -19,7 +19,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://kitebell.8bit
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[…] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
-| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Kitebell Tower» → `kitebell://v/<kod>` + App Store-länk |
+| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Dustmote Attic» → `dustmote://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
 
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det
@@ -46,7 +46,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://kitebell.8bit
 
 ## Push
 
-Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Kitebell Tower». Språk efter mottagaren.
+Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Dustmote Attic». Språk efter mottagaren.
 
 - **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte spelat dagens is.
   «{namn} climbed {tips} m in today's tower. Can you climb higher?» / «{namn} klättrade {tips} m i dagens torn. Klättrar du högre?». Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
@@ -83,12 +83,12 @@ Appen behöver också `aps-environment = production` i `App.entitlements` och `@
 ## Testa
 
 ```bash
-node server/test.mjs                                    # mot https://kitebell.8bitcat.io
+node server/test.mjs                                    # mot https://dustmote.8bitcat.io
 QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev` (TEST_NYCKEL i .dev.vars)
 ```
 
 Testet skapar låtsasinstallationer, provar alla vägar och städar bort dem med `/bort`. Kompispushen och cronens
-plan torrkörs med testnyckeln (`C:\Users\palss\.secrets\kitebell-test.txt`): `POST /dag` med `{ nyckel, torr:true }`
+plan torrkörs med testnyckeln (`C:\Users\palss\.secrets\dustmote-test.txt`): `POST /dag` med `{ nyckel, torr:true }`
 svarar med vilka som skulle fått push och texten, och `POST /test/tillbaka { nyckel, nu, koder:[…] }` kör cronens
 plan vid tiden `nu` för de uppräknade koderna. `POST /test/skicka { nyckel, token }` skickar en riktig push; med en
 påhittad kod ska Apple svara `BadDeviceToken`, vilket visar att nyckeln och JWT:n godtas.

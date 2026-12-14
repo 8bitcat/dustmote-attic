@@ -1,5 +1,5 @@
 {
-  "name": "kitebell-server",
+  "name": "dustmote-server",
   "private": true,
   "type": "module",
   "scripts": { "test": "node test.mjs" },
