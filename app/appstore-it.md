@@ -47,7 +47,7 @@ cercare,trovare,puzzle,pixel,mistero,casa,eredità,lettere,giornaliero,rilassant
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Ora in 15 lingue: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Cambiala in Impostazioni → Lingua. Nuova musica e nuovi suoni per ogni stanza.
+Ora in 15 lingue: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Cambiala in Impostazioni → Lingua.
 ```
 
 **Support URL**

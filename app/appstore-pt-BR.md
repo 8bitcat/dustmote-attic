@@ -47,7 +47,7 @@ achar,buscar,encontrar,quebra-cabeça,pixel,mistério,casa,herança,cartas,diár
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Agora em 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Troque em Ajustes → Idioma. Música e sons novos para cada sala.
+Agora em 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Troque em Ajustes → Idioma.
 ```
 
 **Support URL**

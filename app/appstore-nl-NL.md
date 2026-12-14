@@ -47,7 +47,7 @@ zoek,vind,puzzel,pixel,mysterie,huis,erfenis,brieven,dagelijks,relaxed,offline,z
 
 **What's New**
 ```
-Nu in 15 talen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia en Bahasa Melayu. Wijzig het in Opties → Taal. Nieuwe muziek en geluiden in elke kamer.
+Nu in 15 talen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia en Bahasa Melayu. Wijzig het in Opties → Taal.
 ```
 
 **Support URL**

@@ -47,7 +47,7 @@ cari,temukan,teka-teki,pixel,misteri,rumah,warisan,surat,harian,santai,offline,z
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Kini dalam 15 bahasa: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia dan Bahasa Melayu. Ubah di Pengaturan → Bahasa. Musik dan suara baru untuk setiap ruangan.
+Kini dalam 15 bahasa: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia dan Bahasa Melayu. Ubah di Pengaturan → Bahasa.
 ```
 
 **Support URL**

@@ -47,7 +47,7 @@ löydä,pulma,pixel,mysteeri,talo,perintö,kirjeet,päivittäin,rentouttava,offl
 
 **What's New**
 ```
-Nyt 15 kielellä: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ja Bahasa Melayu. Vaihda kieli kohdasta Asetukset → Kieli. Uutta musiikkia ja uusia ääniä jokaiseen huoneeseen.
+Nyt 15 kielellä: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ja Bahasa Melayu. Vaihda kieli kohdasta Asetukset → Kieli.
 ```
 
 **Support URL**

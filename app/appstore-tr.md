@@ -47,7 +47,7 @@ bul,ara,bulmaca,pixel,gizem,ev,miras,mektup,günlük,rahatlatıcı,çevrimdış�
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Artık 15 dilde: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ve Bahasa Melayu. Ayarlar → Dil bölümünden değiştirebilirsin. Her oda için yeni müzik ve sesler.
+Artık 15 dilde: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ve Bahasa Melayu. Ayarlar → Dil bölümünden değiştirebilirsin.
 ```
 
 **Support URL**

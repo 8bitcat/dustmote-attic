@@ -50,7 +50,7 @@ leta,hitta,gömda saker,pussel,pixel,mysterium,hus,arv,brev,dagens,avkopplande,o
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Nu på 15 språk: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia och Bahasa Melayu. Byt i Inställningar → Språk. Ny musik och nya ljud i varje rum.
+Nu på 15 språk: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia och Bahasa Melayu. Byt i Inställningar → Språk.
 ```
 
 **Support URL**

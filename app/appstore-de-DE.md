@@ -47,7 +47,7 @@ suchen,finden,Rätsel,Pixel,Geheimnis,Haus,Erbe,Briefe,täglich,entspannend,offl
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Jetzt in 15 Sprachen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia und Bahasa Melayu. Ändere sie unter Optionen → Sprache. Neue Musik und neue Geräusche für jeden Raum.
+Jetzt in 15 Sprachen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia und Bahasa Melayu. Ändere sie unter Optionen → Sprache.
 ```
 
 **Support URL**

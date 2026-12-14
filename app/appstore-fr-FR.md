@@ -47,7 +47,7 @@ trouver,chercher,énigme,puzzle,pixel,mystère,maison,héritage,lettres,quotidie
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Désormais en 15 langues : English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia et Bahasa Melayu. Change de langue dans Réglages → Langue. De la nouvelle musique et de nouveaux sons pour chaque pièce.
+Désormais en 15 langues : English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia et Bahasa Melayu. Change de langue dans Réglages → Langue.
 ```
 
 **Support URL**

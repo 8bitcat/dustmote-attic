@@ -47,7 +47,7 @@ find,søg,puslespil,pixel,mysterie,hus,arv,breve,daglig,afslappende,offline,zoom
 
 **What's New**
 ```
-Nu på 15 sprog: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia og Bahasa Melayu. Skift det i Indstillinger → Sprog. Ny musik og nye lyde i hvert rum.
+Nu på 15 sprog: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia og Bahasa Melayu. Skift det i Indstillinger → Sprog.
 ```
 
 **Support URL**

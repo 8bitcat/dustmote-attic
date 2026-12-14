@@ -47,7 +47,7 @@ szukaj,znajdź,zagadki,pixel,tajemnica,dom,spadek,listy,dzienny,relaks,offline,l
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Teraz w 15 językach: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia i Bahasa Melayu. Zmienisz to w Ustawienia → Język. Nowa muzyka i dźwięki w każdym pokoju.
+Teraz w 15 językach: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia i Bahasa Melayu. Zmienisz to w Ustawienia → Język.
 ```
 
 **Support URL**

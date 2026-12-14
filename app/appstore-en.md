@@ -50,7 +50,7 @@ find,seek,search,puzzle,pixel,mystery,house,inheritance,letters,daily,relaxing,o
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Now in 15 languages: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia and Bahasa Melayu. Change it in Settings → Language. New music and sounds for every room.
+Now in 15 languages: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia and Bahasa Melayu. Change it in Settings → Language.
 ```
 
 **Support URL**

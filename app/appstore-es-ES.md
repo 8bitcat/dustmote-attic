@@ -47,7 +47,7 @@ buscar,encontrar,puzle,pixel,misterio,casa,herencia,cartas,diario,relajante,sin 
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Ya en 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia y Bahasa Melayu. Cámbialo en Ajustes → Idioma. Música y sonidos nuevos para cada sala.
+Ya en 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia y Bahasa Melayu. Cámbialo en Ajustes → Idioma.
 ```
 
 **Support URL**
