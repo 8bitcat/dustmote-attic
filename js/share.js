@@ -7,9 +7,12 @@ import { streakNow } from './state.js';
 import { APP_STORE_ID } from './config.js';
 
 const fmtS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function shareText(r) {
+// Allt som delas till en kompis pekar på appens riktiga App Store-länk (aldrig en webbsida).
+export const APP_LANK = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+const dela = (text) => window.flerspel8?.dela({ id: APP_STORE_ID, text, titel: 'Dustmote Attic' }) ?? Promise.resolve('avbruten');
+export function shareText(r, utanLank = false) {
   const st = '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0));
-  return L(["Dustmote Attic – daily room #{0}\n{1}  all 8 found in {2}\nCan you find them faster?", 'Dustmote Attic – dagens rum #{0}\n{1}  alla 8 hittade på {2}\nHittar du dem fortare?'], r.n, st, fmtS(r.secs | 0)) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`;
+  return L(["Dustmote Attic – daily room #{0}\n{1}  all 8 found in {2}\nCan you find them faster?", 'Dustmote Attic – dagens rum #{0}\n{1}  alla 8 hittade på {2}\nHittar du dem fortare?'], r.n, st, fmtS(r.secs | 0)) + (utanLank ? '' : `\n${APP_LANK}`);
 }
 export function shareCanvas(r) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
@@ -43,13 +46,12 @@ export async function shareResult(r) {
     const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
     const file = new File([blob], 'dustmote-rum.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ text: msg, files: [file] }); return true; }
-    if (navigator.share) { await navigator.share({ text: msg }); return true; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dustmote-rum.png'; a.click();
-    return true;
-  } catch { return false; }
+  } catch (e) { if (/cancel|abort/i.test(String(e?.message || e?.name))) return false; }
+  // utan bild: texten och App Store-länken via flerspel8 (delningsruta, annars kopierad)
+  return (await dela(shareText(r, true))) !== 'avbruten';
 }
-export async function shareInvite(link, code) {
+// Inbjudan: koden står i texten, länken går till App Store. Kompisen skriver in koden under Kompisar.
+export async function shareInvite(code) {
   const msg = L(['Search with me in Dustmote Attic! My finder code: {0}', 'Leta med mig i Dustmote Attic! Min letarkod: {0}'], code);
-  const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
-  try { if (P?.Share) await P.Share.share({ text: msg, url: link }); else if (navigator.share) await navigator.share({ text: msg, url: link }); else await navigator.clipboard?.writeText(msg + ' ' + link); return true; } catch { return false; }
+  return (await dela(msg)) !== 'avbruten';
 }

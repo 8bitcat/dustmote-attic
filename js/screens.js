@@ -486,23 +486,38 @@ M.lang = (c) => {
 };
 
 // ---------- fler spel ----------
+// Listan kommer från appar.8bitcat.io/flerspel (bara våra spel som är ute i App Store, utan Dustmote själv, Apples
+// ikoner). Utan nät: senast hämtade listan, annars den inbyggda MORE med ikonerna i img/more/.
+const BUNDLE = 'io.eightbitcat.dustmoteattic';
+const reservMore = () => MORE.filter((gm) => gm.id !== APP_STORE_ID && (!gm.bara || gm.bara === LANG))
+  .map((gm) => ({ id: gm.id, namn: gm[LANG] || gm.en || gm.sv, ikon: `img/more/${gm.id}.jpg`, url: `https://apps.apple.com/app/id${gm.id}?pt=129555837&ct=dustmote-flerspel&mt=8` }));
+let moreList = null, moreBusy = false;
+function hamtaMore() {
+  if (moreBusy) return; moreBusy = true;
+  const f = window.flerspel8?.hamta;
+  (f ? f({ app: 'dustmote', bundle: BUNDLE, reserv: reservMore() }) : Promise.resolve(reservMore()))
+    .then((l) => { const ok = (l || []).filter((a) => a && a.url && a.namn && a.bundle !== BUNDLE && String(a.id) !== APP_STORE_ID); if (ok.length) moreList = ok; })
+    .catch(() => { /* reserven visas */ }).finally(() => { moreBusy = false; });
+}
 const moreIcons = {};
-function moreIcon(id) { if (!(id in moreIcons)) { const im = new Image(); moreIcons[id] = null; im.onload = () => { moreIcons[id] = im; }; im.src = `img/more/${id}.jpg`; } return moreIcons[id]; }
+function moreIcon(src) { if (!src) return null; if (!(src in moreIcons)) { const im = new Image(); moreIcons[src] = null; im.onload = () => { moreIcons[src] = im; }; im.onerror = () => { moreIcons[src] = false; }; im.src = src; } return moreIcons[src]; }
 M.more = (c) => {
   const r = modal(c, 236, 340, L(['More games', 'Fler spel']), G.close);
-  const list = MORE.filter((gm) => gm.id !== APP_STORE_ID && (!gm.bara || gm.bara === LANG));
+  if (!moreList) hamtaMore();
+  const list = moreList || reservMore();
   const y0 = r.y + para(c, L(['Other games and apps from 8bitcat. A tap opens the App Store.', 'Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3 }) * LINE + 4;
   const rowH = 38, off = scroll(c, 'more', r.x, y0, r.w, r.y + r.h - y0, list.length * rowH);
   list.forEach((gm, i) => {
     const yy = y0 + i * rowH - off;
     if (yy < y0 - rowH || yy > r.y + r.h) return;
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'paper', false);
-    const im = moreIcon(gm.id);
+    let im = moreIcon(gm.ikon);
+    if (im === false && MORE.some((m) => m.id === String(gm.id))) im = moreIcon(`img/more/${gm.id}.jpg`); // utan nät: egna ikonen
     rect(c, r.x + 3, yy + 2, 30, 30, PAL.ink0);
     if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); }
-    para(c, gm[LANG] || gm.en || gm.sv, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
+    para(c, gm.namn, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
     icon(c, 'play', r.x + r.w - 24, yy + 9);
-    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(`https://apps.apple.com/app/id${gm.id}?pt=129555837&ct=dustmote-flerspel&mt=8`); });
+    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(gm.url); });
   });
   endScroll(c);
 };
