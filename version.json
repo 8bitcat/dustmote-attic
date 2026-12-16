@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Dela med App Store-länken, fler spel",
-  "zip": "app-paket/dustmote-1.1.1.zip",
-  "sha256": "73f618d0c7457e6d7ec23a79d682e5d65bda0e68f362988dbd309e42284878c0"
+  "version": "1.1.2",
+  "title": "Ljudet spelas nu på iPhone",
+  "zip": "app-paket/dustmote-1.1.2.zip",
+  "sha256": "d6d0dd4d365c20656c03357d601528fe524223fbd30166596f2410d1c4aa3b8f"
 }
