@@ -1,9 +1,12 @@
-# HANDOVER – Dustmote Attic (15 dec 2026, 09:55)
+# HANDOVER – Dustmote Attic (16 dec 2026)
 
 ## Läget
 - **App Store:** 1.1 ute sedan 15 dec (App Store-sidan på 15 språk). Ingen version ligger hos Apple.
 - **Självuppdatering:** 1.1.1 ute (15 dec): delning med App Store-länken och «Fler spel» från appar.8bitcat.io.
-- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering **1.1.2**.
+- **Självuppdatering 1.1.2 ute (16 dec):** ljudfixen för iPhone (status 0 från Capacitors filserver, ab00402). Prov: `node tools/ljud-status0.mjs` (och `--gammal` som ska underkännas).
+  Spelet har ännu inga ljudfiler (ingen `audio/`), så på telefonen hörs fortfarande syntljudet. Fixen gör att AI-ljudet faktiskt spelas när det kommer.
+- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering **1.1.3** (inte 1.1.2, det numret är använt).
+- **Ljudjobbet job-000051 är PAUSAT** (stoppvakten 16 dec 06:39: ingen process, PID 106740 finns inte längre). `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\` (inte i det här repot). Ta upp det igen med `jobb.mjs kor job-000051 …` enligt nedan när kön tillåter.
 
 ## Ljudjobbet (körs fristående, inte i någon Claude-session)
 - Jobb **job-000051** (gpu:35) i grafikkortskön, startat 09:51 med `jobb.mjs kor` som fristående process, **PID 106740** (node).
@@ -16,8 +19,8 @@
 ## När tornet väcker dig (jobbet klart)
 1. Kolla att `ut-dm-kedja.log` slutar med «ALLT KLART» och att `ut-dm-valj.log` saknar fel.
 2. Kolla att ljuden ligger i spelets `audio/` och låter rätt: kör `node tools/shot.mjs sv` och `node tools/utan-nat.mjs`.
-3. Släpp: `node tools/slapp.mjs 1.1.2 "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
-4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar 1.1.2 och att zip-filen svarar 200.
+3. Släpp: `node tools/slapp.mjs 1.1.3 "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
+4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar 1.1.3 och att zip-filen svarar 200.
 5. Har kedjan inte redan gjort det: ta bort raden «Dustmote-ljud» i `_lock/KO.md` och skriv «din tur» till nästa.
 6. Uppdatera BESLUT.md, `fasText` i `studio/fabrik/koncept/k-202612132017-3.json` och minnet. Rapportera till appstore-oversikt-4e.
 
