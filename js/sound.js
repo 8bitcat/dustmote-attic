@@ -144,20 +144,22 @@ export function setEnv(on) { S.env = !!on; persist(); envChanged(); }
 
 // ---------- miljöljud: slingor under allt annat, på en egen kanal (Carls ja på «Slingor att godkänna» 16 dec) ----------
 // Kvistgården är ett gammalt trähus som knarrar (golvet under amb_hus i huset och i alla rum på dagen). Biblioteket har
-// en brasa och köket ett kylskåp ovanpå. På natten visslar vinden i fönstren (golvet under amb_natt). Varje lagers gain
-// räknas från filens ljudstyrka (LUFS), så att lagret hamnar på sin nivå under effekterna: trähuset och natten −14 dB,
-// köket −16 dB och brasan −18 dB (ENV_V mätt med tools/prov-mix.mjs, BESLUT.md 17 dec).
+// en brasa och köket ett kylskåp ovanpå. På natten visslar vinden i fönstren (golvet under amb_natt).
+// Nivåerna (tools/prov-mix.mjs, BESLUT.md 17 dec): varje lager ligger `under` dB under effekternas median EFF: trähuset
+// 14 dB, natten 13,5 dB (mätt 13,3), köket 16 dB och brasan 18 dB. `niva` är filens nivå i spelet med gain 1, mätt på
+// samma sätt som effekterna (LUFS stämmer dåligt här: knarret är glest och mäts starkare i LUFS än det låter i spelet).
+// EFF är syntreservens effekter. När AI-effekterna kommer (1.1.3) mäts EFF om med prov-mix och skrivs in här.
 // Filer med sonniss: true får inte spridas som lösa filer (licensen). De ligger bara i App Store-bygget, i app-skalet
 // utanför självuppdateringens paket (.gitignore, app/build.mjs, app/paket.mjs, HANDOVER.md «Inför nästa bygge»).
 // Saknas en fil tar lagret nästa kandidat eller hoppas över: på webben och i paketet blir natten trähuset och köket
 // bara trähuset.
-export const ENV_V = 0.3;
-const TRA = { id: 'tra', db: 0, in: 2, val: [{ f: 'vind_knarr_tra', lufs: -21.7 }] };
+export const EFF = -34.5;
+const TRA = { id: 'tra', under: 14, in: 2, val: [{ f: 'vind_knarr_tra', niva: -26.8 }] };
 const ENV = {
   hus: [TRA],
-  rum_bibliotek: [TRA, { id: 'brasa', db: -4, in: 2, val: [{ f: 'brasa_oppen_spis_2', lufs: -19.7 }] }],
-  rum_kok: [TRA, { id: 'kyl', db: -2, in: 2, val: [{ f: 'kok_kyl', lufs: -18.0, sonniss: true }] }],
-  natt: [{ id: 'natt', db: 0, in: 2, val: [{ f: 'vind_fonster_vissel', lufs: -18.0, sonniss: true }, { f: 'vind_knarr_tra', lufs: -21.7, db: -2 }] }],
+  rum_bibliotek: [TRA, { id: 'brasa', under: 18, in: 2, val: [{ f: 'brasa_oppen_spis_2', niva: -21.2 }] }],
+  rum_kok: [TRA, { id: 'kyl', under: 16, in: 2, val: [{ f: 'kok_kyl', niva: -20.2, sonniss: true }] }],
+  natt: [{ id: 'natt', under: 13.5, in: 2, val: [{ f: 'vind_fonster_vissel', niva: -20.6, sonniss: true }, { f: 'vind_knarr_tra', niva: -26.8 }] }],
 };
 export const SONNISS = Object.values(ENV).flat().flatMap((l) => l.val).filter((v) => v.sonniss).map((v) => v.f).filter((f, i, a) => a.indexOf(f) === i);
 // I App Store-bygget ligger Sonniss-filerna i app-skalet (tillägget Miljo, kommer i nästa bygge). Saknas tillägget
@@ -200,7 +202,7 @@ export async function miljo(name) {
       if (gen !== envGen) return;
       if (!b) continue;
       const src = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.05;
-      const vol = ENV_V * 10 ** ((lager.db + (v.db || 0) - 23 - v.lufs) / 20);
+      const vol = 10 ** ((EFF - lager.under - v.niva) / 20);
       src.buffer = b; src.loop = true; src.connect(g); g.connect(envGain);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + lager.in);
       src.start(t, Math.random() * b.duration);   // slumpat ställe i slingan, så att den inte låter likadant varje gång
