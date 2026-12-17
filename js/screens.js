@@ -146,7 +146,7 @@ export function drawHome(c) {
   const d = dailyRoom(), dDone = !!S.daily[d.date]?.done;
   [['book', L(['Book', 'Samlarbok']), () => G.show('book'), false, 'wood'],
     ['daily', L(['Daily', 'Dagens']), () => G.show('dagens'), !dDone, 'teal'],
-    ['shop', L(['Shop', 'Butik']), () => G.show('shop'), false, 'wood']].forEach(([ic, lab, fn, dt, kind], k) => {
+    ['shop', L(['Shop', 'Butik']), () => { G.st8('butik_oppnad_flik'); G.show('shop'); }, false, 'wood']].forEach(([ic, lab, fn, dt, kind], k) => {
     const x = V.cx + 6 + k * (gw + 3);
     button(c, x, ry, gw, 36, '', fn, { kind, dot: dt, noDeco: true });
     icon(c, ic, x + gw / 2 - 8, ry + 3);
@@ -166,7 +166,7 @@ function openDoor(i) {
 
 // ---------- rutorna ----------
 const M = {};
-export function drawModal(c) { M[G.modal]?.(c, G.mdata || {}); }
+export function drawModal(c) { if (!G.mdata) G.mdata = {}; M[G.modal]?.(c, G.mdata); }   // samma objekt varje bild, så att d.st8 räknas en gång
 
 M.pause = (c) => {
   const r = modal(c, 190, 132, L(['Paused', 'Paus']), G.close);
@@ -414,6 +414,8 @@ async function doBuy(k) {
 }
 const restoreSay = (n) => say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.']));
 M.shop = (c, d) => {
+  // mätningen: att butiken öppnades (varifrån står i händelsen före) och om ett erbjudande visades
+  if (!d.st8) { d.st8 = 1; G.st8('butik_oppnad'); if (d.pitch) G.st8('erbjudande_visat'); }
   const r = modal(c, 244, 318 + (d.pitch ? wrap(d.pitch, 240).length * LINE + 4 : 0), L(['Shop', 'Butik']), G.close);
   let y = r.y;
   if (d.pitch) y += para(c, d.pitch, r.x + 2, y, r.w - 4, { color: PAL.re2, align: 'c' }) * LINE + 4;
