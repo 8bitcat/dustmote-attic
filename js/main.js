@@ -7,7 +7,7 @@ import { L } from './i18n.js';
 import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, roomsCleared, dailyRoom } from './state.js';
 import { drawHome, drawModal, goHome, productName } from './screens.js';
 import { startRoom, initSceneInput, updateScene, drawScene, current } from './scene.js';
-import { unlock, music, ambience, play } from './sound.js';
+import { unlock, music, ambience, miljo, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -73,7 +73,7 @@ function boot() {
   markDay();
   startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); });
   startNotify((djup) => { if (G.screen !== 'room' && djup === 'dagens') G.show('dagens'); });
-  ambience('amb_hus'); music('meny');
+  ambience('amb_hus'); music('meny'); miljo('hus');
   // första starten går rakt in i farstun med guiden (ingen inloggning, inga frågor)
   if (isNew && !S.seen.first) { S.seen.first = 1; persist(); G.st8('intro_start'); startRoom(0, 'dag', { guide: true }); }
   // djuplänk dustmote://v/<kod> lägger till en kompis

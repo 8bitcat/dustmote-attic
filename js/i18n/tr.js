@@ -209,6 +209,7 @@ export default {
  "not yet today": "bugün henüz değil",
  "Music": "Müzik",
  "Sound": "Ses",
+ "Ambience": "Ortam sesi",
  "Reminders": "Hatırlatmalar",
  "Language": "Dil",
  "More games from 8bitcat": "8bitcat'ten daha fazla oyun",

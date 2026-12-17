@@ -51,6 +51,9 @@ const alla = [];
 alla.sort();
 const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
+// Sonniss-slingorna får aldrig hamna i paketet (licensen förbjuder vidarespridning, paketet ligger publikt)
+const SON = ['vind_fonster_vissel', 'kok_kyl'];
+if (files.some((f) => SON.some((s) => f.name.includes(s)))) throw new Error('en Sonniss-slinga hamnade i paketet');
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
 if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet är inte ${V}`);
 

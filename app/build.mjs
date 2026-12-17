@@ -7,11 +7,15 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), WWW = path.join(APP, 'www');
+// Sonniss-slingorna får inte ligga i webbpaketet (självuppdateringen sprids som lös zip). De läggs i app-skalet i
+// App Store-bygget (HANDOVER.md «Inför nästa bygge»). Samma lista som SONNISS i js/sound.js.
+const SONNISS = ['vind_fonster_vissel', 'kok_kyl'];
+const arSonniss = (src) => SONNISS.some((f) => src.replace(/\\/g, '/').endsWith(`audio/miljo/${f}.m4a`));
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }
-  fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
+  fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !arSonniss(src) && !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
 }
 if (fs.existsSync(path.join(ROOT, 'privacy.html'))) fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(WWW, 'privacy.html'));
 

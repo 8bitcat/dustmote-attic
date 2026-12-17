@@ -5,7 +5,7 @@ import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, block, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
-import { play, music, ambience } from './sound.js';
+import { play, music, ambience, miljo } from './sound.js';
 import { compose } from './room.js';
 import { ROOMS, OBJ, RW, RH, TIME, MODES } from './data.js';
 import { S, persist, foundObj, owns, finishRoom } from './state.js';
@@ -27,7 +27,7 @@ export function startRoom(i, mode = 'dag', o = {}) {
     over: false, lampUsed: false, hint: null, guide: o.guide ? 0 : -1, tickAt: 11, offered: false, t0: G.t, lastWrong: -9,
   };
   G.go('room');
-  music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus');
+  music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus'); miljo(mode === 'natt' ? 'natt' : `rum_${ROOMS[i].id}`);
   if (mode === 'natt') play('lykta');
   G.st8(`rum_${i + 1}_${mode}_start`);
 }

@@ -209,6 +209,7 @@ export default {
  "not yet today": "ikke ennå i dag",
  "Music": "Musikk",
  "Sound": "Lyd",
+ "Ambience": "Bakgrunnslyd",
  "Reminders": "Påminnelser",
  "Language": "Språk",
  "More games from 8bitcat": "Flere spill fra 8bitcat",

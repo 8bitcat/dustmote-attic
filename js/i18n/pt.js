@@ -209,6 +209,7 @@ export default {
  "not yet today": "ainda não hoje",
  "Music": "Música",
  "Sound": "Som",
+ "Ambience": "Ambiente",
  "Reminders": "Lembretes",
  "Language": "Idioma",
  "More games from 8bitcat": "Mais jogos da 8bitcat",

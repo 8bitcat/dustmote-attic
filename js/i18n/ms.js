@@ -209,6 +209,7 @@ export default {
  "not yet today": "belum hari ini",
  "Music": "Muzik",
  "Sound": "Bunyi",
+ "Ambience": "Suasana",
  "Reminders": "Peringatan",
  "Language": "Bahasa",
  "More games from 8bitcat": "Lagi permainan daripada 8bitcat",

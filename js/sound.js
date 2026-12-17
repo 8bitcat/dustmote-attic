@@ -1,11 +1,13 @@
 // Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/dm_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'dustmote.ljud';
-const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
+const S = (() => { try { return { music: true, sfx: true, env: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, env: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
-export const soundOn = () => S.sfx, musicOn = () => S.music;
+export const soundOn = () => S.sfx, musicOn = () => S.music, envOn = () => S.env;
+// miljöljudet hörs när både «Ljud» och «Miljöljud» är på
+const envHors = () => S.env && S.sfx;
 
-let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
+let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null, envGain = null;
 const bufs = new Map(), missing = new Set();
 const SFX = ['klick', 'oppna', 'stang', 'ding', 'knack', 'puff', 'ledtrad', 'nyckel', 'dorr', 'sida', 'tick', 'tid_slut', 'lykta', 'zoom', 'stjarna', 'kop', 'gava', 'streak', 'rekord', 'amb_hus', 'amb_natt'];
 const MUSIC = ['meny', 'rum', 'natt', 'brev'];
@@ -18,6 +20,7 @@ function ctxOk() {
       musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination);
       ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
       glideGain = ac.createGain(); glideGain.gain.value = 0; glideGain.connect(ac.destination);
+      envGain = ac.createGain(); envGain.gain.value = envHors() ? 1 : 0; envGain.connect(ac.destination);
     } catch { return false; }
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -136,8 +139,85 @@ export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
 export function loopOff() { setLoop('glide', null, null); }
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
-export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
+export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } envChanged(); }
+export function setEnv(on) { S.env = !!on; persist(); envChanged(); }
+
+// ---------- miljöljud: slingor under allt annat, på en egen kanal (Carls ja på «Slingor att godkänna» 16 dec) ----------
+// Kvistgården är ett gammalt trähus som knarrar (golvet under amb_hus i huset och i alla rum på dagen). Biblioteket har
+// en brasa och köket ett kylskåp ovanpå. På natten visslar vinden i fönstren (golvet under amb_natt). Varje lagers gain
+// räknas från filens ljudstyrka (LUFS), så att lagret hamnar på sin nivå under effekterna: trähuset och natten −14 dB,
+// köket −16 dB och brasan −18 dB (ENV_V mätt med tools/prov-mix.mjs, BESLUT.md 17 dec).
+// Filer med sonniss: true får inte spridas som lösa filer (licensen). De ligger bara i App Store-bygget, i app-skalet
+// utanför självuppdateringens paket (.gitignore, app/build.mjs, app/paket.mjs, HANDOVER.md «Inför nästa bygge»).
+// Saknas en fil tar lagret nästa kandidat eller hoppas över: på webben och i paketet blir natten trähuset och köket
+// bara trähuset.
+export const ENV_V = 0.3;
+const TRA = { id: 'tra', db: 0, in: 2, val: [{ f: 'vind_knarr_tra', lufs: -21.7 }] };
+const ENV = {
+  hus: [TRA],
+  rum_bibliotek: [TRA, { id: 'brasa', db: -4, in: 2, val: [{ f: 'brasa_oppen_spis_2', lufs: -19.7 }] }],
+  rum_kok: [TRA, { id: 'kyl', db: -2, in: 2, val: [{ f: 'kok_kyl', lufs: -18.0, sonniss: true }] }],
+  natt: [{ id: 'natt', db: 0, in: 2, val: [{ f: 'vind_fonster_vissel', lufs: -18.0, sonniss: true }, { f: 'vind_knarr_tra', lufs: -21.7, db: -2 }] }],
+};
+export const SONNISS = Object.values(ENV).flat().flatMap((l) => l.val).filter((v) => v.sonniss).map((v) => v.f).filter((f, i, a) => a.indexOf(f) === i);
+// I App Store-bygget ligger Sonniss-filerna i app-skalet (tillägget Miljo, kommer i nästa bygge). Saknas tillägget
+// (webben, självuppdateringen i äldre byggen) hämtas de från audio/miljo/, där de bara finns lokalt.
+let skal = null;
+async function envPath(v) {
+  if (v.sonniss) {
+    try {
+      const C = window.Capacitor, P = C?.Plugins?.Miljo;
+      if (P && C.convertFileSrc) { skal ??= (await P.sokvag()).sokvag; if (skal) return C.convertFileSrc('file://' + skal.replace(/\/?$/, '/') + v.f + '.m4a'); }
+    } catch { /* ok: tillägget saknas */ }
+  }
+  return `audio/miljo/${v.f}.m4a`;
+}
+const envLayers = new Map();   // id → { src, g, f, v, path }
+let envName = null, envGen = 0;
+// läget: 'hus' (huset och menyerna), 'rum_<id>' (ett rum på dagen) eller 'natt'. Rum utan egna lager är bara trähuset.
+export async function miljo(name) {
+  if (name && !ENV[name]) name = name.startsWith('rum_') ? 'hus' : null;
+  if (envName === name) return;
+  envName = name;
+  const gen = ++envGen;
+  if (!ctxOk()) return;
+  const lagren = ENV[name] || [];
+  // lager som finns kvar i nästa läge med samma fil spelar vidare (trähuset mellan huset och rummen); resten tonas ut 1,5 s
+  for (const [id, L] of envLayers) {
+    const ny = lagren.find((l) => l.id === id && l.val.some((v) => v.f === L.f));
+    if (ny) { L.keep = gen; continue; }
+    const t = ac.currentTime;
+    L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + 1.5);
+    setTimeout(() => { try { L.src.stop(); } catch { /* ok */ } L.g.disconnect(); }, 1700);
+    envLayers.delete(id);
+  }
+  envChanged();
+  await Promise.all(lagren.map(async (lager) => {
+    if (envLayers.get(lager.id)?.keep === gen) return;
+    for (const v of lager.val) {
+      const path = await envPath(v);
+      const b = await loadBuf(path);
+      if (gen !== envGen) return;
+      if (!b) continue;
+      const src = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.05;
+      const vol = ENV_V * 10 ** ((lager.db + (v.db || 0) - 23 - v.lufs) / 20);
+      src.buffer = b; src.loop = true; src.connect(g); g.connect(envGain);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + lager.in);
+      src.start(t, Math.random() * b.duration);   // slumpat ställe i slingan, så att den inte låter likadant varje gång
+      envLayers.set(lager.id, { src, g, f: v.f, v: vol, path });
+      return;
+    }
+  }));
+}
+function envChanged() { if (ac) envGain.gain.setTargetAtTime(envHors() ? 1 : 0, ac.currentTime, 0.2); }
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) preload(); }
+// appen i bakgrunden: allt ljud pausas (även miljöslingorna) och fortsätter där det var
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC };
+export const _sound = {
+  SFX, MUSIC, ENV,
+  nodes: () => ({ ac, master, musicGain, ambGain, envGain }),
+  env: () => ({ name: envName, on: envHors(), lager: [...envLayers].map(([id, L]) => ({ id, f: L.f, v: L.v, path: L.path, gain: L.g.gain.value })) }),
+  envNodes: () => Object.fromEntries([...envLayers].map(([id, L]) => [id, L.g])),
+  music: () => loops.music.name,
+};

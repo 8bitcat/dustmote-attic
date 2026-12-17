@@ -6,7 +6,7 @@ import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
-import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
+import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
@@ -25,7 +25,7 @@ const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const fmtS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function stars(c, n, x, y, max = 3) { for (let i = 0; i < max; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.br2 : PAL.pa3 }); }
 export const productName = (k) => L(PTEXT[k].name);
-export function goHome() { G.go('home'); music('meny'); ambience('amb_hus'); }
+export function goHome() { G.go('home'); music('meny'); ambience('amb_hus'); miljo('hus'); }
 
 // små förhandsbilder av rummen till husvyn (ritas en gång)
 const previews = new Map();
@@ -443,7 +443,7 @@ M.friends = (c) => {
 // ---------- inställningar ----------
 function toggle(c, x, y, w, label, on, fn, ic) {
   icon(c, ic, x, y + 2);
-  if (!on && /^(music|sound|bell)$/.test(ic)) { for (let k = 0; k < 12; k++) rect(c, x + 2 + k, y + 4 + k, 2, 1, PAL.re1); }
+  if (!on && /^(music|sound|bell|house)$/.test(ic)) { for (let k = 0; k < 12; k++) rect(c, x + 2 + k, y + 4 + k, 2, 1, PAL.re1); }
   text(c, label, x + 20, y + 6, { color: PAL.ink1 });
   const bx = x + w - 30;
   hit(x, y, w, 20, fn);
@@ -451,10 +451,11 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.pa0);
 }
 M.settings = (c) => {
-  const r = modal(c, 232, 318, L(['Settings', 'Inställningar']), G.close);
+  const r = modal(c, 232, 341, L(['Settings', 'Inställningar']), G.close);
   let y = r.y;
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
+  toggle(c, r.x + 2, y, r.w - 4, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'house'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 23;
   icon(c, 'language', r.x + 2, y + 2); text(c, L(['Language', 'Språk']), r.x + 22, y + 6, { color: PAL.ink1 });
   { const lw = Math.max(64, textW(langName()) + 16); button(c, r.x + r.w - 2 - lw, y + 1, lw, 18, langName(), () => { G.modal = 'lang'; }, { kind: 'paper' }); } y += 28;

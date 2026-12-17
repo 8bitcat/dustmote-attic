@@ -11,3 +11,6 @@ bygg-*.log
 assets/_preview/
 app/node_modules/
 app/ios/App/App/public/
+# Sonniss-slingor: får inte spridas som lösa filer (repot är publikt). Bara i App Store-bygget, se HANDOVER.md.
+audio/miljo/vind_fonster_vissel.m4a
+audio/miljo/kok_kyl.m4a

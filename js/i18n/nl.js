@@ -209,6 +209,7 @@ export default {
  "not yet today": "vandaag nog niet",
  "Music": "Muziek",
  "Sound": "Geluid",
+ "Ambience": "Omgeving",
  "Reminders": "Herinneringen",
  "Language": "Taal",
  "More games from 8bitcat": "Meer spellen van 8bitcat",
