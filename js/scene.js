@@ -34,7 +34,8 @@ export function startRoom(i, mode = 'dag', o = {}) {
 
 // ---------- layouten (räknas om varje bildruta, så att den följer skärmen) ----------
 function layout() {
-  const hudY = V.top + 3, hudH = 22, btnH = 26, cellH = 30, listH = cellH * 2 + 8;
+  // 44 pt eller mer: knapparna 28 och rutorna 32 bildpunkter (47 och 53 pt vid 390 bred)
+  const hudY = V.top + 3, hudH = 24, btnH = 28, cellH = 32, listH = cellH * 2 + 8;
   const btnY = V.H - V.bot - btnH - 4, listY = btnY - listH - 4;
   const vy = hudY + hudH + 4, vh = listY - vy - 4, vw = Math.min(V.W - 6, V.cw + 20), vx = Math.round((V.W - vw) / 2);
   const zb = Math.max(1, Math.floor(Math.min(vw / RW, vh / RH) + 0.02));
@@ -255,13 +256,13 @@ export function drawScene(c) {
   // ---- toppen: rummets namn, hittade och tiden ----
   panel(c, V.cx + 2, hudY, V.cw - 4, hudH, 'wood', false);
   const room = ROOMS[R.room], md = MODES.find((m) => m.id === R.mode);
-  text(c, R.daily ? L(['Daily room', 'Dagens rum']) : L(room.name), V.cx + 30, hudY + 3, { color: PAL.pa0 });
-  text(c, L(md.name), V.cx + 30, hudY + 12, { color: PAL.br1 });
+  text(c, R.daily ? L(['Daily room', 'Dagens rum']) : L(room.name), V.cx + 30, hudY + 4, { color: PAL.pa0 });
+  text(c, L(md.name), V.cx + 30, hudY + 13, { color: PAL.br1 });
   const low = R.t <= 10 && !R.over;
-  icon(c, 'clock', V.cx + V.cw - 66, hudY + 3);
-  text(c, fmtT(R.t), V.cx + V.cw - 48, hudY + 7, { color: low && Math.floor(G.t * 4) % 2 ? PAL.re0 : PAL.pa0, scale: 1 });
-  text(c, `${R.found}/${R.items.length}`, V.cx + V.cw / 2 + 14, hudY + 7, { align: 'c', color: PAL.br0 });
-  iconButton(c, V.cx + 5, hudY + 2, 'pause', () => G.show('pause'), { size: 18 });
+  icon(c, 'clock', V.cx + V.cw - 66, hudY + 4);
+  text(c, fmtT(R.t), V.cx + V.cw - 48, hudY + 8, { color: low && Math.floor(G.t * 4) % 2 ? PAL.re0 : PAL.pa0, scale: 1 });
+  text(c, `${R.found}/${R.items.length}`, V.cx + V.cw / 2 + 14, hudY + 8, { align: 'c', color: PAL.br0 });
+  iconButton(c, V.cx + 4, hudY + 2, 'pause', () => G.show('pause'), { size: 20 });
 
   // ---- listan ----
   const cw = Math.floor((V.cw - 8 - 9) / 4);
@@ -286,7 +287,7 @@ export function drawScene(c) {
   button(c, V.cx + 4, btnY, bw, btnH, `${S.hints}`, useHint, { kind: S.hints > 0 ? 'brass' : 'paper', icon: 'hint', dot: R.offered && S.hints > 0 && !R.over });
   button(c, V.cx + 4 + bw + 3, btnY, bw, btnH, `×${Math.round(R.zt / Lay.zb)}`, zoomStep, { kind: 'teal', icon: R.zt >= Lay.zb * 3 ? 'zoom_out' : 'zoom_in' });
   if (S.lamps > 0 && !R.lampUsed) button(c, V.cx + 4 + 2 * (bw + 3), btnY, bw, btnH, `+30 (${S.lamps})`, useLamp, { kind: 'red', icon: 'lamp' });
-  else button(c, V.cx + 4 + 2 * (bw + 3), btnY, bw, btnH, L(['House', 'Huset']), () => G.show('pause'), { kind: 'wood', icon: 'house' });
+  else button(c, V.cx + 4 + 2 * (bw + 3), btnY, bw, btnH, L(['Pause', 'Paus']), () => G.show('pause'), { kind: 'wood', icon: 'pause' });
 
   if (R.guide >= 0) drawGuide(c);
 }
