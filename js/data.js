@@ -28,7 +28,7 @@ export const OBJ_IDS = Object.keys(OBJ);
 export const MODES = [
   { id: 'dag', name: ['Day', 'Dag'], about: ['Pictures in the list.', 'Bilder i listan.'], icon: 'star' },
   { id: 'natt', name: ['Night', 'Natt'], about: ['Only your lantern lights the room.', 'Bara din lykta lyser upp rummet.'], icon: 'lamp' },
-  { id: 'skugga', name: ['Shadows', 'Skuggor'], about: ['The list shows only shadows.', 'Listan visar bara skuggor.'], icon: 'hint' },
+  { id: 'skugga', name: ['Shadows', 'Skuggor'], about: ['Only shadows in the list. Tap one for its name.', 'Bara skuggor i listan. Tryck på en för namnet.'], icon: 'hint' },
   { id: 'ord', name: ['Words', 'Ord'], about: ['The list shows only names, in a new order.', 'Listan visar bara namn, i ny ordning.'], icon: 'book' },
 ];
 export const modeIdx = (id) => MODES.findIndex((m) => m.id === id);

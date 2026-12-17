@@ -29,6 +29,8 @@ export function startRoom(i, mode = 'dag', o = {}) {
   G.go('room');
   music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus'); miljo(mode === 'natt' ? 'natt' : `rum_${ROOMS[i].id}`);
   if (mode === 'natt') play('lykta');
+  // första skuggrummet: inget berättade att ett tryck på skuggan i listan visar namnet
+  if (mode === 'skugga' && !S.seen.tipSkugga) { S.seen.tipSkugga = 1; persist(); say1(L(['Tap a shadow in the list to see its name.', 'Tryck på en skugga i listan för att se namnet.'])); }
   G.st8(`rum_${i + 1}_${mode}_start`);
 }
 
@@ -84,7 +86,8 @@ export function initSceneInput(cv) {
     } else if (dragFrom) {
       const p = pos(e);
       R.cam.x = dragFrom.cx - (p.x - dragFrom.x) / R.z; R.cam.y = dragFrom.cy - (p.y - dragFrom.y) / R.z; clampCam();
-      if (R.mode === 'natt') R.lantern = toRoom(p.x, p.y);
+      // lyktan lyser 30 bildpunkter (50 pt) ovanför fingret när man drar, annars täcker fingret ljuset
+      if (R.mode === 'natt') R.lantern = toRoom(p.x, Math.max(Lay.vy, p.y - 30));
     }
   });
   const up = (e) => {
@@ -145,7 +148,14 @@ function win() {
 export function useHint() {
   if (!R || R.over) return;
   const inGuide = R.guide >= 0 && GUIDE[R.guide][0] === 'hint';
-  if (S.hints <= 0 && !inGuide) { G.show('shop', { mark: 'forstoring', pitch: L(['Out of hints. The Magnifying Glass gives you 10 more.', 'Slut på ledtrådar. Förstoringsglaset ger dig 10 till.']) }); G.st8('erbj_glas_knapp'); return; }
+  // slut på ledtrådar: först gratisvägen, butiken högst en gång per rum (förut vid varje tryck)
+  if (S.hints <= 0 && !inGuide) {
+    const free = L(['Free hints come with the daily gift and the daily room.', 'Gratis ledtrådar får du i dagens gåva och i dagens rum.']);
+    if (R.shopShown) { say1(free); play('fel', 0.4); return; }
+    R.shopShown = true;
+    G.show('shop', { mark: 'forstoring', pitch: `${L(['Out of hints.', 'Slut på ledtrådar.'])} ${free} ${L(['The Magnifying Glass gives you 10 right away.', 'Förstoringsglaset ger dig 10 direkt.'])}` });
+    G.st8('erbj_glas_knapp'); G.st8('butik_oppnad_ledtrad'); return;
+  }
   const left = R.items.filter((x) => !x.found);
   if (!left.length) return;
   const it = left[Math.floor(Math.random() * left.length)];
