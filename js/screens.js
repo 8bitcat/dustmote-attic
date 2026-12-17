@@ -56,17 +56,21 @@ export function drawHome(c) {
   panel(c, V.cx + 4, ty, V.cw - 8, 40, 'wood');
   text(c, 'DUSTMOTE', V.W / 2, ty + 6, { align: 'c', color: PAL.br1, outline: PAL.ink0, scale: 2 });
   text(c, 'ATTIC', V.W / 2, ty + 26, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
-  iconButton(c, V.cx + 10, ty + 9, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null });
-  iconButton(c, V.cx + 35, ty + 9, 'settings', () => G.show('settings'), { size: 22, kind: 'wood' });
-  iconButton(c, V.cx + V.cw - 57, ty + 9, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() });
-  iconButton(c, V.cx + V.cw - 32, ty + 9, 'friends', () => G.show('friends'), { size: 22, kind: 'wood' });
-  // nycklar, ledtrådar och stjärnor
+  // de runda knapparna har text under sig (förut bara ikoner): Svit, Meny, Gåva, Vänner
+  const lab = (s, x) => { let t = s; while (t.length > 3 && textW(t) > 30) t = t.slice(0, -1); if (t !== s) t = t.slice(0, -1) + '.'; text(c, t, x, ty + 29, { align: 'c', color: PAL.pa0, outline: PAL.ink0 }); };
+  iconButton(c, V.cx + 9, ty + 5, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null }); lab(L(['Streak', 'Svit']), V.cx + 20);
+  iconButton(c, V.cx + 40, ty + 5, 'settings', () => G.show('settings'), { size: 22, kind: 'wood' }); lab(L(['Menu', 'Meny']), V.cx + 51);
+  iconButton(c, V.cx + V.cw - 62, ty + 5, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() }); lab(L(['Gift', 'Gåva']), V.cx + V.cw - 51);
+  iconButton(c, V.cx + V.cw - 31, ty + 5, 'friends', () => G.show('friends'), { size: 22, kind: 'wood' }); lab(L(['Friends', 'Vänner']), V.cx + V.cw - 20);
+  // nycklar, ledtrådar och stjärnor. Ledtrådsräknaren öppnar butiken, så den har ett ＋
   const iy = ty + 44;
   rect(c, V.cx + 6, iy, V.cw - 12, 16, 'rgba(22,15,13,0.7)');
   icon(c, 'key', V.cx + 8, iy); text(c, fmt(S.keys), V.cx + 25, iy + 4, { color: PAL.br0 });
-  icon(c, 'hint', V.cx + V.cw / 2 - 26, iy); text(c, fmt(S.hints), V.cx + V.cw / 2 - 9, iy + 4, { color: PAL.pa0 });
+  const hx0 = V.cx + V.cw / 2 - 26, px = V.cx + V.cw / 2 - 9 + textW(fmt(S.hints)) + 4;
+  icon(c, 'hint', hx0, iy); text(c, fmt(S.hints), V.cx + V.cw / 2 - 9, iy + 4, { color: PAL.pa0 });
+  rect(c, px, iy + 3, 10, 10, PAL.ink0); rect(c, px + 1, iy + 4, 8, 8, PAL.br2); rect(c, px + 4, iy + 5, 2, 6, PAL.ink0); rect(c, px + 2, iy + 7, 6, 2, PAL.ink0);
   text(c, `★ ${totalStars()}/${ROOMS.length * MODES.length * 3}`, V.cx + V.cw - 10, iy + 4, { align: 'r', color: PAL.br1 });
-  hit(V.cx + V.cw / 2 - 28, iy, 40, 16, () => G.show('shop', { mark: 'forstoring' }));
+  hit(hx0 - 2, iy - 4, px + 14 - hx0, 24, () => { G.st8('butik_oppnad_raknare'); G.show('shop', { mark: 'forstoring' }); });
 
   // ---- huset ----
   // huset står på marken strax ovanför LETA-panelen; extra höjd på långa telefoner blir himmel
@@ -116,12 +120,27 @@ export function drawHome(c) {
     }
     if (i === np.room && open) { const bob = Math.round(Math.sin(t * 3) * 1); spr(c, 'heir', x + w - 12, y + ch - 22 + bob, { f: Math.floor(t * 1.5) % 2 }); glow(c, x + w - 3, y + ch - 10, 10, PAL.lamp, 1.2); }
   }
-  // ---- LETA ----
+  // ---- skylten för nästa dörr, i himlen ovanför huset (förut syntes bara en svag dörr med «3») ----
+  const canDoor = nl > 0 && S.keys >= DOOR(nl);
+  if (nl > 0 && hy - (iy + 20) >= 34) {
+    const sw = V.cw - 36, sx = V.cx + 18, sy = iy + 22 + Math.min(10, Math.floor((hy - iy - 56) / 3));
+    panel(c, sx, sy, sw, 28, 'paper', false);
+    text(c, L(['Next door: {0}', 'Nästa dörr: {0}'], L(ROOMS[nl].name)), sx + 6, sy + 5, { color: PAL.re2 });
+    if (canDoor) {
+      text(c, L(['You have {0} keys. It costs {1}.', 'Du har {0} nycklar. Den kostar {1}.'], S.keys, DOOR(nl)), sx + 6, sy + 16, { color: PAL.ink3 });
+      button(c, sx + sw - 60, sy + 5, 56, 18, L(['Open', 'Öppna']), () => openDoor(nl), { kind: 'red', icon: 'lock' });
+    } else {
+      text(c, L(['You need {0} more keys', 'Du behöver {0} nycklar till'], DOOR(nl) - S.keys), sx + 6, sy + 16, { color: PAL.ink3 });
+      spr(c, 'key', sx + sw - 16, sy + 10);
+      hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
+    }
+  }
+  // ---- LETA: ett nytt rum först när en dörr går att öppna, annars nästa läge ----
   const by = V.H - V.bot - 96, bx = V.cx + 8, bw = V.cw - 16;
   panel(c, bx, by, bw, 50, 'brass');
-  const md = MODES.find((m) => m.id === np.mode);
-  text(c, `${L(ROOMS[np.room].name)} · ${L(md.name)}`, bx + bw / 2, by + 6, { align: 'c', color: PAL.ink1 });
-  button(c, bx + 8, by + 18, bw - 16, 26, L(['SEARCH', 'LETA']), () => startRoom(np.room, np.mode, { guide: !S.seen.guide }), { kind: 'red', icon: 'hint' });
+  const md = MODES.find((m) => m.id === np.mode), newRoom = canDoor && np.mode !== 'dag';
+  text(c, newRoom ? L(['{0} · New room', '{0} · Nytt rum'], L(ROOMS[nl].name)) : `${L(ROOMS[np.room].name)} · ${L(md.name)}`, bx + bw / 2, by + 6, { align: 'c', color: PAL.ink1 });
+  button(c, bx + 8, by + 18, bw - 16, 26, L(['SEARCH', 'LETA']), () => (newRoom ? openDoor(nl) : startRoom(np.room, np.mode, { guide: !S.seen.guide })), { kind: 'red', icon: 'hint' });
   // ---- flikraden ----
   const ry = V.H - V.bot - 42, gw = Math.floor((V.cw - 12 - 6) / 3);
   const d = dailyRoom(), dDone = !!S.daily[d.date]?.done;
