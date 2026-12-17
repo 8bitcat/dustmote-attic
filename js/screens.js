@@ -154,7 +154,7 @@ M.pause = (c) => {
   let y = r.y + 4;
   button(c, r.x + 4, y, r.w - 8, 24, L(['Continue', 'Fortsätt']), G.close, { kind: 'red', icon: 'play' }); y += 32;
   button(c, r.x + 4, y, r.w - 8, 24, L(['Settings', 'Inställningar']), () => { G.modal = 'settings'; }, { icon: 'settings' }); y += 32;
-  button(c, r.x + 4, y, r.w - 8, 24, L(['Back to the house', 'Tillbaka till huset']), () => { G.modal = null; G.queue = []; goHome(); }, { kind: 'wood', icon: 'house' });
+  button(c, r.x + 4, y, r.w - 8, 24, L(['Back to the house', 'Tillbaka till huset']), () => { G.modal = null; G.queue = []; G.after = null; goHome(); }, { kind: 'wood', icon: 'house' });
 };
 
 // ---------- rumskortet: de fyra lägena ----------
@@ -196,16 +196,28 @@ M.result = (c, d) => {
   if (d.dailyKeys) { text(c, L(['+{0} keys for the daily room', '+{0} nycklar för dagens rum'], d.dailyKeys), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.gr2 }); y += 14; }
   if (d.letter) { text(c, L(['A letter from Aunt Ottilia!', 'Ett brev från faster Ottilia!']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.re2 }); y += 14; }
   const bw = (r.w - 6) / 2, by = r.y + r.h - 54;
+  // alla knappar går via G.then: brevet och notisfrågan i kön visas först, sedan byts skärmen
   if (d.daily) {
     button(c, r.x, by, bw, 24, L(['Share', 'Dela']), () => shareResult({ n: d.n, stars: d.stars, secs: d.secs }), { kind: 'teal', icon: 'share' });
     button(c, r.x + bw + 6, by, bw, 24, L(['Friends', 'Vänner']), () => { G.modal = 'friends'; }, { kind: 'wood', icon: 'friends' });
   } else {
-    button(c, r.x, by, bw, 24, L(['Again', 'Igen']), () => { G.close(); startRoom(d.room, d.mode); }, { kind: 'teal', icon: 'restore' });
-    const nx = nextPlay();
-    button(c, r.x + bw + 6, by, bw, 24, L(['Next', 'Nästa']), () => { G.close(); if (d.letter) { goHome(); return; } startRoom(nx.room, nx.mode); }, { kind: 'red', icon: 'play' });
+    const ns = nextStep();
+    text(c, ns.line, r.x + r.w / 2, by - 12, { align: 'c', color: PAL.ink3 });
+    button(c, r.x, by, bw, 24, L(['Again', 'Igen']), () => G.then(() => startRoom(d.room, d.mode)), { kind: 'teal', icon: 'restore' });
+    if (d.letter) button(c, r.x + bw + 6, by, bw, 24, L(['Read the letter', 'Läs brevet']), () => G.then(ns.go), { kind: 'brass', icon: 'letter' });
+    else button(c, r.x + bw + 6, by, bw, 24, ns.label, () => G.then(ns.go), { kind: 'red', icon: 'play' });
   }
-  button(c, r.x, by + 30, r.w, 22, L(['Back to the house', 'Tillbaka till huset']), () => { G.close(); goHome(); }, { kind: 'wood', icon: 'house' });
+  button(c, r.x, by + 30, r.w, 22, L(['Back to the house', 'Tillbaka till huset']), () => G.then(goHome), { kind: 'wood', icon: 'house' });
 };
+// vart «Nästa» leder: en dörr som går att öppna när inget nytt rum väntar, annars nästa rum att städa
+function nextStep() {
+  const np = nextPlay(), nl = nextLocked();
+  if (nl > 0 && S.keys >= DOOR(nl) && np.mode !== 'dag') {
+    return { label: L(['Open the door', 'Öppna dörren']), line: L(['Next door: {0} · {1} keys', 'Nästa dörr: {0} · {1} nycklar'], L(ROOMS[nl].name), DOOR(nl)), go: () => { goHome(); openDoor(nl); } };
+  }
+  const md = MODES.find((m) => m.id === np.mode);
+  return { label: L(['Next', 'Nästa']), line: L(['Next: {0} · {1}', 'Nästa: {0} · {1}'], L(ROOMS[np.room].name), L(md.name)), go: () => startRoom(np.room, np.mode) };
+}
 
 // ---------- tiden är slut ----------
 M.timeup = (c, d) => {
@@ -218,13 +230,14 @@ M.timeup = (c, d) => {
   else button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s in 10 rooms', 'Nattlampa: +30 s i 10 rum']), () => { G.modal = 'shop'; G.mdata = { mark: 'nattlampa' }; }, { kind: 'paper', icon: 'lamp' });
   y += 30;
   const bw = (r.w - 6) / 2;
-  button(c, r.x, y, bw, 24, L(['Try again', 'Försök igen']), () => { G.close(); const R = current(); startRoom(R.room, R.mode, R.daily ? { daily: true, seed: R.seed } : {}); }, { kind: 'red', icon: 'restore' });
-  button(c, r.x + bw + 6, y, bw, 24, L(['House', 'Huset']), () => { G.close(); goHome(); }, { kind: 'wood', icon: 'house' });
+  button(c, r.x, y, bw, 24, L(['Try again', 'Försök igen']), () => { const R = current(); G.then(() => startRoom(R.room, R.mode, R.daily ? { daily: true, seed: R.seed } : {})); }, { kind: 'red', icon: 'restore' });
+  button(c, r.x + bw + 6, y, bw, 24, L(['House', 'Huset']), () => G.then(goHome), { kind: 'wood', icon: 'house' });
 };
 
 // ---------- gammelfaster Ottilias brev ----------
 M.letter = (c, d) => {
   const i = d.i;
+  if (!d.st8) { d.st8 = 1; G.st8('brev_last'); }
   const close = () => { G.close(); music(G.screen === 'room' ? 'rum' : 'meny'); };
   const lw = Math.min(236, V.cw - 8) - 20, nl = wrap(L(LETTERS[i]), lw).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
   rect(c, r.x - 2, r.y - 2, r.w + 4, r.h + 4, PAL.pa0); rect(c, r.x - 2, r.y - 2, r.w + 4, 1, PAL.pa2);

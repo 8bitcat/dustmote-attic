@@ -6,11 +6,19 @@ import { L } from './i18n.js';
 import { play } from './sound.js';
 
 export const G = {
-  t: 0, screen: 'home', data: null, modal: null, mdata: null, queue: [],
+  t: 0, screen: 'home', data: null, modal: null, mdata: null, queue: [], after: null,
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
-  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
+  close() {
+    G.modal = null; G.mdata = null; const n = G.queue.shift();
+    if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); return; }
+    play('stang', 0.6);
+    // det som väntar på att kön blir tom (byta skärm, starta nästa rum) körs först nu
+    const f = G.after; G.after = null; f?.();
+  },
+  // stäng rutan och gör fn när rutorna i kön (brevet, notisfrågan …) har visats. Annars försvann de med G.go.
+  then(fn) { G.after = fn; G.close(); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
 
