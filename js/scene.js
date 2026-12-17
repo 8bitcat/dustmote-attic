@@ -60,6 +60,7 @@ export function zoomStep() {
   const zb = Lay.zb, next = R.zt >= zb * 3 ? zb : R.zt + zb;
   R.zt = next; play('zoom');
   if (!S.seen.zoomed) { S.seen.zoomed = 1; persist(); }
+  if (R.guide >= 0 && GUIDE[R.guide][0] === 'zoom') gotoStep('hint');
 }
 
 // ---------- pekfingrarna: nyp = zoom, dra = panorera (och flytta lyktan), tryck = leta ----------
@@ -96,7 +97,9 @@ const inView = (x, y) => Lay && x >= Lay.vx && x < Lay.vx + Lay.vw && y >= Lay.v
 
 // ---------- leta ----------
 function tapRoom(tp) {
-  if (!R || R.over || multi || R.guide >= 0) return;
+  if (!R || R.over || multi) return;
+  const gs = R.guide >= 0 ? GUIDE[R.guide][0] : null;
+  if (gs && gs !== 'list' && gs !== 'room') return;
   const p = toRoom(tp.x, tp.y);
   if (R.mode === 'natt') R.lantern = p;
   const pad = 3 + 3 / R.z;
@@ -109,6 +112,7 @@ function tapRoom(tp) {
   }
   if (best) { foundIt(best); return; }
   if (G.t - R.lastWrong < 0.25) return;
+  if (gs) { R.lastWrong = G.t; R.fx.push({ k: 'miss', x: p.x, y: p.y, t: G.t, free: true }); play('knack'); return; }   // guiden: inget straff
   R.lastWrong = G.t; R.wrong++; S.tot.wrong++;
   R.t = Math.max(0, R.t - PENALTY);
   R.fx.push({ k: 'miss', x: p.x, y: p.y, t: G.t });
@@ -122,6 +126,7 @@ function foundIt(it) {
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });
   if (R.hint?.it === it) R.hint = null;
   if (R.found === 1 && !S.seen.firstFind) { S.seen.firstFind = 1; persist(); G.st8('forsta_fynd'); }
+  if (R.guide >= 0 && /^(list|room)$/.test(GUIDE[R.guide][0])) gotoStep('zoom');
   if (R.found >= R.items.length) win();
 }
 function win() {
@@ -138,17 +143,19 @@ function win() {
 }
 export function useHint() {
   if (!R || R.over) return;
-  if (S.hints <= 0) { G.show('shop', { mark: 'forstoring', pitch: L(['Out of hints. The Magnifying Glass gives you 10 more.', 'Slut på ledtrådar. Förstoringsglaset ger dig 10 till.']) }); G.st8('erbj_glas_knapp'); return; }
+  const inGuide = R.guide >= 0 && GUIDE[R.guide][0] === 'hint';
+  if (S.hints <= 0 && !inGuide) { G.show('shop', { mark: 'forstoring', pitch: L(['Out of hints. The Magnifying Glass gives you 10 more.', 'Slut på ledtrådar. Förstoringsglaset ger dig 10 till.']) }); G.st8('erbj_glas_knapp'); return; }
   const left = R.items.filter((x) => !x.found);
   if (!left.length) return;
   const it = left[Math.floor(Math.random() * left.length)];
-  S.hints--; S.tot.hintsUsed++; R.hintsUsed++; persist();
+  if (!inGuide) { S.hints--; S.tot.hintsUsed++; R.hintsUsed++; persist(); }
   R.hint = { it, t: G.t };
   play('ledtrad');
   // kameran till föremålet om man har zoomat in
   if (R.z > Lay.zb) { R.cam.x = it.x + it.w / 2 - Lay.vw / R.z / 2; R.cam.y = it.y + it.h / 2 - Lay.vh / R.z / 2; clampCam(); }
   if (R.mode === 'natt') R.lantern = { x: it.x + it.w / 2, y: it.y + it.h / 2 };
   G.st8('ledtrad');
+  if (inGuide) gotoStep('time');
 }
 export function useLamp() {
   if (!R || R.over || R.lampUsed || S.lamps <= 0) return;
@@ -167,6 +174,7 @@ export function updateScene(dt) {
   if (R.zt < Lay.zb) R.zt = Lay.zb;
   if (Math.abs(R.zt - R.z) > 0.001 && !pinch) { const ax = Lay.vx + Lay.vw / 2, ay = Lay.vy + Lay.vh / 2; zoomAt(R.z + (R.zt - R.z) * Math.min(1, dt * 12), ax, ay); if (Math.abs(R.zt - R.z) < 0.02) zoomAt(R.zt, ax, ay); }
   clampCam();
+  if (R.guide >= 0 && GUIDE[R.guide][0] === 'zoom' && R.zt > Lay.zb * 1.4 && !pinch) gotoStep('hint');
   const paused = G.modal || R.guide >= 0 || R.over;
   if (!paused) {
     R.t -= dt;
@@ -230,7 +238,7 @@ export function drawScene(c) {
   }
   for (const f of R.fx) {
     const u = (G.t - f.t), p = toScreen(f.x, f.y);
-    if (f.k === 'miss' && u < 0.6) { const s = 3 + Math.round(u * 6), col = PAL.re1; for (let i = -s; i <= s; i++) { rect(c, p.x + i, p.y + i, 2, 2, col); rect(c, p.x + i, p.y - i, 2, 2, col); } text(c, `-${PENALTY}s`, p.x + 6, p.y - 10 - u * 14, { color: PAL.re0, outline: PAL.ink0 }); }
+    if (f.k === 'miss' && u < 0.6) { const s = 3 + Math.round(u * 6), col = PAL.re1; for (let i = -s; i <= s; i++) { rect(c, p.x + i, p.y + i, 2, 2, col); rect(c, p.x + i, p.y - i, 2, 2, col); } if (!f.free) text(c, `-${PENALTY}s`, p.x + 6, p.y - 10 - u * 14, { color: PAL.re0, outline: PAL.ink0 }); }
     if (f.k === 'spark' && u < 0.9) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + u * 2, d = 4 + u * 26; rect(c, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 2, 2, i % 2 ? PAL.br0 : PAL.lamp); }
   }
   // klart: dammet blåser bort
@@ -284,43 +292,58 @@ export function drawScene(c) {
 }
 
 // ---------- guiden (första rummet, och «Så spelar du» i inställningarna) ----------
+// Grundregel 1c: ett steg som pekar på något går vidare först när spelaren gör det (hittar saken, zoomar, tar en
+// ledtråd). Bara steg som enbart förklarar (listan, klockan) har «Nästa». Rummet är öppet i steg 1 och 2.
 const GUIDE = [
   ['list', ['Find these', 'Hitta de här'], ['Eight things are hidden in the room. The list at the bottom shows what to look for.', 'Åtta saker är gömda i rummet. Listan längst ned visar vad du letar efter.']],
-  ['room', ['Tap to find', 'Tryck för att hitta'], ['When you spot one, tap it in the room. Drag to look around.', 'När du ser en sak trycker du på den i rummet. Dra för att se dig omkring.']],
-  ['zoom', ['Zoom in', 'Zooma in'], ['Pinch with two fingers, or tap this button, to look closer.', 'Nyp med två fingrar, eller tryck på den här knappen, för att titta närmare.']],
-  ['hint', ['Stuck?', 'Fastnat?'], ['The magnifier points out one thing. You get new hints every day.', 'Förstoringsglaset pekar ut en sak. Du får nya ledtrådar varje dag.']],
+  ['room', ['Tap to find', 'Tryck för att hitta'], ['Find this one: {0}. Tap it in the room!', 'Leta upp den här: {0}. Tryck på den i rummet!']],
+  ['zoom', ['Zoom in', 'Zooma in'], ['Tap the zoom button, or pinch with two fingers, to look closer.', 'Tryck på zoomknappen, eller nyp med två fingrar, för att titta närmare.']],
+  ['hint', ['Stuck?', 'Fastnat?'], ['Tap the magnifier. It points out one thing. You get new hints every day.', 'Tryck på förstoringsglaset. Det pekar ut en sak. Du får nya ledtrådar varje dag.']],
   ['time', ['Beat the clock', 'Hinn före klockan'], ['Find all eight before time runs out. A wrong tap costs 5 seconds. Faster means more stars and keys.', 'Hitta alla åtta innan tiden tar slut. Ett fel tryck kostar 5 sekunder. Snabbare ger fler stjärnor och nycklar.']],
 ];
 export const GUIDE_STEPS = GUIDE.length;
+function gotoStep(id) { if (!R || R.guide < 0) return; const k = GUIDE.findIndex((g) => g[0] === id); if (k > R.guide) R.guide = k; }
+function guideDone() { if (!R) return; R.guide = -1; R.guideIt = null; G.st8('intro_klar'); S.seen.guide = 1; persist(); }
 function drawGuide(c) {
   const step = GUIDE[R.guide], { vx, vy, vw, vh, listY, listH, btnY, btnH, hudY, hudH } = Lay;
+  if (R.gseen !== R.guide) { R.gseen = R.guide; G.st8(`guide_steg_${R.guide + 1}`); }
   const bw = Math.floor((V.cw - 8 - 6) / 3);
-  const T = {
-    list: [V.cx + 2, listY - 2, V.cw - 4, listH + 2], room: [vx, vy, vw, vh],
-    zoom: [V.cx + 4 + bw + 3, btnY - 2, bw, btnH + 2], hint: [V.cx + 4, btnY - 2, bw, btnH + 2], time: [V.cx + V.cw - 70, hudY, 66, hudH],
-  }[step[0]];
-  // mörkt överallt utom målet
-  const sh = 'rgba(18,10,8,0.7)';
-  rect(c, 0, 0, V.W, T[1] - 2, sh); rect(c, 0, T[1] + T[3] + 2, V.W, V.H, sh); rect(c, 0, T[1] - 2, T[0] - 2, T[3] + 4, sh); rect(c, T[0] + T[2] + 2, T[1] - 2, V.W, T[3] + 4, sh);
+  // steg 2 pekar på den största saken som inte är hittad
+  if (step[0] === 'room' && (!R.guideIt || R.guideIt.found)) R.guideIt = R.items.filter((x) => !x.found).sort((a, b) => b.w * b.h - a.w * a.h)[0] || null;
+  let T;
+  if (step[0] === 'room' && R.guideIt) { const it = R.guideIt, a = toScreen(it.x, it.y), b = toScreen(it.x + it.w, it.y + it.h), pad = 6; T = [Math.max(vx, a.x - pad), Math.max(vy, a.y - pad), Math.min(vx + vw, b.x + pad) - Math.max(vx, a.x - pad), Math.min(vy + vh, b.y + pad) - Math.max(vy, a.y - pad)]; }
+  else T = { list: [V.cx + 2, listY - 2, V.cw - 4, listH + 2], room: [vx, vy, vw, vh],
+    zoom: [V.cx + 4 + bw + 3, btnY - 2, bw, btnH + 2], hint: [V.cx + 4, btnY - 2, bw, btnH + 2], time: [V.cx + V.cw - 70, hudY, 66, hudH] }[step[0]];
+  // mörkt överallt utom målet (i steg 1 och 2 syns rummet också, eftersom det går att leta där)
+  const sh = 'rgba(18,10,8,0.7)', open = step[0] === 'list' || step[0] === 'room';
+  if (open && step[0] === 'list') { rect(c, 0, 0, V.W, vy - 2, sh); rect(c, 0, vy + vh + 2, V.W, T[1] - vy - vh - 4, sh); rect(c, 0, T[1] + T[3] + 2, V.W, V.H, sh); rect(c, 0, vy - 2, vx - 2, vh + 4, sh); rect(c, vx + vw + 2, vy - 2, V.W, vh + 4, sh); rect(c, 0, T[1] - 2, T[0] - 2, T[3] + 4, sh); rect(c, T[0] + T[2] + 2, T[1] - 2, V.W, T[3] + 4, sh); }
+  else { rect(c, 0, 0, V.W, T[1] - 2, sh); rect(c, 0, T[1] + T[3] + 2, V.W, V.H, sh); rect(c, 0, T[1] - 2, T[0] - 2, T[3] + 4, sh); rect(c, T[0] + T[2] + 2, T[1] - 2, V.W, T[3] + 4, sh); }
   const pulse = Math.floor(G.t * 3) % 2 ? PAL.br0 : PAL.re1;
   rect(c, T[0] - 2, T[1] - 2, T[2] + 4, 2, pulse); rect(c, T[0] - 2, T[1] + T[3], T[2] + 4, 2, pulse); rect(c, T[0] - 2, T[1], 2, T[3], pulse); rect(c, T[0] + T[2], T[1], 2, T[3], pulse);
   block();
   hit(0, 0, V.W, V.H, null, { quiet: true });
+  // det spelaren ska göra är det enda som går att trycka på
+  if (open) hit(vx, vy, vw, vh, (tp) => tapRoom(tp), { quiet: true });
+  if (step[0] === 'zoom') hit(T[0], T[1], T[2], T[3], () => zoomStep());
+  if (step[0] === 'hint') hit(T[0], T[1], T[2], T[3], () => useHint());
+  const needsNext = step[0] === 'list' || step[0] === 'time';
   // rutan med texten: ovanför eller under målet
-  const w = Math.min(V.cw - 16, 210), lines = wrap(L(step[2]), w - 16), h = 30 + lines.length * LINE + 26;
-  const above = T[1] + T[3] / 2 > V.H / 2;
-  const y = step[0] === 'room' ? Math.round(vy + vh / 2 - h / 2) : above ? Math.max(V.top + 4, T[1] - h - 10) : Math.min(V.H - V.bot - h - 4, T[1] + T[3] + 10);
+  const msg = step[0] === 'room' ? L(step[2], R.guideIt ? L(OBJ[R.guideIt.id]) : '') : L(step[2]);
+  const w = Math.min(V.cw - 16, 210), lines = wrap(msg, w - 16), h = 26 + lines.length * LINE + 24;
+  const mid = T[1] + T[3] / 2, above = mid > V.H / 2;
+  let y = above ? Math.max(V.top + 4, T[1] - h - 10) : Math.min(V.H - V.bot - h - 24, T[1] + T[3] + 10);
+  if (step[0] === 'room') y = mid > vy + vh / 2 ? Math.max(vy + 4, T[1] - h - 12) : Math.min(vy + vh - h - 4, T[1] + T[3] + 12);
   const x = Math.round((V.W - w) / 2);
   panel(c, x, y, w, h, 'paper', false);
   // pil mot målet
-  if (step[0] !== 'room') { const ax = Math.round(Math.max(x + 10, Math.min(x + w - 10, T[0] + T[2] / 2))), b = Math.sin(G.t * 6) * 2; if (above) for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y + h + 1 + i + b, 9 - i * 2, 1, PAL.pa1); else for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y - 2 - i + b, 9 - i * 2, 1, PAL.pa1); }
+  { const ax = Math.round(Math.max(x + 10, Math.min(x + w - 10, T[0] + T[2] / 2))), b = Math.sin(G.t * 6) * 2, up = y > mid; if (!up) for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y + h + 1 + i + b, 9 - i * 2, 1, PAL.pa1); else for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y - 2 - i + b, 9 - i * 2, 1, PAL.pa1); }
   text(c, L(step[1]), x + w / 2, y + 6, { align: 'c', color: PAL.re2 });
   text(c, `${R.guide + 1}/${GUIDE.length}`, x + w - 6, y + 6, { align: 'r', color: PAL.ink4 });
   lines.forEach((ln, i) => text(c, ln, x + 8, y + 20 + i * LINE, { color: PAL.ink1 }));
-  const done = () => { R.guide = -1; G.st8('intro_klar'); S.seen.guide = 1; persist(); };
-  const b2 = (w - 22) / 2;
-  button(c, x + 8, y + h - 24, b2, 20, L(['Skip', 'Hoppa över']), done, { kind: 'paper' });
-  button(c, x + 14 + b2, y + h - 24, b2, 20, R.guide < GUIDE.length - 1 ? L(['Next', 'Nästa']) : L(["Let's go!", 'Sätt igång!']), () => { if (R.guide < GUIDE.length - 1) R.guide++; else done(); }, { kind: 'red' });
+  if (needsNext) button(c, x + w - 8 - 90, y + h - 23, 90, 19, R.guide < GUIDE.length - 1 ? L(['Next', 'Nästa']) : L(["Let's go!", 'Sätt igång!']), () => { if (R.guide < GUIDE.length - 1) R.guide++; else guideDone(); }, { kind: 'red' });
+  // hoppa över: liten, i rutans hörn, så att den inte tävlar med det man ska göra
+  const sw = Math.max(56, textW(L(['Skip guide', 'Hoppa över guiden'])) + 10);
+  button(c, x + 8, y + h - 21, sw, 15, L(['Skip guide', 'Hoppa över guiden']), guideDone, { kind: 'paper', noDeco: true });
 }
 export function startGuide() { if (R) R.guide = 0; }
 export const _scene = { tapRoom, toScreen, layout: () => Lay };
