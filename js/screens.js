@@ -240,14 +240,24 @@ function nextStep() {
 
 // ---------- tiden är slut ----------
 M.timeup = (c, d) => {
-  const r = modal(c, 214, 176, L(["Time's up!", 'Tiden är slut!']), null);
+  // Nattlampan bara när man har lampor, eller i nattläget från rum 3 (konceptet, beslutet 14 dec)
+  const R0 = current(), lampBtn = S.lamps > 0 || (R0?.mode === 'natt' && R0.room >= 2);
+  const r = modal(c, 214, lampBtn ? 206 : 178, L(["Time's up!", 'Tiden är slut!']), null);
   icon(c, 'clock', r.x + r.w / 2 - 8, r.y + 2);
-  text(c, L(['You found {0} of 8.', 'Du hittade {0} av 8.'], d.found), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.ink1 });
-  para(c, L(['Every attempt hides the things in new places. Try again!', 'Varje försök gömmer sakerna på nya ställen. Försök igen!']), r.x + 4, r.y + 34, r.w - 8, { color: PAL.ink3, align: 'c' });
-  let y = r.y + r.h - 84;
-  if (S.lamps > 0) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s ({0} left)', 'Nattlampa: +30 s ({0} kvar)'], S.lamps), () => { S.lamps--; persist(); G.close(); extend(); play('lykta'); G.st8('nattlampa_fortsatt'); }, { kind: 'brass', icon: 'lamp' }); }
-  else button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s in 10 rooms', 'Nattlampa: +30 s i 10 rum']), () => { G.modal = 'shop'; G.mdata = { mark: 'nattlampa' }; }, { kind: 'paper', icon: 'lamp' });
-  y += 30;
+  text(c, L(['You found {0} of 8.', 'Du hittade {0} av 8.'], d.found), r.x + r.w / 2, r.y + 20, { align: 'c', color: PAL.ink1 });
+  // det som var kvar, som skuggor: nästa försök känns närmare
+  const left = (R0?.items || []).filter((it) => !it.found);
+  if (left.length) {
+    text(c, left.length === 1 ? L(['This one was left:', 'Den här var kvar:']) : L(['These were left:', 'De här var kvar:']), r.x + r.w / 2, r.y + 32, { align: 'c', color: PAL.ink3 });
+    const cs = 24, x0 = r.x + Math.round((r.w - left.length * (cs + 2)) / 2);
+    left.forEach((it, k) => { const x = x0 + k * (cs + 2), sc = Math.max(it.w, it.h) * 2 <= cs - 2 ? 2 : 1; panel(c, x, r.y + 43, cs, cs, 'paper', false); spr(c, it.id, x + Math.round((cs - it.w * sc) / 2), r.y + 43 + Math.round((cs - it.h * sc) / 2), { scale: sc, sil: PAL.ink2 }); });
+  }
+  let ty2 = r.y + 72;
+  ty2 += para(c, L(['Try again. The things hide in new places.', 'Försök igen. Sakerna gömmer sig på nya ställen.']), r.x + 4, ty2, r.w - 8, { color: PAL.ink3, align: 'c' }) * LINE;
+  if (S.hints > 0) para(c, L(['Tip: the magnifier points out one thing (you have {0}).', 'Tips: förstoringsglaset pekar ut en sak (du har {0}).'], S.hints), r.x + 4, ty2 + 2, r.w - 8, { color: PAL.gr2, align: 'c' });
+  let y = r.y + r.h - (lampBtn ? 54 : 24);
+  if (S.lamps > 0) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s ({0} left)', 'Nattlampa: +30 s ({0} kvar)'], S.lamps), () => { S.lamps--; persist(); G.close(); extend(); play('lykta'); G.st8('nattlampa_fortsatt'); }, { kind: 'brass', icon: 'lamp' }); y += 30; }
+  else if (lampBtn) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s in 10 rooms', 'Nattlampa: +30 s i 10 rum']), () => { G.st8('butik_oppnad_tid'); G.modal = 'shop'; G.mdata = { mark: 'nattlampa' }; }, { kind: 'paper', icon: 'lamp' }); y += 30; }
   const bw = (r.w - 6) / 2;
   button(c, r.x, y, bw, 24, L(['Try again', 'Försök igen']), () => { const R = current(); G.then(() => startRoom(R.room, R.mode, R.daily ? { daily: true, seed: R.seed } : {})); }, { kind: 'red', icon: 'restore' });
   button(c, r.x + bw + 6, y, bw, 24, L(['House', 'Huset']), () => G.then(goHome), { kind: 'wood', icon: 'house' });
