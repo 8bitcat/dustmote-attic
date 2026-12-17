@@ -1,12 +1,43 @@
-# HANDOVER – Dustmote Attic (16 dec 2026)
+# HANDOVER – Dustmote Attic (17 dec 2026)
 
 ## Läget
 - **App Store:** 1.1 ute sedan 15 dec (App Store-sidan på 15 språk). Ingen version ligger hos Apple.
 - **Självuppdatering:** 1.1.1 ute (15 dec): delning med App Store-länken och «Fler spel» från appar.8bitcat.io.
 - **Självuppdatering 1.1.2 ute (16 dec):** ljudfixen för iPhone (status 0 från Capacitors filserver, ab00402). Prov: `node tools/ljud-status0.mjs` (och `--gammal` som ska underkännas).
   Spelet har ännu inga ljudfiler (ingen `audio/`), så på telefonen hörs fortfarande syntljudet. Fixen gör att AI-ljudet faktiskt spelas när det kommer.
-- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering **1.1.3** (inte 1.1.2, det numret är använt).
+- **Självuppdatering 1.1.3 «Miljöljud» (17 dec):** miljöslingorna från Carls ja på «Slingor att godkänna» (16 dec 22:20):
+  trähuset som knarrar (huset och alla rum på dagen), brasan i Biblioteket och vinden i fönstren på natten. Egen kanal,
+  reglaget «Miljöljud» i Inställningar. Köket med kylskåp och vinden på natten är Sonniss-filer: de ligger bara lokalt och
+  kommer med nästa App Store-bygge (se «Inför nästa bygge»). Utan dem blir natten trähuset och köket bara trähuset.
+  Prov: `node tools/miljo-prov.mjs` (tre lägen) och `node tools/prov-mix.mjs --rum bibliotek|kok|natt|hus` (nivåerna).
+- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering **1.1.4** (1.1.2 och 1.1.3 är använda). När AI-effekterna
+  kommer: mät om med `node tools/prov-mix.mjs` och skriv in den nya effektmedianen i `EFF` i js/sound.js, annars hamnar
+  miljöslingorna fel mot de nya (starkare) effekterna.
 - **Ljudjobbet job-000051 är PAUSAT** (stoppvakten 16 dec 06:39: ingen process, PID 106740 finns inte längre). `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\` (inte i det här repot). Ta upp det igen med `jobb.mjs kor job-000051 …` enligt nedan när kön tillåter.
+
+## Inför nästa bygge
+
+**Sonniss-slingorna läses från appens egna filer (regeln från App Store-läget 17 dec, gäller tills Carl säger annat).**
+`kok_kyl` och `vind_fonster_vissel` har Sonniss-licensen och får inte spridas som lösa filer: repot och GitHub Pages
+är publika och självuppdateringens zip ligger där. De står i .gitignore, app/build.mjs filtrerar bort dem ur app/www
+(alltså också ur `cap sync`:s public/) och app/paket.mjs stoppar om de ändå hamnar i paketet. Bygg inget nytt bara för
+det här, utan gör det i nästa bygge som ändå görs. Förlaga: Hollowmere (d83ef27).
+
+1. **Filerna:** hämta dem från `D:\GamesProjects\ljudbibliotek\slingor\inomhus\kok_kyl.m4a` och
+   `…\slingor\vader\vind_fonster_vissel.m4a` till `audio/miljo/` (lokalt, ignoreras av git). I `ios-linux/forbered.sh`:
+   kopiera dem till `$UT/res/miljo/` och lägg `- res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`.
+2. **Tillägget Miljo:** en liten Swift-fil i `ios-linux/mall/` (som de andra pluginerna i `XtoolPluginer.swift`),
+   `@objc(MiljoPlugin) public class MiljoPlugin: CAPPlugin, CAPBridgedPlugin` med jsName `Miljo` och metoden `sokvag`,
+   som svarar `call.resolve(["sokvag": Bundle.main.resourceURL!.appendingPathComponent("miljo").path])`. Lägg
+   `MiljoPlugin.self` i `XtoolPluginer.klasser`, `MiljoPlugin` i packageClassList i capacitor.config.json och kopiera
+   filen till `Sources/$APPNAMN/` i forbered.sh. bygg.sh kollar då själv att pluginen finns i binären.
+3. **js/sound.js är redan klar:** `envPath()` frågar `Capacitor.Plugins.Miljo.sokvag()` för filer med `sonniss: true`
+   och laddar `Capacitor.convertFileSrc('file://' + sokvag + '/' + fil + '.m4a')`. Saknas tillägget eller filen faller
+   lagret tillbaka på trähuset (natten) eller hoppas över (köket). loadBuf godtar status 0.
+4. **Prov:** `node tools/miljo-prov.mjs` (läget «skal» låtsas tillägget och kollar att Sonniss-filerna aldrig hämtas
+   från audio/miljo/). Kolla `unzip -l app-paket/dustmote-<v>.zip | grep miljo` (bara de två CC0-filerna), att .ipa:n
+   har `miljo/kok_kyl.m4a` och `miljo/vind_fonster_vissel.m4a`, och på TestFlight att köket och natten hörs även efter
+   en självuppdatering (starta två gånger).
 
 ## Ljudjobbet (körs fristående, inte i någon Claude-session)
 - Jobb **job-000051** (gpu:35) i grafikkortskön, startat 09:51 med `jobb.mjs kor` som fristående process, **PID 106740** (node).
@@ -19,8 +50,8 @@
 ## När tornet väcker dig (jobbet klart)
 1. Kolla att `ut-dm-kedja.log` slutar med «ALLT KLART» och att `ut-dm-valj.log` saknar fel.
 2. Kolla att ljuden ligger i spelets `audio/` och låter rätt: kör `node tools/shot.mjs sv` och `node tools/utan-nat.mjs`.
-3. Släpp: `node tools/slapp.mjs 1.1.3 "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
-4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar 1.1.3 och att zip-filen svarar 200.
+3. Mät om miljöslingorna (`EFF`, se ovan). Släpp: `node tools/slapp.mjs 1.1.4 "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
+4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar 1.1.4 och att zip-filen svarar 200.
 5. Har kedjan inte redan gjort det: ta bort raden «Dustmote-ljud» i `_lock/KO.md` och skriv «din tur» till nästa.
 6. Uppdatera BESLUT.md, `fasText` i `studio/fabrik/koncept/k-202612132017-3.json` och minnet. Rapportera till appstore-oversikt-4e.
 
