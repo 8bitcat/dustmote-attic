@@ -1,4 +1,4 @@
-# HANDOVER – Dustmote Attic (18 dec 2026)
+# HANDOVER – Dustmote Attic (18 dec 2026, kväll)
 
 ## Läget
 - **App Store:** 1.1 ute sedan 15 dec (App Store-sidan på 15 språk). Ingen version ligger hos Apple.
@@ -13,12 +13,23 @@
 - **Självuppdatering 1.1.4 «Guiden och vägen vidare» (18 dec):** apprapportens UX-del (u1–u5, m1–m3, p1): guiden där spelaren
   gör (grundregel 1c), brevet och notisfrågan visas efter resultatet (G.then), skylt för nästa dörr, Paus i rummet, tiden-slut
   visar det som var kvar, lyktan ovanför fingret och mätningen av guiden, butiken och köpen.
-- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering med **nästa lediga nummer** (kolla `version.json`; 1.1.2–1.1.4 är använda). När AI-effekterna
+- **Självuppdateringar 18 dec (apprapportens alla 23 förslag):** 1.1.5 «Animationer» (a1–a6), 1.1.6 «Julvinden» (s5, rum 13
+  18 dec–6 jan, `?jul=1` tvingar på, `?jul=0` av), 1.1.7 «Kombo» (s1 + djuplänken dustmote://julvinden), 1.1.8 «Samlingar» (s2),
+  1.1.9 «Ottilias gåta» (s3, brev 13 «Vindsluckan»), 1.1.10 «Gåtläget» (s4, femte läget, 52 gåtor), 1.1.11 «Inred huset» (s6),
+  1.2.0 = App Store-bygget 1.2 (p2: ny första skärmbild, nyckelord, vintertexter, tillägget Miljo med Sonniss-slingorna i app-skalet).
+- **App Store-händelsen «The Yule Attic»** (id 6848888100, 18 dec–6 jan) skickades in 18 dec. Verktyg: `app/tools/asc-event.mjs`
+  (`lage`, `skapa`, `bilder`, `skicka`, `inskick [--stada]`), bilderna ur rummet med `tools/eventbild.mjs`.
+- **PPO-ikontest (p2) väntar:** alternativa ikoner måste ligga i byggets asset-katalog («include all app icon assets»), och det har
+  hembygget med xtool inte visat att det klarar. Testa först skärmbilderna med PPO, som inte kräver bygge (grundregel 13).
+- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering med **nästa lediga nummer** (kolla `version.json`; 1.1.2–1.1.11 och 1.2.0 är använda). När AI-effekterna
   kommer: mät om med `node tools/prov-mix.mjs` och skriv in den nya effektmedianen i `EFF` i js/sound.js, annars hamnar
   miljöslingorna fel mot de nya (starkare) effekterna.
 - **Ljudjobbet job-000051 är PAUSAT** (stoppvakten 16 dec 06:39: ingen process, PID 106740 finns inte längre). `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\` (inte i det här repot). Ta upp det igen med `jobb.mjs kor job-000051 …` enligt nedan när kön tillåter.
 
 ## Inför nästa bygge
+
+**Gjort i bygget 1.2 (18 dec):** punkterna 1–2 nedan är inkopplade (ios-linux/mall/MiljoPlugin.swift, forbered.sh, xtool.yml,
+kontroll i bygg.sh). Står kvar som beskrivning.
 
 **Sonniss-slingorna läses från appens egna filer (regeln från App Store-läget 17 dec, gäller tills Carl säger annat).**
 `kok_kyl` och `vind_fonster_vissel` har Sonniss-licensen och får inte spridas som lösa filer: repot och GitHub Pages
