@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Calcetín navideño",
  "The Yule Attic": "El desván navideño",
  "Yule Attic": "Desván navideño",
+ "Combo! Quick finds in a row give +{0} s.": "¡Combo! Hallazgos rápidos seguidos dan +{0} s.",
+ "Combo lost": "Combo perdido",
+ "Best combo ×{0} · +{1} keys": "Mejor combo ×{0} · +{1} llaves",
+ "Best combo ×{0}": "Mejor combo ×{0}",
 };

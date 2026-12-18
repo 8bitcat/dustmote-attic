@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Kaus kaki Natal",
  "The Yule Attic": "Loteng Natal",
  "Yule Attic": "Loteng Natal",
+ "Combo! Quick finds in a row give +{0} s.": "Kombo! Temuan cepat berturut-turut memberi +{0} dtk.",
+ "Combo lost": "Kombo putus",
+ "Best combo ×{0} · +{1} keys": "Kombo terbaik ×{0} · +{1} kunci",
+ "Best combo ×{0}": "Kombo terbaik ×{0}",
 };

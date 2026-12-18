@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Chaussette de Noël",
  "The Yule Attic": "Le grenier de Noël",
  "Yule Attic": "Grenier de Noël",
+ "Combo! Quick finds in a row give +{0} s.": "Combo ! Des trouvailles rapides d'affilée donnent +{0} s.",
+ "Combo lost": "Combo perdu",
+ "Best combo ×{0} · +{1} keys": "Meilleur combo ×{0} · +{1} clés",
+ "Best combo ×{0}": "Meilleur combo ×{0}",
 };

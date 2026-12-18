@@ -282,6 +282,7 @@ M.result = (c, d) => {
   text(c, L(['Wrong taps: {0} · Hints: {1}', 'Fel tryck: {0} · Ledtrådar: {1}'], d.wrong, d.hints), r.x + r.w / 2, r.y + 38, { align: 'c', color: PAL.ink3 });
   let y = r.y + 54;
   if (d.keys) { const kn = Math.round(d.keys * Math.max(0, Math.min(1, (G.t - (d.t0 || 0) - 1.2) / 0.6))); panel(c, r.x + 20, y, r.w - 40, 22, 'brass', false); spr(c, 'key', r.x + r.w / 2 - 28, y + 8); text(c, `+${kn}` + (owns('husnyckel') ? ' (×2)' : ''), r.x + r.w / 2 - 10, y + 7, { color: PAL.ink1 }); y += 28; }
+  if (d.combo >= 2) { text(c, d.comboKeys ? L(['Best combo ×{0} · +{1} keys', 'Bästa kombo ×{0} · +{1} nycklar'], d.combo, d.comboKeys) : L(['Best combo ×{0}', 'Bästa kombo ×{0}'], d.combo), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.br3 }); y += 14; }
   if (d.dailyKeys) { text(c, L(['+{0} keys for the daily room', '+{0} nycklar för dagens rum'], d.dailyKeys), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.gr2 }); y += 14; }
   if (d.letter) { text(c, L(['A letter from Aunt Ottilia!', 'Ett brev från faster Ottilia!']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.re2 }); y += 14; }
   const bw = (r.w - 6) / 2, by = r.y + r.h - 54;

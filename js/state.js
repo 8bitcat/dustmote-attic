@@ -44,17 +44,18 @@ export function nextPlay() {
   return { room: best, mode: 'dag' };
 }
 // ett rum klart: → { stars, keys, first, letter }
-export function finishRoom(i, m, stars) {
+export function finishRoom(i, m, stars, bonus = 0) {
   const k = `${i}-${m}`, first = !S.done[k];
   S.done[k] = Math.max(S.done[k] | 0, stars);
   let keys = stars + (first ? 2 : 0);
   if (owns('husnyckel')) keys *= 2;
+  keys += bonus;   // s1: kombonycklar (dubblas inte)
   S.keys += keys;
   let letter = false;
   if (m === 'dag' && !S.letters[i] && i < ROOMS.length) { S.letters[i] = 1; letter = true; }   // Julvinden har inget brev
   S.tot.rooms++;
   persist();
-  return { stars, keys, first, letter };
+  return { stars, keys, first, letter, comboKeys: bonus };
 }
 export function foundObj(id) { S.found[id] = (S.found[id] | 0) + 1; S.tot.objects++; }
 

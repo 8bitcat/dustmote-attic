@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Kerstsok",
  "The Yule Attic": "De kerstzolder",
  "Yule Attic": "Kerstzolder",
+ "Combo! Quick finds in a row give +{0} s.": "Combo! Snel achter elkaar vinden geeft +{0} s.",
+ "Combo lost": "Combo kwijt",
+ "Best combo ×{0} · +{1} keys": "Beste combo ×{0} · +{1} sleutels",
+ "Best combo ×{0}": "Beste combo ×{0}",
 };

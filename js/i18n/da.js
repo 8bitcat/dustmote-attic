@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Julesok",
  "The Yule Attic": "Juleloftet",
  "Yule Attic": "Juleloftet",
+ "Combo! Quick finds in a row give +{0} s.": "Kombo! Hurtige fund i træk giver +{0} s.",
+ "Combo lost": "Komboen brød",
+ "Best combo ×{0} · +{1} keys": "Bedste kombo ×{0} · +{1} nøgler",
+ "Best combo ×{0}": "Bedste kombo ×{0}",
 };

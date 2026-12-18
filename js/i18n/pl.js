@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Skarpeta świąteczna",
  "The Yule Attic": "Świąteczny strych",
  "Yule Attic": "Strych świąt",
+ "Combo! Quick finds in a row give +{0} s.": "Kombo! Szybkie znaleziska z rzędu dają +{0} s.",
+ "Combo lost": "Kombo przerwane",
+ "Best combo ×{0} · +{1} keys": "Najlepsze kombo ×{0} · +{1} klucze",
+ "Best combo ×{0}": "Najlepsze kombo ×{0}",
 };

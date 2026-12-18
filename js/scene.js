@@ -25,6 +25,7 @@ export function startRoom(i, mode = 'dag', o = {}) {
     room: i, mode, seed, daily: !!o.daily, comp, items: comp.items, order, total: TIME(i, mode), t: TIME(i, mode),
     found: 0, wrong: 0, hintsUsed: 0, z: 0, zt: 0, cam: { x: 0, y: 0 }, lantern: { x: RW / 2, y: RH / 2 }, fx: [],
     over: false, lampUsed: false, hint: null, guide: o.guide ? 0 : -1, tickAt: 11, offered: false, t0: G.t, lastWrong: -9,
+    combo: 0, maxCombo: 0, lastT: null, bonus: 0,   // s1: kombo
   };
   G.go('room');
   music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus'); miljo(mode === 'natt' ? 'natt' : `rum_${roomAt(i).id}`);
@@ -119,11 +120,17 @@ function tapRoom(tp) {
   if (G.t - R.lastWrong < 0.25) return;
   if (gs) { R.lastWrong = G.t; R.fx.push({ k: 'miss', x: p.x, y: p.y, t: G.t, free: true }); play('knack'); return; }   // guiden: inget straff
   R.lastWrong = G.t; R.wrong++; S.tot.wrong++;
+  if (R.combo >= 2) R.fx.push({ k: 'bryt', x: p.x, y: p.y + 10, t: G.t });
+  R.combo = 0;   // s1: ett fel tryck bryter kombon
   R.t = Math.max(0, R.t - PENALTY);
   R.fx.push({ k: 'miss', x: p.x, y: p.y, t: G.t });
   play('knack');
   if (R.wrong === 1 && !S.seen.wrongTip) { S.seen.wrongTip = 1; persist(); say1(L(['A wrong tap costs {0} seconds.', 'Ett fel tryck kostar {0} sekunder.'], PENALTY)); }
 }
+// s1: kombo. Nästa fynd inom COMBO s spelklocka (pausar med klockan) växer kombon; från ×2 ger varje fynd +2 s
+export const COMBO = 3, COMBO_T = 2;
+export const comboKeys = (n) => (n >= 5 ? 2 : n >= 3 ? 1 : 0);
+const comboOn = () => R.combo >= 2 && R.lastT != null && R.lastT - R.t < COMBO && !R.over;
 const FLY = 0.6;   // sekunder från fynd till att saken landar i listan (a1)
 function foundIt(it) {
   it.found = true; it.ft = G.t; R.found++;
@@ -132,6 +139,18 @@ function foundIt(it) {
   setTimeout(() => play('klick', 0.5), FLY * 1000);
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });
   if (R.hint?.it === it) R.hint = null;
+  if (R.guide < 0) {
+    R.combo = R.lastT != null && R.lastT - R.t <= COMBO ? R.combo + 1 : 1;
+    if (R.combo >= 2) {
+      R.t += COMBO_T; R.bonus += COMBO_T;   // får gå över starttiden; secs räknar bort bonusen
+      R.maxCombo = Math.max(R.maxCombo, R.combo);
+      R.fx.push({ k: 'combo', n: R.combo, x: it.x + it.w / 2, y: it.y, t: G.t });
+      setTimeout(() => play('ding', 0.45, 1.3 + Math.min(R.combo, 6) * 0.06), 90);
+      if (!S.seen.combo) { S.seen.combo = 1; persist(); say1(L(['Combo! Quick finds in a row give +{0} s.', 'Kombo! Snabba fynd i rad ger +{0} s.'], COMBO_T)); G.st8('kombo_forsta'); }
+      if (R.combo === 5) G.st8('kombo_5');
+    }
+    R.lastT = R.t;   // efter bonusen, så att fönstret är COMBO s
+  }
   if (R.found === 1 && !S.seen.firstFind) { S.seen.firstFind = 1; persist(); G.st8('forsta_fynd'); }
   if (R.guide >= 0 && /^(list|room)$/.test(GUIDE[R.guide][0])) gotoStep('zoom');
   if (R.found >= R.items.length) win();
@@ -140,12 +159,12 @@ function win() {
   R.over = true; R.winAt = G.t;
   play('puff');
   setTimeout(() => play('rekord'), 500);
-  const frac = R.t / R.total, stars = frac >= 0.5 ? 3 : frac >= 0.25 ? 2 : 1;
+  const frac = Math.min(1, R.t / R.total), stars = frac >= 0.5 ? 3 : frac >= 0.25 ? 2 : 1;
   R.stars = stars;
   setTimeout(() => {
     if (!R || G.screen !== 'room') return;
-    const res = R.daily ? { stars, keys: 0, first: false, letter: false, daily: true } : finishRoom(R.room, R.mode, stars);
-    G.onRoomDone?.({ ...res, room: R.room, mode: R.mode, secs: Math.round(R.total - R.t), left: Math.ceil(R.t), wrong: R.wrong, hints: R.hintsUsed, daily: R.daily });
+    const res = R.daily ? { stars, keys: 0, first: false, letter: false, daily: true } : finishRoom(R.room, R.mode, stars, comboKeys(R.maxCombo));
+    G.onRoomDone?.({ ...res, combo: R.maxCombo, room: R.room, mode: R.mode, secs: Math.round(R.total + R.bonus - R.t), left: Math.ceil(R.t), wrong: R.wrong, hints: R.hintsUsed, daily: R.daily });
   }, 1300);
 }
 export function useHint() {
@@ -259,6 +278,8 @@ export function drawScene(c) {
   for (const f of R.fx) {
     const u = (G.t - f.t), p = toScreen(f.x, f.y);
     if (f.k === 'miss' && u < 0.6) { const s = 3 + Math.round(u * 6), col = PAL.re1; for (let i = -s; i <= s; i++) { rect(c, p.x + i, p.y + i, 2, 2, col); rect(c, p.x + i, p.y - i, 2, 2, col); } if (!f.free) text(c, `-${PENALTY}s`, p.x + 6, p.y - 10 - u * 14, { color: PAL.re0, outline: PAL.ink0 }); }
+    if (f.k === 'combo' && u < 1.1) text(c, `×${f.n}  +${COMBO_T}s`, p.x, p.y - 8 - Math.round(u * 16), { align: 'c', color: f.n >= 5 ? PAL.lamp : PAL.br0, outline: PAL.ink0 });
+    if (f.k === 'bryt' && u < 0.8) text(c, L(['Combo lost', 'Kombon bröts']), p.x, p.y + Math.round(u * 8), { align: 'c', color: PAL.pa3, outline: PAL.ink0 });
     if (f.k === 'spark' && u < 0.9) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + u * 2, d = 4 + u * 26; rect(c, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 2, 2, i % 2 ? PAL.br0 : PAL.lamp); }
   }
   // klart: dammet blåser bort
@@ -281,6 +302,11 @@ export function drawScene(c) {
   icon(c, 'clock', V.cx + V.cw - 66, hudY + 4);
   text(c, fmtT(R.t), V.cx + V.cw - 48, hudY + 8, { color: low && Math.floor(G.t * 4) % 2 ? PAL.re0 : PAL.pa0, scale: 1 });
   text(c, `${R.found}/${R.items.length}`, V.cx + V.cw / 2 + 14, hudY + 8, { align: 'c', color: PAL.br0 });
+  if (comboOn()) {   // s1: kombon och tiden kvar till nästa fynd
+    const left = 1 - (R.lastT - R.t) / COMBO, bw = 22, bx = V.cx + V.cw / 2 + 14 - bw / 2;
+    text(c, `×${R.combo}`, V.cx + V.cw / 2 + 28, hudY + 8, { color: R.combo >= 5 ? PAL.lamp : PAL.br1 });
+    rect(c, bx, hudY + 17, bw, 2, PAL.ink1); rect(c, bx, hudY + 17, Math.max(1, Math.round(bw * left)), 2, R.combo >= 5 ? PAL.lamp : PAL.br0);
+  }
   iconButton(c, V.cx + 4, hudY + 2, 'pause', () => G.show('pause'), { size: 20 });
 
   // ---- listan ----

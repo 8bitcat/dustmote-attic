@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Joulusukka",
  "The Yule Attic": "Joulun ullakko",
  "Yule Attic": "Jouluullakko",
+ "Combo! Quick finds in a row give +{0} s.": "Kombo! Nopeat löydöt peräkkäin antavat +{0} s.",
+ "Combo lost": "Kombo katkesi",
+ "Best combo ×{0} · +{1} keys": "Paras kombo ×{0} · +{1} avainta",
+ "Best combo ×{0}": "Paras kombo ×{0}",
 };

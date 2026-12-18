@@ -259,4 +259,8 @@ export default {
  "Christmas stocking": "Yılbaşı çorabı",
  "The Yule Attic": "Yılbaşı çatı katı",
  "Yule Attic": "Yılbaşı odası",
+ "Combo! Quick finds in a row give +{0} s.": "Kombo! Art arda hızlı bulmak +{0} sn verir.",
+ "Combo lost": "Kombo bozuldu",
+ "Best combo ×{0} · +{1} keys": "En iyi kombo ×{0} · +{1} anahtar",
+ "Best combo ×{0}": "En iyi kombo ×{0}",
 };
