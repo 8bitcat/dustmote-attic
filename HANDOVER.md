@@ -1,7 +1,9 @@
 # HANDOVER – Dustmote Attic (18 dec 2026, kväll)
 
 ## Läget
-- **App Store:** 1.1 ute sedan 15 dec (App Store-sidan på 15 språk). Ingen version ligger hos Apple.
+- **App Store:** 1.1 ute sedan 15 dec. **1.2 (bygge 3) inskickad 18 dec ~03:07** i reviewSubmission 754c522b (WAITING_FOR_REVIEW,
+  AFTER_APPROVAL): nya skärmbilder och texter på 15 språk, Miljo-tillägget med Sonniss-slingorna. TestFlight: Carl INSTALLED.
+  Kolla läget med `node app/tools/asc-app.mjs inskick`. Ett tomt utkast 7d1ebe0f går inte att avbryta och gör ingen skada.
 - **Självuppdatering:** 1.1.1 ute (15 dec): delning med App Store-länken och «Fler spel» från appar.8bitcat.io.
 - **Självuppdatering 1.1.2 ute (16 dec):** ljudfixen för iPhone (status 0 från Capacitors filserver, ab00402). Prov: `node tools/ljud-status0.mjs` (och `--gammal` som ska underkännas).
   Spelet har ännu inga ljudfiler (ingen `audio/`), så på telefonen hörs fortfarande syntljudet. Fixen gör att AI-ljudet faktiskt spelas när det kommer.
