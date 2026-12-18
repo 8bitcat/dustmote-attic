@@ -276,4 +276,11 @@ export default {
  "Collect": "Odbierz",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} podpowiedzi, +{2} klucze",
  "A full collection gives +{0} hints and +{1} keys.": "Pełna kolekcja daje +{0} podpowiedzi i +{1} klucze.",
+ "The Hatch": "Klapa",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Przeczytałeś wszystkie – wiedziałam. Zauważyłeś? W każdym liście ukryłam jedną z moich rzeczy: parasol, świecę, czajniczek, zębatkę, motyla, harmonijkę, medalion, pióro, naparstek, żołnierzyka, zegarek i klucz. Razem są mną. Klapa nigdy nie była zamknięta, kochanie. Czekała tylko na kogoś, kto czyta do końca. Twoja ciocia Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Wszystkie dwanaście listów! Otwórz klapę w albumie.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "W każdym liście ukryta jest jedna rzecz. Przeczytaj wszystkie dwanaście, by otworzyć klapę na strych.",
+ "Ottilia's riddle": "Zagadka Ottilii",
+ "Open the hatch": "Otwórz klapę",
+ "The hatch is open! +{0} hints, +{1} keys": "Klapa otwarta! +{0} podpowiedzi, +{1} klucze",
 };

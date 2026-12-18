@@ -276,4 +276,11 @@ export default {
  "Collect": "Récupérer",
  "{0}: +{1} hints, +{2} keys": "{0} : +{1} indices, +{2} clés",
  "A full collection gives +{0} hints and +{1} keys.": "Une collection complète donne +{0} indices et +{1} clés.",
+ "The Hatch": "La trappe",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Tu les as toutes lues – je le savais. L'as-tu remarqué ? Dans chaque lettre, j'ai caché une de mes choses : parapluie, bougie, théière, rouage, papillon, harmonica, médaillon, plume, dé à coudre, soldat, montre et clé. Ensemble, elles sont moi. La trappe n'a jamais été fermée, mon cœur. Elle attendait seulement quelqu'un qui lit jusqu'au bout. Ta tante Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Les douze lettres ! Ouvre la trappe dans le livre de collection.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "Une chose est cachée dans chaque lettre. Lis les douze pour ouvrir la trappe du grenier.",
+ "Ottilia's riddle": "L'énigme d'Ottilia",
+ "Open the hatch": "Ouvrir la trappe",
+ "The hatch is open! +{0} hints, +{1} keys": "La trappe est ouverte ! +{0} indices, +{1} clés",
 };

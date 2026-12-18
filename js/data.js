@@ -109,6 +109,14 @@ export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 &&
 export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
 
 // ---------- gammelfaster Ottilias brev: ett per rum, öppnas första gången rummet klaras i dagsläget ----------
+// s3: Ottilias gåta. Varje brev gömmer saken hon nämner i det; alla tolv öppnar vindsluckan och det trettonde brevet
+export const CLUES = ['umbrella', 'candle', 'teapot', 'cog', 'butterfly', 'harmonica', 'locket', 'quill', 'thimble', 'soldier', 'watch', 'key'];
+export const LUCKA = {
+  name: ['The Hatch', 'Vindsluckan'],
+  text: ['You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.',
+    'Du läste alla – jag visste att du skulle göra det. Märkte du? I varje brev gömde jag en av mina saker: paraplyet, ljuset, tekannan, kugghjulet, fjärilen, munspelet, medaljongen, pennan, fingerborgen, soldaten, fickuret och nyckeln. Tillsammans är de jag. Luckan var aldrig låst, min kära. Den väntade bara på någon som läser till slutet. Din faster Ottilia.'],
+};
+export const LUCKA_PRIS = { hints: 5, keys: 5 };
 export const LETTERS = [
   ['My dear, if you are reading this, the old house is yours. Everyone said I kept too much. I say I kept the right things – you only have to look closely. Start in the hall. Your umbrella is where mine always was.',
     'Min kära, läser du det här är det gamla huset ditt. Alla sa att jag sparade för mycket. Jag säger att jag sparade rätt saker – man måste bara titta noga. Börja i farstun. Ditt paraply står där mitt alltid stod.'],

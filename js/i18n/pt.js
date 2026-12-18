@@ -276,4 +276,11 @@ export default {
  "Collect": "Pegar",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} dicas, +{2} chaves",
  "A full collection gives +{0} hints and +{1} keys.": "Uma coleção completa dá +{0} dicas e +{1} chaves.",
+ "The Hatch": "O alçapão",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Você leu todas – eu sabia. Percebeu? Em cada carta escondi uma das minhas coisas: guarda-chuva, vela, bule, engrenagem, borboleta, gaita, medalhão, pena, dedal, soldado, relógio e chave. Juntas, elas são eu. O alçapão nunca esteve trancado, querido. Só esperava alguém que lesse até o fim. Sua tia Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Todas as doze cartas! Abra o alçapão no livro de coleção.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "Há uma coisa escondida em cada carta. Leia as doze para abrir o alçapão do sótão.",
+ "Ottilia's riddle": "O enigma de Ottilia",
+ "Open the hatch": "Abrir o alçapão",
+ "The hatch is open! +{0} hints, +{1} keys": "O alçapão está aberto! +{0} dicas, +{1} chaves",
 };

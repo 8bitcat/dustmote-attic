@@ -276,4 +276,11 @@ export default {
  "Collect": "Abholen",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} Tipps, +{2} Schlüssel",
  "A full collection gives +{0} hints and +{1} keys.": "Eine volle Sammlung gibt +{0} Tipps und +{1} Schlüssel.",
+ "The Hatch": "Die Dachluke",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Du hast sie alle gelesen – ich wusste es. Ist es dir aufgefallen? In jedem Brief habe ich eines meiner Dinge versteckt: Schirm, Kerze, Teekanne, Zahnrad, Schmetterling, Mundharmonika, Medaillon, Feder, Fingerhut, Soldat, Uhr und Schlüssel. Zusammen sind sie ich. Die Luke war nie verschlossen, mein Schatz. Sie hat nur auf jemanden gewartet, der bis zum Ende liest. Deine Tante Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Alle zwölf Briefe! Öffne die Luke im Sammelbuch.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "In jedem Brief ist ein Ding versteckt. Lies alle zwölf, um die Dachluke zu öffnen.",
+ "Ottilia's riddle": "Ottilias Rätsel",
+ "Open the hatch": "Luke öffnen",
+ "The hatch is open! +{0} hints, +{1} keys": "Die Luke ist offen! +{0} Tipps, +{1} Schlüssel",
 };

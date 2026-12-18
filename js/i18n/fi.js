@@ -276,4 +276,11 @@ export default {
  "Collect": "Hae",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} vihjettä, +{2} avainta",
  "A full collection gives +{0} hints and +{1} keys.": "Täysi kokoelma antaa +{0} vihjettä ja +{1} avainta.",
+ "The Hatch": "Luukku",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Luit ne kaikki – tiesin sen. Huomasitko? Jokaiseen kirjeeseen kätkin yhden tavaroistani: sateenvarjon, kynttilän, teekannun, hammasrattaan, perhosen, huuliharpun, medaljongin, sulkakynän, sormustimen, sotilaan, kellon ja avaimen. Yhdessä ne ovat minä. Luukku ei ollut koskaan lukossa, kultaseni. Se odotti vain jotakuta, joka lukee loppuun asti. Ottilia-tätisi.",
+ "All twelve letters! Open the hatch in the collector's book.": "Kaikki kaksitoista kirjettä! Avaa luukku keräilykirjassa.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "Jokaiseen kirjeeseen on kätketty jokin. Lue kaikki kaksitoista avataksesi ullakon luukun.",
+ "Ottilia's riddle": "Ottilian arvoitus",
+ "Open the hatch": "Avaa luukku",
+ "The hatch is open! +{0} hints, +{1} keys": "Luukku on auki! +{0} vihjettä, +{1} avainta",
 };

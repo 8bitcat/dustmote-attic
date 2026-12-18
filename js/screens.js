@@ -7,11 +7,11 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from '.
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
-import { COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
+import { CLUES, LUCKA, LUCKA_PRIS, COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
   roomStars, modesDone, nextLocked, unlockRoom, nextPlay, totalStars, roomsCleared, dailyRoom, objectsFound,
-  collHave, collReady, claimColl,
+  collHave, collReady, claimColl, lettersRead, hatchReady, openHatch,
 } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -172,7 +172,7 @@ export function drawHome(c) {
   // ---- flikraden ----
   const ry = V.H - V.bot - 42, gw = Math.floor((V.cw - 12 - 6) / 3);
   const d = dailyRoom(), dDone = !!S.daily[d.date]?.done;
-  [['book', L(['Book', 'Samlarbok']), () => { if (collReady().length) G.bookTab = 'obj'; G.show('book'); }, collReady().length > 0, 'wood'],
+  [['book', L(['Book', 'Samlarbok']), () => { if (collReady().length) G.bookTab = 'obj'; else if (hatchReady()) G.bookTab = 'brev'; G.show('book'); }, collReady().length > 0 || hatchReady(), 'wood'],
     ['daily', L(['Daily', 'Dagens']), () => G.show('dagens'), !dDone, 'teal'],
     ['shop', L(['Shop', 'Butik']), () => { G.st8('butik_oppnad_flik'); G.show('shop'); }, false, 'wood']].forEach(([ic, lab, fn, dt, kind], k) => {
     const x = V.cx + 6 + k * (gw + 3);
@@ -343,16 +343,24 @@ M.timeup = (c, d) => {
 
 // ---------- gammelfaster Ottilias brev ----------
 M.letter = (c, d) => {
-  const i = d.i;
-  if (!d.st8) { d.st8 = 1; G.st8('brev_last'); }
-  const close = () => { G.close(); music(G.screen === 'room' ? 'rum' : 'meny'); };
-  const lw = Math.min(236, V.cw - 8) - 20, nl = wrap(L(LETTERS[i]), lw).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
+  const i = d.i, fin = i === 'lucka', body = fin ? LUCKA.text : LETTERS[i];
+  if (!d.st8) { d.st8 = 1; G.st8(fin ? 'brev_lucka_last' : 'brev_last'); }
+  const close = () => {
+    G.close(); music(G.screen === 'room' ? 'rum' : 'meny');
+    if (!fin && hatchReady() && !S.seen.hatchTip) { S.seen.hatchTip = 1; persist(); say1(L(['All twelve letters! Open the hatch in the collector\'s book.', 'Alla tolv brev! Öppna vindsluckan i samlarboken.'])); }
+  };
+  const lw = Math.min(236, V.cw - 8) - 20, nl = wrap(L(body), lw).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
   rect(c, r.x - 2, r.y - 2, r.w + 4, r.h + 4, PAL.pa0); rect(c, r.x - 2, r.y - 2, r.w + 4, 1, PAL.pa2);
   spr(c, 'ottilia', r.x + 2, r.y + 2, { scale: 2 });
   text(c, L(['From Aunt Ottilia', 'Från faster Ottilia']), r.x + 44, r.y + 6, { color: PAL.re2 });
-  text(c, L(ROOMS[i].name), r.x + 44, r.y + 18, { color: PAL.ink3 });
+  text(c, fit(L(fin ? LUCKA.name : ROOMS[i].name), r.w - 86), r.x + 44, r.y + 18, { color: PAL.ink3 });
+  if (!fin) {   // s3: saken som är gömd i brevet
+    const id = CLUES[i], s = sprite(id), cx = r.x + r.w - 20;
+    spr(c, id, cx - s.width, r.y + 4, { scale: 2 });
+    text(c, `${i + 1}/12`, cx, r.y + 6 + s.height * 2, { align: 'c', color: PAL.re2 });
+  }
   for (let k = 0; k < Math.max(6, nl + 1); k++) rect(c, r.x + 2, r.y + 56 + k * LINE + 9, r.w - 4, 1, '#e8d8b8');
-  para(c, L(LETTERS[i]), r.x + 4, r.y + 56, r.w - 8, { color: PAL.bl2 });
+  para(c, L(body), r.x + 4, r.y + 56, r.w - 8, { color: PAL.bl2 });
   button(c, r.x + 40, r.y + r.h - 22, r.w - 80, 20, L(['Fold the letter', 'Vik ihop brevet']), close, { kind: 'paper', icon: 'letter' });
 };
 
@@ -407,9 +415,39 @@ M.book = (c) => {
     }
     endScroll(c);
   } else {
-    const ch = 26, off = scroll(c, 'brev', r.x, y0, r.w, hh, ROOMS.length * ch);
+    // s3: Ottilias gåta överst, med en sak per läst brev
+    const ch = 26, nRead = lettersRead(), sw = Math.floor((r.w - 8) / 12);
+    const gtxt = L(['A thing is hidden in every letter. Read all twelve to open the attic hatch.', 'I varje brev finns en sak gömd. Läs alla tolv för att öppna vindsluckan.']);
+    const gH = 16 + 24 + (S.hatch ? 0 : hatchReady() ? 26 : wrap(gtxt, r.w - 8).length * LINE + 4) + 4;
+    const rows = ROOMS.length + (S.hatch ? 1 : 0);
+    const off = scroll(c, 'brev', r.x, y0, r.w, hh, gH + rows * ch);
+    let gy = y0 - off;
+    if (gy + gH > y0) {
+      text(c, L(['Ottilia\'s riddle', 'Ottilias gåta']) + `  ${nRead}/12`, r.x + 2, gy + 4, { color: PAL.re2 });
+      rect(c, r.x + 2, gy + 16, r.w - 6, 24, PAL.pa1);
+      CLUES.forEach((id, k) => {
+        const s = sprite(id), has = !!S.letters[k];
+        spr(c, id, r.x + 4 + k * sw + Math.round((sw - s.width) / 2), gy + 18 + Math.round((20 - s.height) / 2), { sil: has ? null : PAL.pa3 });
+      });
+      if (!S.hatch && hatchReady()) {
+        if (gy + 42 >= y0 - 1) button(c, r.x + 30, gy + 42, r.w - 64, 22, L(['Open the hatch', 'Öppna vindsluckan']), () => {
+          if (!openHatch()) return;
+          play('rekord'); G.st8('lucka_oppnad');
+          say1(L(['The hatch is open! +{0} hints, +{1} keys', 'Luckan är öppen! +{0} ledtrådar, +{1} nycklar'], LUCKA_PRIS.hints, LUCKA_PRIS.keys));
+          G.modal = 'letter'; G.mdata = { i: 'lucka' }; play('sida'); music('brev');
+        }, { kind: 'brass', icon: 'letter', dot: true });
+      } else if (!S.hatch) para(c, gtxt, r.x + 4, gy + 44, r.w - 8, { color: PAL.ink3 });
+    }
+    gy += gH;
+    if (S.hatch) {
+      const y = gy;
+      panel(c, r.x, y, r.w - 4, ch - 3, 'paper', false); icon(c, 'letter', r.x + 3, y + 3);
+      text(c, `13. ${L(LUCKA.name)}`, r.x + 22, y + 7, { color: PAL.re2 });
+      if (y >= y0 - ch) hit(r.x, y, r.w - 4, ch - 3, () => { G.modal = 'letter'; G.mdata = { i: 'lucka' }; play('sida'); music('brev'); });
+      gy += ch;
+    }
     ROOMS.forEach((room, i) => {
-      const y = y0 + i * ch - off, has = !!S.letters[i];
+      const y = gy + i * ch, has = !!S.letters[i];
       panel(c, r.x, y, r.w - 4, ch - 3, has ? 'paper' : 'dark', false);
       icon(c, has ? 'letter' : 'lock', r.x + 3, y + 3);
       text(c, `${i + 1}. ${L(room.name)}`, r.x + 22, y + 7, { color: has ? PAL.ink1 : PAL.ink4 });

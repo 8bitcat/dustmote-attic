@@ -276,4 +276,11 @@ export default {
  "Collect": "Al",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} ipucu, +{2} anahtar",
  "A full collection gives +{0} hints and +{1} keys.": "Tam bir koleksiyon +{0} ipucu ve +{1} anahtar verir.",
+ "The Hatch": "Kapak",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Hepsini okudun – biliyordum. Fark ettin mi? Her mektuba eşyalarımdan birini sakladım: şemsiye, mum, çaydanlık, dişli, kelebek, mızıka, madalyon, tüy kalem, yüksük, asker, saat ve anahtar. Hepsi bir arada benim. Kapak hiç kilitli değildi canım. Sadece sonuna kadar okuyan birini bekliyordu. Sevgiler, Ottilia teyzen.",
+ "All twelve letters! Open the hatch in the collector's book.": "On iki mektubun hepsi! Kapağı koleksiyon kitabında aç.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "Her mektupta bir şey saklı. Tavan arası kapağını açmak için on ikisini de oku.",
+ "Ottilia's riddle": "Ottilia'nın bilmecesi",
+ "Open the hatch": "Kapağı aç",
+ "The hatch is open! +{0} hints, +{1} keys": "Kapak açıldı! +{0} ipucu, +{1} anahtar",
 };

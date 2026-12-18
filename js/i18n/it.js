@@ -276,4 +276,11 @@ export default {
  "Collect": "Ritira",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} indizi, +{2} chiavi",
  "A full collection gives +{0} hints and +{1} keys.": "Una collezione completa dà +{0} indizi e +{1} chiavi.",
+ "The Hatch": "La botola",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Le hai lette tutte, lo sapevo. Te ne sei accorto? In ogni lettera ho nascosto una delle mie cose: ombrello, candela, teiera, ingranaggio, farfalla, armonica, medaglione, penna, ditale, soldatino, orologio e chiave. Insieme sono io. La botola non è mai stata chiusa, tesoro. Aspettava solo qualcuno che leggesse fino alla fine. Tua zia Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Tutte e dodici le lettere! Apri la botola nel libro della collezione.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "In ogni lettera c'è una cosa nascosta. Leggile tutte e dodici per aprire la botola della soffitta.",
+ "Ottilia's riddle": "L'enigma di Ottilia",
+ "Open the hatch": "Apri la botola",
+ "The hatch is open! +{0} hints, +{1} keys": "La botola è aperta! +{0} indizi, +{1} chiavi",
 };

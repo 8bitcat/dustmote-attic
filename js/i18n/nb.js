@@ -276,4 +276,11 @@ export default {
  "Collect": "Hent",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} hint, +{2} nøkler",
  "A full collection gives +{0} hints and +{1} keys.": "En hel samling gir +{0} hint og +{1} nøkler.",
+ "The Hatch": "Luken",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Du leste alle – det visste jeg. La du merke til det? I hvert brev gjemte jeg en av tingene mine: paraply, lys, tekanne, tannhjul, sommerfugl, munnspill, medaljong, fjærpenn, fingerbøl, soldat, ur og nøkkel. Sammen er de meg. Luken var aldri låst, min kjære. Den ventet bare på noen som leser til slutten. Din tante Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Alle tolv brevene! Åpne luken i samleboken.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "I hvert brev er det gjemt en ting. Les alle tolv for å åpne loftsluken.",
+ "Ottilia's riddle": "Ottilias gåte",
+ "Open the hatch": "Åpne luken",
+ "The hatch is open! +{0} hints, +{1} keys": "Luken er åpen! +{0} hint, +{1} nøkler",
 };

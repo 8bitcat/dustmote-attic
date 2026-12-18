@@ -276,4 +276,11 @@ export default {
  "Collect": "Ambil",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} petunjuk, +{2} kunci",
  "A full collection gives +{0} hints and +{1} keys.": "Koleksi lengkap memberi +{0} petunjuk dan +{1} kunci.",
+ "The Hatch": "Pintu loteng",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Kamu membaca semuanya – aku tahu kamu akan melakukannya. Apa kamu sadar? Di setiap surat kusembunyikan salah satu barangku: payung, lilin, teko, roda gigi, kupu-kupu, harmonika, liontin, pena bulu, bidal, prajurit, jam, dan kunci. Bersama-sama, mereka adalah aku. Pintu loteng itu tak pernah dikunci, sayang. Ia hanya menunggu seseorang yang membaca sampai akhir. Salam sayang, Bibi Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Kedua belas surat! Buka pintu loteng di buku koleksi.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "Di setiap surat ada satu barang tersembunyi. Baca kedua belasnya untuk membuka pintu loteng.",
+ "Ottilia's riddle": "Teka-teki Ottilia",
+ "Open the hatch": "Buka pintu loteng",
+ "The hatch is open! +{0} hints, +{1} keys": "Pintu loteng terbuka! +{0} petunjuk, +{1} kunci",
 };

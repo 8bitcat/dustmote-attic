@@ -276,4 +276,11 @@ export default {
  "Collect": "Recoger",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} pistas, +{2} llaves",
  "A full collection gives +{0} hints and +{1} keys.": "Una colección completa da +{0} pistas y +{1} llaves.",
+ "The Hatch": "La trampilla",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Las leíste todas, sabía que lo harías. ¿Te fijaste? En cada carta escondí una de mis cosas: paraguas, vela, tetera, engranaje, mariposa, armónica, medallón, pluma, dedal, soldado, reloj y llave. Juntas son yo. La trampilla nunca estuvo cerrada, cariño. Solo esperaba a alguien que leyera hasta el final. Tu tía Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "¡Las doce cartas! Abre la trampilla en el libro de colección.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "En cada carta hay una cosa escondida. Lee las doce para abrir la trampilla del desván.",
+ "Ottilia's riddle": "El acertijo de Ottilia",
+ "Open the hatch": "Abrir la trampilla",
+ "The hatch is open! +{0} hints, +{1} keys": "¡La trampilla está abierta! +{0} pistas, +{1} llaves",
 };

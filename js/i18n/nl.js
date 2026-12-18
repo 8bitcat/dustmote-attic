@@ -276,4 +276,11 @@ export default {
  "Collect": "Ophalen",
  "{0}: +{1} hints, +{2} keys": "{0}: +{1} hints, +{2} sleutels",
  "A full collection gives +{0} hints and +{1} keys.": "Een volle verzameling geeft +{0} hints en +{1} sleutels.",
+ "The Hatch": "Het luik",
+ "You read them all – I knew you would. Did you notice? In every letter I hid one of my things: umbrella, candle, teapot, cog, butterfly, harmonica, locket, quill, thimble, soldier, watch and key. Together they are me. The hatch was never locked, my dear. It only waited for someone who reads to the end. Love, Aunt Ottilia.": "Je hebt ze allemaal gelezen – ik wist het. Heb je het gemerkt? In elke brief verstopte ik een van mijn spullen: paraplu, kaars, theepot, tandwiel, vlinder, mondharmonica, medaillon, veer, vingerhoed, soldaatje, horloge en sleutel. Samen zijn ze mij. Het luik was nooit op slot, lieverd. Het wachtte alleen op iemand die tot het eind leest. Je tante Ottilia.",
+ "All twelve letters! Open the hatch in the collector's book.": "Alle twaalf brieven! Open het luik in het verzamelboek.",
+ "A thing is hidden in every letter. Read all twelve to open the attic hatch.": "In elke brief zit iets verstopt. Lees ze alle twaalf om het zolderluik te openen.",
+ "Ottilia's riddle": "Ottilia's raadsel",
+ "Open the hatch": "Open het luik",
+ "The hatch is open! +{0} hints, +{1} keys": "Het luik is open! +{0} hints, +{1} sleutels",
 };

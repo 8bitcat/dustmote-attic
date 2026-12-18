@@ -1,5 +1,5 @@
 // Sparläget (dustmote.save) och köpen (dustmote.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS, COLL, COLL_PRIS } from './data.js';
+import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS, COLL, COLL_PRIS, LUCKA_PRIS } from './data.js';
 import { rng, hash } from './gfx.js';
 
 const KEY = 'dustmote.save', KOP_KEY = 'dustmote.kop';
@@ -65,6 +65,10 @@ export function claimColl(g) {
   if (S.coll[g.id] || collHave(g) < g.ids.length) return false;
   S.coll[g.id] = 1; S.hints += COLL_PRIS.hints; S.keys += COLL_PRIS.keys; persist(); return true;
 }
+// s3: vindsluckan öppnas när alla tolv brev är lästa
+export const lettersRead = () => ROOMS.filter((_, i) => S.letters[i]).length;
+export const hatchReady = () => lettersRead() >= ROOMS.length && !S.hatch;
+export function openHatch() { if (!hatchReady()) return false; S.hatch = 1; S.hints += LUCKA_PRIS.hints; S.keys += LUCKA_PRIS.keys; persist(); return true; }
 export function foundObj(id) { S.found[id] = (S.found[id] | 0) + 1; S.tot.objects++; }
 
 // ---------- sviten (dagar i rad med minst ett klarat rum). Förlåtande: ett frysskydd i veckan ----------
