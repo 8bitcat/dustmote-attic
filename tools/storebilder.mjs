@@ -80,7 +80,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await ev(() => { window.__overlay = null; });
   // 2. musikrummet på natten: lyktan på en av sakerna
   await ev(() => { window.__dm.G.modal = null; window.__dm.startRoom(5, 'natt', { seed: 'store-2' }); });
-  await pg.waitForTimeout(600); await hitta(2); await pg.waitForTimeout(1300);
+  await pg.waitForTimeout(600); await hitta(2); await pg.waitForTimeout(3500); // vänta ut rutan «Samlingen är hel» (visas 0,7 s efter fyndet i 2,6 s)
   await ev(async () => { const m = await import('/js/scene.js'); const R = m.current(), cx = 108, cy = 120, it = R.items.filter((x) => !x.found).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]; R.lantern = { x: it.x + it.w / 2 + 14, y: it.y + it.h / 2 - 8 }; });
   await bild(600);
   // 3. huset (vänta ut rutor från rummen, de visas 2,6 s)
