@@ -1,4 +1,4 @@
-# HANDOVER – Dustmote Attic (17 dec 2026)
+# HANDOVER – Dustmote Attic (18 dec 2026)
 
 ## Läget
 - **App Store:** 1.1 ute sedan 15 dec (App Store-sidan på 15 språk). Ingen version ligger hos Apple.
@@ -10,7 +10,10 @@
   reglaget «Miljöljud» i Inställningar. Köket med kylskåp och vinden på natten är Sonniss-filer: de ligger bara lokalt och
   kommer med nästa App Store-bygge (se «Inför nästa bygge»). Utan dem blir natten trähuset och köket bara trähuset.
   Prov: `node tools/miljo-prov.mjs` (tre lägen) och `node tools/prov-mix.mjs --rum bibliotek|kok|natt|hus` (nivåerna).
-- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering **1.1.4** (1.1.2 och 1.1.3 är använda). När AI-effekterna
+- **Självuppdatering 1.1.4 «Guiden och vägen vidare» (18 dec):** apprapportens UX-del (u1–u5, m1–m3, p1): guiden där spelaren
+  gör (grundregel 1c), brevet och notisfrågan visas efter resultatet (G.then), skylt för nästa dörr, Paus i rummet, tiden-slut
+  visar det som var kvar, lyktan ovanför fingret och mätningen av guiden, butiken och köpen.
+- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering med **nästa lediga nummer** (kolla `version.json`; 1.1.2–1.1.4 är använda). När AI-effekterna
   kommer: mät om med `node tools/prov-mix.mjs` och skriv in den nya effektmedianen i `EFF` i js/sound.js, annars hamnar
   miljöslingorna fel mot de nya (starkare) effekterna.
 - **Ljudjobbet job-000051 är PAUSAT** (stoppvakten 16 dec 06:39: ingen process, PID 106740 finns inte längre). `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\` (inte i det här repot). Ta upp det igen med `jobb.mjs kor job-000051 …` enligt nedan när kön tillåter.
@@ -50,8 +53,8 @@ det här, utan gör det i nästa bygge som ändå görs. Förlaga: Hollowmere (d
 ## När tornet väcker dig (jobbet klart)
 1. Kolla att `ut-dm-kedja.log` slutar med «ALLT KLART» och att `ut-dm-valj.log` saknar fel.
 2. Kolla att ljuden ligger i spelets `audio/` och låter rätt: kör `node tools/shot.mjs sv` och `node tools/utan-nat.mjs`.
-3. Mät om miljöslingorna (`EFF`, se ovan). Släpp: `node tools/slapp.mjs 1.1.4 "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
-4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar 1.1.4 och att zip-filen svarar 200.
+3. Mät om miljöslingorna (`EFF`, se ovan). Släpp: `node tools/slapp.mjs <nästa lediga> "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
+4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar den nya versionen och att zip-filen svarar 200.
 5. Har kedjan inte redan gjort det: ta bort raden «Dustmote-ljud» i `_lock/KO.md` och skriv «din tur» till nästa.
 6. Uppdatera BESLUT.md, `fasText` i `studio/fabrik/koncept/k-202612132017-3.json` och minnet. Rapportera till appstore-oversikt-4e.
 

@@ -22,6 +22,8 @@ import { shareResult } from './share.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+// kortar en text med punkt så att den får plats (andra språk är längre)
+const fit = (s, w) => { if (textW(s) <= w) return s; let t = s; while (t.length > 2 && textW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
 const fmtS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function stars(c, n, x, y, max = 3) { for (let i = 0; i < max; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.br2 : PAL.pa3 }); }
 export const productName = (k) => L(PTEXT[k].name);
@@ -57,11 +59,17 @@ export function drawHome(c) {
   text(c, 'DUSTMOTE', V.W / 2, ty + 6, { align: 'c', color: PAL.br1, outline: PAL.ink0, scale: 2 });
   text(c, 'ATTIC', V.W / 2, ty + 26, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
   // de runda knapparna har text under sig (förut bara ikoner): Svit, Meny, Gåva, Vänner
-  const lab = (s, x) => { let t = s; while (t.length > 3 && textW(t) > 30) t = t.slice(0, -1); if (t !== s) t = t.slice(0, -1) + '.'; text(c, t, x, ty + 29, { align: 'c', color: PAL.pa0, outline: PAL.ink0 }); };
-  iconButton(c, V.cx + 9, ty + 5, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null }); lab(L(['Streak', 'Svit']), V.cx + 20);
-  iconButton(c, V.cx + 40, ty + 5, 'settings', () => G.show('settings'), { size: 22, kind: 'wood' }); lab(L(['Menu', 'Meny']), V.cx + 51);
-  iconButton(c, V.cx + V.cw - 62, ty + 5, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() }); lab(L(['Gift', 'Gåva']), V.cx + V.cw - 51);
-  iconButton(c, V.cx + V.cw - 31, ty + 5, 'friends', () => G.show('friends'), { size: 22, kind: 'wood' }); lab(L(['Friends', 'Vänner']), V.cx + V.cw - 20);
+  iconButton(c, V.cx + 9, ty + 5, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null });
+  iconButton(c, V.cx + 40, ty + 5, 'settings', () => G.show('settings'), { size: 22, kind: 'wood' });
+  iconButton(c, V.cx + V.cw - 62, ty + 5, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() });
+  iconButton(c, V.cx + V.cw - 31, ty + 5, 'friends', () => G.show('friends'), { size: 22, kind: 'wood' });
+  // de yttre texterna stannar innanför skylten, de inre flyttas mot mitten om de yttre är breda
+  {
+    const lt = [fit(L(['Streak', 'Svit']), 34), fit(L(['Menu', 'Meny']), 44), fit(L(['Gift', 'Gåva']), 44), fit(L(['Friends', 'Vänner']), 34)], w = lt.map((t) => textW(t));
+    const x0 = Math.max(V.cx + 7 + w[0] / 2, V.cx + 20), x3 = Math.min(V.cx + V.cw - 7 - w[3] / 2, V.cx + V.cw - 20);
+    const x1 = Math.max(V.cx + 51, x0 + w[0] / 2 + 4 + w[1] / 2), x2 = Math.min(V.cx + V.cw - 51, x3 - w[3] / 2 - 4 - w[2] / 2);
+    [x0, x1, x2, x3].forEach((x, k) => text(c, lt[k], Math.round(x), ty + 29, { align: 'c', color: PAL.pa0, outline: PAL.ink0 }));
+  }
   // nycklar, ledtrådar och stjärnor. Ledtrådsräknaren öppnar butiken, så den har ett ＋
   const iy = ty + 44;
   rect(c, V.cx + 6, iy, V.cw - 12, 16, 'rgba(22,15,13,0.7)');
@@ -125,12 +133,13 @@ export function drawHome(c) {
   if (nl > 0 && hy - (iy + 20) >= 34) {
     const sw = V.cw - 36, sx = V.cx + 18, sy = iy + 22 + Math.min(10, Math.floor((hy - iy - 56) / 3));
     panel(c, sx, sy, sw, 28, 'paper', false);
-    text(c, L(['Next door: {0}', 'Nästa dörr: {0}'], L(ROOMS[nl].name)), sx + 6, sy + 5, { color: PAL.re2 });
+    const tw = sw - (canDoor ? 70 : 26);
+    text(c, fit(L(['Next door: {0}', 'Nästa dörr: {0}'], L(ROOMS[nl].name)), tw), sx + 6, sy + 5, { color: PAL.re2 });
     if (canDoor) {
-      text(c, L(['You have {0} keys. It costs {1}.', 'Du har {0} nycklar. Den kostar {1}.'], S.keys, DOOR(nl)), sx + 6, sy + 16, { color: PAL.ink3 });
+      text(c, fit(L(['You have {0} keys. It costs {1}.', 'Du har {0} nycklar. Den kostar {1}.'], S.keys, DOOR(nl)), tw), sx + 6, sy + 16, { color: PAL.ink3 });
       button(c, sx + sw - 60, sy + 5, 56, 18, L(['Open', 'Öppna']), () => openDoor(nl), { kind: 'red', icon: 'lock' });
     } else {
-      text(c, L(['You need {0} more keys', 'Du behöver {0} nycklar till'], DOOR(nl) - S.keys), sx + 6, sy + 16, { color: PAL.ink3 });
+      text(c, fit(L(['You need {0} more keys', 'Du behöver {0} nycklar till'], DOOR(nl) - S.keys), tw), sx + 6, sy + 16, { color: PAL.ink3 });
       spr(c, 'key', sx + sw - 16, sy + 10);
       hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
     }
