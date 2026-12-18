@@ -7,7 +7,7 @@ import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import { play, music, ambience, miljo } from './sound.js';
 import { compose, season } from './room.js';
-import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL } from './data.js';
+import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL, RIDDLE } from './data.js';
 import { S, persist, foundObj, owns, finishRoom, collOf, collHave } from './state.js';
 
 export let R = null;                         // pågående rum
@@ -21,6 +21,7 @@ export function startRoom(i, mode = 'dag', o = {}) {
   const comp = compose(i, seed);
   const order = comp.items.slice();
   if (mode === 'ord') order.sort((a, b) => (a.id < b.id ? -1 : 1)).reverse();   // omkastad lista: annan ordning än rummet
+  if (mode === 'gata') order.sort((a, b) => (a.id < b.id ? -1 : 1));
   R = {
     room: i, mode, seed, daily: !!o.daily, comp, items: comp.items, order, total: TIME(i, mode), t: TIME(i, mode),
     found: 0, wrong: 0, hintsUsed: 0, z: 0, zt: 0, cam: { x: 0, y: 0 }, lantern: { x: RW / 2, y: RH / 2 }, fx: [],
@@ -32,6 +33,7 @@ export function startRoom(i, mode = 'dag', o = {}) {
   if (i === JUL) G.st8('jul_start');
   if (mode === 'natt') play('lykta');
   // första skuggrummet: inget berättade att ett tryck på skuggan i listan visar namnet
+  if (mode === 'gata') { R.sel = R.order[0]; if (!S.seen.tipGata) { S.seen.tipGata = 1; persist(); G.st8('gata_forsta'); } }
   if (mode === 'skugga' && !S.seen.tipSkugga) { S.seen.tipSkugga = 1; persist(); say1(L(['Tap a shadow in the list to see its name.', 'Tryck på en skugga i listan för att se namnet.'])); }
   G.st8(`rum_${i + 1}_${mode}_start`);
 }
@@ -142,6 +144,7 @@ function foundIt(it) {
   setTimeout(() => play('klick', 0.5), FLY * 1000);
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });
   if (R.hint?.it === it) R.hint = null;
+  if (R.sel === it) { const k = R.order.indexOf(it); R.sel = [...R.order.slice(k + 1), ...R.order.slice(0, k)].find((x) => !x.found) || null; }   // s4: nästa gåta
   if (R.guide < 0) {
     R.combo = R.lastT != null && R.lastT - R.t <= COMBO ? R.combo + 1 : 1;
     if (R.combo >= 2) {
@@ -183,7 +186,7 @@ export function useHint() {
   }
   const left = R.items.filter((x) => !x.found);
   if (!left.length) return;
-  const it = left[Math.floor(Math.random() * left.length)];
+  const it = R.mode === 'gata' && R.sel && !R.sel.found ? R.sel : left[Math.floor(Math.random() * left.length)];   // s4: gåtans sak
   if (!inGuide) { S.hints--; S.tot.hintsUsed++; R.hintsUsed++; persist(); }
   R.hint = { it, t: G.t };
   play('ledtrad');
@@ -295,6 +298,12 @@ export function drawScene(c) {
   // ram runt rummet
   rect(c, vx - 2, vy - 2, vw + 4, 2, PAL.wd3); rect(c, vx - 2, vy + vh, vw + 4, 2, PAL.wd3); rect(c, vx - 2, vy, 2, vh, PAL.wd3); rect(c, vx + vw, vy, 2, vh, PAL.wd3);
   hit(vx, vy, vw, vh, (tp) => tapRoom(tp), { quiet: true });
+  // s4: gåtan överst i rummet (tryck går igenom till rummet)
+  if (R.mode === 'gata' && R.sel && !R.over) {
+    const n = R.order.indexOf(R.sel) + 1, lines = wrap(`${n}. ${L(RIDDLE[R.sel.id] || OBJ[R.sel.id])}`, vw - 16).slice(0, 3), bh = lines.length * LINE + 7;
+    panel(c, vx + 3, vy + 3, vw - 6, bh, 'paper', false);
+    lines.forEach((ln, k) => text(c, ln, vx + vw / 2, vy + 7 + k * LINE, { align: 'c', color: PAL.ink1 }));
+  }
 
   // ---- toppen: rummets namn, hittade och tiden ----
   panel(c, V.cx + 2, hudY, V.cw - 4, hudH, 'wood', false);
@@ -324,14 +333,18 @@ export function drawScene(c) {
     y -= bo;
     panel(c, x, y, cw, cellH, done ? 'dark' : hl || (it.found && fl > FLY - 0.1) ? 'brass' : 'paper', false);
     const sz = { w: it.w, h: it.h }, sc = 2;
-    if (R.mode === 'ord') {
+    if (R.mode === 'gata' && !it.found) {   // s4: ett frågetecken per gåta, den valda lyser
+      if (R.sel === it) rect(c, x + 1, y + 1, cw - 2, cellH - 2, PAL.br1), panel(c, x + 2, y + 2, cw - 4, cellH - 4, 'paper', false);
+      text(c, '?', x + cw / 2, y + 7, { align: 'c', color: R.sel === it ? PAL.re2 : PAL.ink3, scale: 2 });
+      text(c, String(i + 1), x + 4, y + cellH - 11, { color: PAL.ink4 });
+    } else if (R.mode === 'ord') {
       const lines = wrap(L(OBJ[it.id]), cw - 4);
       lines.slice(0, 2).forEach((ln, k) => text(c, ln, x + cw / 2, y + (lines.length > 1 ? 5 : 10) + k * 10, { align: 'c', color: done ? PAL.ink4 : PAL.ink1 }));
     } else {
       spr(c, it.id, x + Math.round((cw - sz.w * sc) / 2), y + Math.round((cellH - sz.h * sc) / 2), { scale: sc, sil: R.mode === 'skugga' && !done ? PAL.ink2 : null, alpha: done ? 0.35 : 1 });
     }
     if (done) { icon(c, 'check', x + cw - 14, y + cellH - 13); rect(c, x + 4, y + cellH / 2, cw - 8, 1, PAL.ink3); }
-    hit(x, y, cw, cellH, () => { if (!it.found) say1(L(OBJ[it.id])); }, { quiet: true });
+    hit(x, y, cw, cellH, () => { if (it.found) return; if (R.mode === 'gata') { R.sel = it; play('klick', 0.5); return; } say1(L(OBJ[it.id])); }, { quiet: true });
   });
   // fynden i luften: en båge från rummet till rutan, och saken krymper till listans storlek
   for (const it of R.items) {

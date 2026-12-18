@@ -111,7 +111,7 @@ export function drawHome(c) {
       const md = modesDone(i);
       if (md < 4) { c.save(); c.globalAlpha = 0.55 - md * 0.12; c.fillStyle = '#8a7a6a'; for (let py = 0; py < ch; py++) for (let px = 0; px < w; px++) if ((px + py * 3) % (2 + md) === 0) c.fillRect(x + px, y + py, 1, 1); c.restore(); }
       if (md === 0) { for (let k = 0; k < 6; k++) { rect(c, x + k, y + k, 1, 1, '#e0e0e0'); rect(c, x + w - 1 - k, y + k, 1, 1, '#e0e0e0'); } }
-      if (md === 4) glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 0.6);
+      if (md >= 4) glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 0.6);
       rect(c, x, y + ch - 9, w, 9, 'rgba(22,15,13,0.75)');
       text(c, `★${roomStars(i)}`, x + 2, y + ch - 8, { color: PAL.br1 });
       if (S.letters[i]) icon(c, 'letter', x + w - 15, y + ch - 13);
@@ -242,10 +242,10 @@ M.pause = (c) => {
   button(c, r.x + 4, y, r.w - 8, 24, L(['Back to the house', 'Tillbaka till huset']), () => { G.modal = null; G.queue = []; G.after = null; goHome(); }, { kind: 'wood', icon: 'house' });
 };
 
-// ---------- rumskortet: de fyra lägena ----------
+// ---------- rumskortet: de fem lägena (s4: gåtor) ----------
 M.roomcard = (c, d) => {
   const i = d.i, room = ROOMS[i];
-  const r = modal(c, 236, 270, L(room.name), G.close);
+  const r = modal(c, 236, 66 + MODES.length * 39 + 26 + 23, L(room.name), G.close);   // +23: ramen i modal()
   let y = r.y;
   c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 62, PAL.ink1); c.drawImage(preview(i), 0, 60, RW, 120, r.x, y, r.w, 60); c.restore();
   if (d.fresh) { text(c, L(['The door is open!', 'Dörren är öppen!']), r.x + r.w / 2, y + 4, { align: 'c', color: PAL.br0, outline: PAL.ink0 }); }

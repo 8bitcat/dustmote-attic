@@ -49,7 +49,63 @@ export const MODES = [
   { id: 'natt', name: ['Night', 'Natt'], about: ['Only your lantern lights the room.', 'Bara din lykta lyser upp rummet.'], icon: 'lamp' },
   { id: 'skugga', name: ['Shadows', 'Skuggor'], about: ['Only shadows in the list. Tap one for its name.', 'Bara skuggor i listan. Tryck på en för namnet.'], icon: 'hint' },
   { id: 'ord', name: ['Words', 'Ord'], about: ['The list shows only names, in a new order.', 'Listan visar bara namn, i ny ordning.'], icon: 'book' },
+  { id: 'gata', name: ['Riddles', 'Gåtor'], about: ['Riddles instead of pictures. Tap a ? for the next.', 'Gåtor i stället för bilder. Tryck på ett ? för nästa.'], icon: 'letter' },
 ];
+// s4: gåtläget, en gåta per sak (julsakerna finns bara i Julvinden, som inte har gåtläget)
+export const RIDDLE = {
+  key: ["I open doors but never walk through them.", "Jag öppnar dörrar men går aldrig igenom dem."],
+  watch: ["Hands but no arms, I live in a pocket.", "Visare men inga armar, jag bor i en ficka."],
+  seal: ["Pressed in warm wax, I sign with an owl.", "Tryckt i varmt vax skriver jag med en uggla."],
+  quill: ["I write, but a bird wore me first.", "Jag skriver, men en fågel bar mig först."],
+  monocle: ["A window for just one eye.", "Ett fönster för bara ett öga."],
+  teacup: ["I have one ear and hold hot drinks.", "Jag har ett öra och håller varm dryck."],
+  candle: ["The longer I burn, the shorter I get.", "Ju längre jag brinner, desto kortare blir jag."],
+  glasses: ["Two windows that sit on a nose.", "Två fönster som sitter på en näsa."],
+  compass: ["My needle always points the same way.", "Min nål pekar alltid åt samma håll."],
+  thimble: ["A tiny hat for a sewing finger.", "En liten hatt för ett syfinger."],
+  scissors: ["Two blades that open and bite.", "Två blad som öppnar sig och biter."],
+  spool: ["I hold a long thread, round and round.", "Jag håller en lång tråd, varv på varv."],
+  coin: ["Heads or tails, round and golden.", "Krona eller klave, rund och gyllene."],
+  ring: ["A circle of gold for one finger.", "En cirkel av guld för ett finger."],
+  envelope: ["I keep a letter safe until it arrives.", "Jag skyddar ett brev tills det kommer fram."],
+  bell: ["Shake me and I sing ding-a-ling.", "Skaka mig så sjunger jag pling."],
+  cog: ["My teeth turn other wheels.", "Mina tänder vrider andra hjul."],
+  wrench: ["Two arms that grab hot coal.", "Två armar som griper het kol."],
+  bulb: ["Glass and wire that glows in the dark.", "Glas och tråd som lyser i mörkret."],
+  harmonica: ["Blow in my holes and I play a tune.", "Blås i mina hål så spelar jag en låt."],
+  soldier: ["I stand at attention, made of tin.", "Jag står i givakt, gjord av tenn."],
+  marble: ["Made of glass, I roll in a game.", "Jag är av glas och rullar i leken."],
+  die: ["Six faces, tossed to decide.", "Sex sidor, och jag kastas för att avgöra."],
+  knight: ["On the board I jump like a horse.", "På brädet hoppar jag som en häst."],
+  ladybug: ["Red with black dots, I fly.", "Röd med svarta prickar, jag flyger."],
+  butterfly: ["I was a caterpillar once.", "Jag var en larv en gång."],
+  shell: ["A snail's old house.", "En snigels gamla hus."],
+  acorn: ["A small seed in a hat, from an oak.", "Ett litet frö med hatt, från en ek."],
+  mushroom: ["Red cap, white dots – don't eat me!", "Röd hatt, vita prickar – ät mig inte!"],
+  apple: ["Red and crunchy, I fell from a tree.", "Röd och krispig, jag föll från ett träd."],
+  pear: ["Green and juicy, shaped like a drop.", "Grön och saftig, formad som en droppe."],
+  egg: ["You must break me before you use me.", "Du måste knäcka mig innan du använder mig."],
+  sock: ["Striped and warm, I often lose my twin.", "Randig och varm, jag tappar ofta min tvilling."],
+  mitten: ["A warm house for fingers and a thumb.", "Ett varmt hus för fingrar och en tumme."],
+  hat: ["Tall and black, I sit on a head.", "Hög och svart, jag sitter på ett huvud."],
+  umbrella: ["I open up when it rains.", "Jag öppnar mig när det regnar."],
+  potion: ["Dip a pen in me to write.", "Doppa en penna i mig för att skriva."],
+  hourglass: ["Sand runs through my waist to count time.", "Sand rinner genom min midja och räknar tid."],
+  brush: ["Dip my hair in paint.", "Doppa mitt hår i färg."],
+  pencil: ["I write in grey and need sharpening.", "Jag skriver grått och måste vässas."],
+  button: ["I have holes but keep a coat shut.", "Jag har hål men håller en rock stängd."],
+  feather: ["Light as air, I fell from a bird.", "Lätt som luft, jag föll från en fågel."],
+  anchor: ["I keep a ship from drifting away.", "Jag hindrar ett skepp från att driva bort."],
+  medal: ["I hang on a ribbon, given for courage.", "Jag hänger i ett band och ges för mod."],
+  fish: ["I swim, but I'm made of tin.", "Jag simmar, men jag är gjord av plåt."],
+  locket: ["I open on a chain to show a face.", "Jag öppnas på en kedja och visar ett ansikte."],
+  crown: ["A king wears me – this one is a toy.", "En kung bär mig – den här är en leksak."],
+  teapot: ["I have a spout and pour hot tea.", "Jag har en pip och häller upp te."],
+  lantern: ["I carry a light through the dark.", "Jag bär ett ljus genom mörkret."],
+  boot: ["I walk through mud with laces tied.", "Jag går i lera med knutna snören."],
+  frame: ["Little art that hangs on a nail.", "Liten konst som hänger på en spik."],
+  bird: ["Blue wings, I sing in the morning.", "Blå vingar, jag sjunger på morgonen."],
+};
 export const modeIdx = (id) => MODES.findIndex((m) => m.id === id);
 
 // ---------- rummen i Kvistgården ----------
@@ -105,7 +161,7 @@ export function julOpen(d = new Date()) {
   return (m === 12 && day >= 18) || (m === 1 && day <= 6);
 }
 export const DOOR = (i) => (i <= 0 ? 0 : 2 + i);                 // nycklar som krävs för att låsa upp rum i
-export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140 })[mode] || 150) - Math.min(i, 11) * 3);
+export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140, gata: 165 })[mode] || 150) - Math.min(i, 11) * 3);
 export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
 
 // ---------- gammelfaster Ottilias brev: ett per rum, öppnas första gången rummet klaras i dagsläget ----------
