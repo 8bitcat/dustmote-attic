@@ -1,12 +1,12 @@
 // Sparläget (dustmote.save) och köpen (dustmote.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS } from './data.js';
+import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS, COLL, COLL_PRIS } from './data.js';
 import { rng, hash } from './gfx.js';
 
 const KEY = 'dustmote.save', KOP_KEY = 'dustmote.kop';
 const fresh = () => ({
   v: 1, keys: 0, hints: 3, lamps: 0, open: { 0: 1 }, done: {}, letters: {}, found: {},
   gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, daily: {},
-  days: [], nick: '', seen: {}, sessions: 0, tot: { rooms: 0, objects: 0, wrong: 0, hintsUsed: 0 }, t0: Date.now(),
+  days: [], nick: '', seen: {}, coll: {}, sessions: 0, tot: { rooms: 0, objects: 0, wrong: 0, hintsUsed: 0 }, t0: Date.now(),
 });
 function read() {
   try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tot = { ...f.tot, ...s.tot }; s.open = { 0: 1, ...s.open }; return s; } catch { return fresh(); }
@@ -56,6 +56,14 @@ export function finishRoom(i, m, stars, bonus = 0) {
   S.tot.rooms++;
   persist();
   return { stars, keys, first, letter, comboKeys: bonus };
+}
+// s2: samlingarna. collOf(id) = samlingen saken hör till, collReady() = hela men inte hämtade
+export const collOf = (id) => COLL.find((g) => g.ids.includes(id));
+export const collHave = (g) => g.ids.filter((id) => S.found[id]).length;
+export const collReady = () => COLL.filter((g) => !S.coll[g.id] && collHave(g) === g.ids.length);
+export function claimColl(g) {
+  if (S.coll[g.id] || collHave(g) < g.ids.length) return false;
+  S.coll[g.id] = 1; S.hints += COLL_PRIS.hints; S.keys += COLL_PRIS.keys; persist(); return true;
 }
 export function foundObj(id) { S.found[id] = (S.found[id] | 0) + 1; S.tot.objects++; }
 

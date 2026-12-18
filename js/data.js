@@ -28,6 +28,20 @@ export const OBJ = {
 };
 export const XMAS_IDS = ['ornament', 'gingerbread', 'candycane', 'present', 'tomte', 'xstar', 'pinecone', 'stocking'];
 export const OBJ_IDS = Object.keys(OBJ).filter((id) => !XMAS_IDS.includes(id));
+// s2: samlingarna i samlarboken. En hel samling ger en stämpel och COLL_PRIS (hämtas i boken)
+export const COLL = [
+  { id: 'skriv', name: ['The Writing Desk', 'Skrivbordet'], ids: ['quill', 'envelope', 'potion', 'seal', 'pencil'] },
+  { id: 'sy', name: ['The Sewing Box', 'Sybordet'], ids: ['thimble', 'scissors', 'spool', 'button', 'sock'] },
+  { id: 'skafferi', name: ['The Pantry', 'Skafferiet'], ids: ['teacup', 'teapot', 'apple', 'pear', 'egg'] },
+  { id: 'leksak', name: ['The Toy Box', 'Leksakslådan'], ids: ['soldier', 'marble', 'die', 'knight', 'crown'] },
+  { id: 'tradgard', name: ['The Garden', 'Trädgården'], ids: ['ladybug', 'butterfly', 'acorn', 'mushroom', 'bird'] },
+  { id: 'smycke', name: ['The Jewellery Box', 'Smyckeskrinet'], ids: ['ring', 'locket', 'coin', 'medal', 'key'] },
+  { id: 'garderob', name: ['The Wardrobe', 'Garderoben'], ids: ['hat', 'mitten', 'boot', 'umbrella', 'monocle'] },
+  { id: 'verkstad', name: ['The Workshop', 'Verkstaden'], ids: ['cog', 'wrench', 'bulb', 'lantern', 'candle'] },
+  { id: 'resor', name: ['The Voyages', 'Resorna'], ids: ['watch', 'compass', 'anchor', 'fish', 'shell'] },
+  { id: 'kuriosa', name: ['Curiosities', 'Kuriosa'], ids: ['brush', 'frame', 'harmonica', 'bell', 'feather', 'glasses', 'hourglass'] },
+];
+export const COLL_PRIS = { hints: 3, keys: 3 };
 
 // ---------- lägena: dag, natt (bara lyktan lyser), skuggor (listan visar skuggor) och ord (listan visar bara namn) ----------
 export const MODES = [

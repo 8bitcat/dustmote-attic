@@ -8,7 +8,7 @@ import { L } from './i18n.js';
 import { play, music, ambience, miljo } from './sound.js';
 import { compose, season } from './room.js';
 import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL } from './data.js';
-import { S, persist, foundObj, owns, finishRoom } from './state.js';
+import { S, persist, foundObj, owns, finishRoom, collOf, collHave } from './state.js';
 
 export let R = null;                         // pågående rum
 export const current = () => R;
@@ -135,6 +135,9 @@ const FLY = 0.6;   // sekunder från fynd till att saken landar i listan (a1)
 function foundIt(it) {
   it.found = true; it.ft = G.t; R.found++;
   foundObj(it.id); persist();
+  // s2: den här saken gjorde en samling hel
+  const g = S.found[it.id] === 1 && collOf(it.id);
+  if (g && !S.coll[g.id] && collHave(g) === g.ids.length) { G.st8('samling_klar'); G.st8(`samling_klar_${g.id}`); setTimeout(() => say1(L(['Collection complete: {0}! Collect the reward in the book.', 'Samlingen är hel: {0}! Hämta belöningen i samlarboken.'], L(g.name))), 700); }
   play('ding', 1, 1 + R.found * 0.03);
   setTimeout(() => play('klick', 0.5), FLY * 1000);
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });

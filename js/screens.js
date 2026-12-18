@@ -7,10 +7,11 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from '.
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
-import { ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
+import { COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
   roomStars, modesDone, nextLocked, unlockRoom, nextPlay, totalStars, roomsCleared, dailyRoom, objectsFound,
+  collHave, collReady, claimColl,
 } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -171,7 +172,7 @@ export function drawHome(c) {
   // ---- flikraden ----
   const ry = V.H - V.bot - 42, gw = Math.floor((V.cw - 12 - 6) / 3);
   const d = dailyRoom(), dDone = !!S.daily[d.date]?.done;
-  [['book', L(['Book', 'Samlarbok']), () => G.show('book'), false, 'wood'],
+  [['book', L(['Book', 'Samlarbok']), () => { if (collReady().length) G.bookTab = 'obj'; G.show('book'); }, collReady().length > 0, 'wood'],
     ['daily', L(['Daily', 'Dagens']), () => G.show('dagens'), !dDone, 'teal'],
     ['shop', L(['Shop', 'Butik']), () => { G.st8('butik_oppnad_flik'); G.show('shop'); }, false, 'wood']].forEach(([ic, lab, fn, dt, kind], k) => {
     const x = V.cx + 6 + k * (gw + 3);
@@ -363,17 +364,47 @@ M.book = (c) => {
   button(c, r.x + hw + 4, r.y, hw, 20, L(['Letters {0}/12', 'Brev {0}/12'], Object.keys(S.letters).length), () => { G.bookTab = 'brev'; }, { kind: tab === 'brev' ? 'red' : 'paper', noDeco: true });
   const y0 = r.y + 26, hh = r.y + r.h - y0;
   if (tab === 'obj') {
-    const per = 5, cw = Math.floor((r.w - 4) / per), ch = 34, rows = Math.ceil(OBJ_IDS.length / per);
-    const off = scroll(c, 'book', r.x, y0, r.w, hh, rows * ch);
-    OBJ_IDS.forEach((id, k) => {
-      const x = r.x + (k % per) * cw, y = y0 + Math.floor(k / per) * ch - off, n = S.found[id] | 0;
+    // s2: sakerna i samlingar, med stämpel när samlingen är hel och hämtad
+    const per = 5, cw = Math.floor((r.w - 4) / per), ch = 34, gh = 20;
+    const intro = L(['A full collection gives +{0} hints and +{1} keys.', 'En hel samling ger +{0} ledtrådar och +{1} nycklar.'], COLL_PRIS.hints, COLL_PRIS.keys);
+    const introH = wrap(intro, r.w - 8).length * LINE + 6;
+    const totH = introH + COLL.reduce((s, g) => s + gh + Math.ceil(g.ids.length / per) * ch + 4, 0);
+    const off = scroll(c, 'book', r.x, y0, r.w, hh, totH);
+    const inV = (y, h) => y >= y0 - 1 && y + h <= r.y + r.h + 1;
+    let gy = y0 - off;
+    if (gy + introH > y0) para(c, intro, r.x + 4, gy + 2, r.w - 8, { color: PAL.ink3 });
+    gy += introH;
+    for (const g of COLL) {
+      const have = collHave(g), full = have === g.ids.length, got = !!S.coll[g.id];
+      if (gy > y0 - gh && gy < r.y + r.h) {
+        text(c, fit(L(g.name), r.w - 70), r.x + 2, gy + 7, { color: got ? PAL.re2 : PAL.ink1 });
+        if (got) {   // stämpeln
+          const sx = r.x + r.w - 14, sy = gy + 9;
+          c.strokeStyle = PAL.re1; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 7, 0, Math.PI * 2); c.stroke();
+          text(c, '★', sx, sy - 3, { align: 'c', color: PAL.re1 });
+          text(c, `${have}/${g.ids.length}`, sx - 12, gy + 7, { align: 'r', color: PAL.ink3 });
+        } else if (full && inV(gy + 2, 16)) {
+          button(c, r.x + r.w - 62, gy + 2, 58, 16, L(['Collect', 'Hämta']), () => {
+            if (!claimColl(g)) return;
+            play('rekord'); say1(L(['{0}: +{1} hints, +{2} keys', '{0}: +{1} ledtrådar, +{2} nycklar'], L(g.name), COLL_PRIS.hints, COLL_PRIS.keys));
+            G.st8('samling_hamtad'); G.st8(`samling_hamtad_${g.id}`);
+          }, { kind: 'brass', noDeco: true, dot: true });
+        } else {
+          text(c, `${have}/${g.ids.length}`, r.x + r.w - 6, gy + 7, { align: 'r', color: PAL.ink3 });
+        }
+      }
+      gy += gh;
+      g.ids.forEach((id, k) => {
+      const x = r.x + (k % per) * cw, y = gy + Math.floor(k / per) * ch, n = S.found[id] | 0;
       if (y < y0 - ch || y > r.y + r.h) return;
       panel(c, x + 1, y, cw - 3, ch - 3, n ? 'paper' : 'dark', false);
       const s = sprite(id);
       spr(c, id, x + Math.round((cw - 2 - s.width * 2) / 2), y + 2, { scale: 2, sil: n ? null : PAL.ink1 });
       if (n) text(c, `×${n}`, x + cw - 4, y + ch - 12, { align: 'r', color: PAL.ink3 });
       hit(x, y, cw, ch, () => say1(n ? L(OBJ[id]) + ' · ' + L(['found {0} times', 'hittad {0} gånger'], n) : L(['Not found yet.', 'Inte hittad än.'])));
-    });
+      });
+      gy += Math.ceil(g.ids.length / per) * ch + 4;
+    }
     endScroll(c);
   } else {
     const ch = 26, off = scroll(c, 'brev', r.x, y0, r.w, hh, ROOMS.length * ch);
