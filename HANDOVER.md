@@ -1,76 +1,63 @@
-# HANDOVER – Dustmote Attic (18 dec 2026, kväll)
+# HANDOVER – Dustmote Attic (avslutande överlämning 18 dec 2026, ~04:00)
 
-## Läget
-- **App Store:** 1.1 ute sedan 15 dec. **1.2 (bygge 3) inskickad 18 dec ~03:07** i reviewSubmission 754c522b (WAITING_FOR_REVIEW,
-  AFTER_APPROVAL): nya skärmbilder och texter på 15 språk, Miljo-tillägget med Sonniss-slingorna. TestFlight: Carl INSTALLED.
-  Kolla läget med `node app/tools/asc-app.mjs inskick`. Ett tomt utkast 7d1ebe0f går inte att avbryta och gör ingen skada.
-- **Självuppdatering:** 1.1.1 ute (15 dec): delning med App Store-länken och «Fler spel» från appar.8bitcat.io.
-- **Självuppdatering 1.1.2 ute (16 dec):** ljudfixen för iPhone (status 0 från Capacitors filserver, ab00402). Prov: `node tools/ljud-status0.mjs` (och `--gammal` som ska underkännas).
-  Spelet har ännu inga ljudfiler (ingen `audio/`), så på telefonen hörs fortfarande syntljudet. Fixen gör att AI-ljudet faktiskt spelas när det kommer.
-- **Självuppdatering 1.1.3 «Miljöljud» (17 dec):** miljöslingorna från Carls ja på «Slingor att godkänna» (16 dec 22:20):
-  trähuset som knarrar (huset och alla rum på dagen), brasan i Biblioteket och vinden i fönstren på natten. Egen kanal,
-  reglaget «Miljöljud» i Inställningar. Köket med kylskåp och vinden på natten är Sonniss-filer: de ligger bara lokalt och
-  kommer med nästa App Store-bygge (se «Inför nästa bygge»). Utan dem blir natten trähuset och köket bara trähuset.
-  Prov: `node tools/miljo-prov.mjs` (tre lägen) och `node tools/prov-mix.mjs --rum bibliotek|kok|natt|hus` (nivåerna).
-- **Självuppdatering 1.1.4 «Guiden och vägen vidare» (18 dec):** apprapportens UX-del (u1–u5, m1–m3, p1): guiden där spelaren
-  gör (grundregel 1c), brevet och notisfrågan visas efter resultatet (G.then), skylt för nästa dörr, Paus i rummet, tiden-slut
-  visar det som var kvar, lyktan ovanför fingret och mätningen av guiden, butiken och köpen.
-- **Självuppdateringar 18 dec (apprapportens alla 23 förslag):** 1.1.5 «Animationer» (a1–a6), 1.1.6 «Julvinden» (s5, rum 13
-  18 dec–6 jan, `?jul=1` tvingar på, `?jul=0` av), 1.1.7 «Kombo» (s1 + djuplänken dustmote://julvinden), 1.1.8 «Samlingar» (s2),
-  1.1.9 «Ottilias gåta» (s3, brev 13 «Vindsluckan»), 1.1.10 «Gåtläget» (s4, femte läget, 52 gåtor), 1.1.11 «Inred huset» (s6),
-  1.2.0 = App Store-bygget 1.2 (p2: ny första skärmbild, nyckelord, vintertexter, tillägget Miljo med Sonniss-slingorna i app-skalet).
-- **App Store-händelsen «The Yule Attic»** (id 6848888100, 18 dec–6 jan) skickades in 18 dec. Verktyg: `app/tools/asc-event.mjs`
-  (`lage`, `skapa`, `bilder`, `skicka`, `inskick [--stada]`), bilderna ur rummet med `tools/eventbild.mjs`.
-- **PPO-ikontest (p2) väntar:** alternativa ikoner måste ligga i byggets asset-katalog («include all app icon assets»), och det har
-  hembygget med xtool inte visat att det klarar. Testa först skärmbilderna med PPO, som inte kräver bygge (grundregel 13).
-- **Kvar:** AI-ljudet (4 låtar + 21 ljud) som självuppdatering med **nästa lediga nummer** (kolla `version.json`; 1.1.2–1.1.11 och 1.2.0 är använda). När AI-effekterna
-  kommer: mät om med `node tools/prov-mix.mjs` och skriv in den nya effektmedianen i `EFF` i js/sound.js, annars hamnar
-  miljöslingorna fel mot de nya (starkare) effekterna.
-- **Ljudjobbet job-000051 är PAUSAT** (stoppvakten 16 dec 06:39: ingen process, PID 106740 finns inte längre). `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\` (inte i det här repot). Ta upp det igen med `jobb.mjs kor job-000051 …` enligt nedan när kön tillåter.
+## Läget nu
+- **Inget arbete pågår.** Inga bakgrundsskal, vakter eller loopar i sessionen. Byggjobbet job-000227 är COMPLETED.
+- **App Store:** 1.1 (bygge 2) ute sedan 15 dec. **1.2 (bygge 3) inskickad 18 dec 03:07** i reviewSubmission
+  `754c522b-fc34-473f-808c-083ab2fa212d`, WAITING_FOR_REVIEW, AFTER_APPROVAL (går ut själv när den är godkänd).
+- **App Store-händelsen «The Yule Attic»** (id 6848888100, 18 dec–6 jan, djuplänk `dustmote://julvinden`) inskickad i
+  reviewSubmission `1ed24933-118f-4a86-b279-51c20020b8a6`, WAITING_FOR_REVIEW.
+- **TestFlight:** bygge 3 IN_BETA_TESTING, Carl INSTALLED.
+- **Självuppdatering:** 1.2.0 «Vinteruppdateringen» ute på Pages (version.json, zip 200, 0 Sonniss-filer i zip).
+- **Apprapporten** (https://kingensdator.taildec823.ts.net/rapport/dustmote-attic/): alla 23 förslag byggda, framsteg 23/23.
 
-## Inför nästa bygge
+## Klart (18 dec)
+| Version | Innehåll |
+|---|---|
+| 1.1.4 | UX-delen u1–u5, m1–m3, p1: guiden där spelaren gör (grundregel 1c), brev/notisfråga efter resultatet, skylt för nästa dörr, Paus, lyktan ovanför fingret, mätningen |
+| 1.1.5 «Animationer» | a1–a6 |
+| 1.1.6 «Julvinden» | s5: rum 13, 18 dec–6 jan (`?jul=1` tvingar på, `?jul=0` av) |
+| 1.1.7 «Kombo» | s1: kombo (+2 s från ×2, nycklar för ×3/×5) och djuplänken |
+| 1.1.8 «Samlingar» | s2: tio samlingar i samlarboken med belöning |
+| 1.1.9 «Ottilias gåta» | s3: ledtråd i varje brev, brev 13 «Vindsluckan» |
+| 1.1.10 «Gåtläget» | s4: femte läget, 52 gåtor |
+| 1.1.11 «Inred huset» | s6: åtta saker till huset (hammaren på startskärmen) |
+| 1.2.0 / App Store 1.2 | p2: ny första skärmbild (växthuset, 15 språk), nyckelord, «Nytt i vinter», What's New; tillägget Miljo med Sonniss-slingorna i app-skalet |
+| Händelsen | p3: In-App Event, verktyget `app/tools/asc-event.mjs` (`lage`, `skapa`, `bilder`, `skicka`, `inskick [--stada]`) |
 
-**Gjort i bygget 1.2 (18 dec):** punkterna 1–2 nedan är inkopplade (ios-linux/mall/MiljoPlugin.swift, forbered.sh, xtool.yml,
-kontroll i bygg.sh). Står kvar som beskrivning.
+Tidigare: 1.1.1 (delning, Fler spel), 1.1.2 (ljudfixen status 0), 1.1.3 «Miljöljud».
 
-**Sonniss-slingorna läses från appens egna filer (regeln från App Store-läget 17 dec, gäller tills Carl säger annat).**
-`kok_kyl` och `vind_fonster_vissel` har Sonniss-licensen och får inte spridas som lösa filer: repot och GitHub Pages
-är publika och självuppdateringens zip ligger där. De står i .gitignore, app/build.mjs filtrerar bort dem ur app/www
-(alltså också ur `cap sync`:s public/) och app/paket.mjs stoppar om de ändå hamnar i paketet. Bygg inget nytt bara för
-det här, utan gör det i nästa bygge som ändå görs. Förlaga: Hollowmere (d83ef27).
+## Väntar
+1. **Apple: 1.2 (754c522b).** Godkänd → släpps själv (AFTER_APPROVAL). Gör då: kolla `node app/tools/asc-app.mjs koll`
+   (1.2 READY_FOR_SALE), på TestFlight/App Store att köket och natten hörs (Sonniss-slingorna via Miljo), även efter en
+   självuppdatering (starta två gånger). Rapportera till App Store-läget.
+   Avslag → läs skälet (`asc-app.mjs inskick`), rätta, `asc-app.mjs skicka` (skickar om det avslagna inskicket själv).
+2. **Apple: händelsen (1ed24933).** Godkänd → inget att göra, den visas 18 dec–6 jan. Avslag → `asc-event.mjs lage`, rätta texter/bilder, `skicka`.
+3. **Grafikkortet: AI-ljudet job-000051 är PAUSAT** (stoppvakten 16 dec, ingen process). Ingen PID att bevaka.
+   Tas upp när kön tillåter: `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor job-000051 --vakta ai-ljud/ut-dm --vakta ai-ljud/ut-dm-kedja.log -- bash ai-ljud/dm_jobb.sh`
+   (fristående med Start-Process, `ai-ljud/` ligger i `D:\GamesProjects\ai-ljud\`). Kör aldrig `gen_dm_*.py` direkt.
+   När det är klart: kolla att `ut-dm-kedja.log` slutar med «ALLT KLART» och `ut-dm-valj.log` saknar fel, `node tools/shot.mjs sv`,
+   mät om miljöslingorna med `node tools/prov-mix.mjs` och skriv nya effektmedianen i `EFF` i js/sound.js, släpp med
+   `node tools/slapp.mjs 1.2.1 "Musik och ljud"` (nästa lediga nummer, kolla version.json), kolla Pages.
+4. **Byggkön:** inget av vårt. ScamBlocker (job-000169) och Pixel Heroes (job-000215) var pausade av andra före vårt jobb – rör dem inte.
 
-1. **Filerna:** hämta dem från `D:\GamesProjects\ljudbibliotek\slingor\inomhus\kok_kyl.m4a` och
-   `…\slingor\vader\vind_fonster_vissel.m4a` till `audio/miljo/` (lokalt, ignoreras av git). I `ios-linux/forbered.sh`:
-   kopiera dem till `$UT/res/miljo/` och lägg `- res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`.
-2. **Tillägget Miljo:** en liten Swift-fil i `ios-linux/mall/` (som de andra pluginerna i `XtoolPluginer.swift`),
-   `@objc(MiljoPlugin) public class MiljoPlugin: CAPPlugin, CAPBridgedPlugin` med jsName `Miljo` och metoden `sokvag`,
-   som svarar `call.resolve(["sokvag": Bundle.main.resourceURL!.appendingPathComponent("miljo").path])`. Lägg
-   `MiljoPlugin.self` i `XtoolPluginer.klasser`, `MiljoPlugin` i packageClassList i capacitor.config.json och kopiera
-   filen till `Sources/$APPNAMN/` i forbered.sh. bygg.sh kollar då själv att pluginen finns i binären.
-3. **js/sound.js är redan klar:** `envPath()` frågar `Capacitor.Plugins.Miljo.sokvag()` för filer med `sonniss: true`
-   och laddar `Capacitor.convertFileSrc('file://' + sokvag + '/' + fil + '.m4a')`. Saknas tillägget eller filen faller
-   lagret tillbaka på trähuset (natten) eller hoppas över (köket). loadBuf godtar status 0.
-4. **Prov:** `node tools/miljo-prov.mjs` (läget «skal» låtsas tillägget och kollar att Sonniss-filerna aldrig hämtas
-   från audio/miljo/). Kolla `unzip -l app-paket/dustmote-<v>.zip | grep miljo` (bara de två CC0-filerna), att .ipa:n
-   har `miljo/kok_kyl.m4a` och `miljo/vind_fonster_vissel.m4a`, och på TestFlight att köket och natten hörs även efter
-   en självuppdatering (starta två gånger).
+## Nästa steg (förslag, inget påbörjat)
+- PPO-test av skärmbilderna (kräver inget bygge) när sidan har trafik. PPO-ikontestet väntar tills hembygget visat att alternativa ikoner i asset-katalogen fungerar.
+- Efter 6 jan: Julvinden stängs själv (`julOpen` i js/data.js). Händelsen går ut själv.
 
-## Ljudjobbet (körs fristående, inte i någon Claude-session)
-- Jobb **job-000051** (gpu:35) i grafikkortskön, startat 09:51 med `jobb.mjs kor` som fristående process, **PID 106740** (node).
-  - Kommando: `node jobb.mjs kor job-000051 --vakta ai-ljud/ut-dm --vakta ai-ljud/ut-dm-kedja.log -- bash ai-ljud/dm_jobb.sh`
-  - `dm_jobb.sh` kör `dm_kedja.sh` (grafikkortet, ~55 min) och sedan `dm_valj.py auto` (val och kodning, utan grafikkort).
-  - Loggar: `ai-ljud/ut-dm-jobb.log` (kor), `ai-ljud/ut-dm-kedja.log` (kedjan), `ai-ljud/ut-dm-valj.log` (valet).
-  - `kor` markerar jobbet klart eller fel själv och släpper grafikkortet.
-- Kolla: `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs visa job-000051`.
+## Öppna frågor
+- Inga till Carl. Rekommenderade val som gjordes står i BESLUT.md (18 dec-raderna).
 
-## När tornet väcker dig (jobbet klart)
-1. Kolla att `ut-dm-kedja.log` slutar med «ALLT KLART» och att `ut-dm-valj.log` saknar fel.
-2. Kolla att ljuden ligger i spelets `audio/` och låter rätt: kör `node tools/shot.mjs sv` och `node tools/utan-nat.mjs`.
-3. Mät om miljöslingorna (`EFF`, se ovan). Släpp: `node tools/slapp.mjs <nästa lediga> "Musik och ljud"` i `D:\GamesProjects\dustmote-attic`. Pushen går via `tools/push.sh` (8bitcat-kontot).
-4. Kolla att `https://8bitcat.github.io/dustmote-attic/version.json` visar den nya versionen och att zip-filen svarar 200.
-5. Har kedjan inte redan gjort det: ta bort raden «Dustmote-ljud» i `_lock/KO.md` och skriv «din tur» till nästa.
-6. Uppdatera BESLUT.md, `fasText` i `studio/fabrik/koncept/k-202612132017-3.json` och minnet. Rapportera till appstore-oversikt-4e.
+## Bevis
+- BESLUT.md (en rad per del, 18 dec), git-taggar v1.1.5–v1.2.0, `https://8bitcat.github.io/dustmote-attic/version.json`.
+- ASC: `node app/tools/asc-app.mjs koll | inskick`, `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.dustmoteattic`.
+- Bygget: byggkön `jobb.mjs visa job-000227`; inskickskoll 0 fel (iPad-varningen = iPad-bilderna finns, 6 per språk).
 
-## Om jobbet fallerar
-- Kedjan hoppar över färdiga filer, så den kan startas om på samma sätt: Start-Process med kommandot ovan.
-- Kör aldrig `gen_dm_*.py` direkt, bara via kedjan och kön.
+## Regler att komma ihåg
+- **Sonniss-filerna** `kok_kyl` och `vind_fonster_vissel` får aldrig in i git, Pages eller zip. De ligger lokalt i `audio/miljo/`
+  (från `D:\GamesProjects\ljudbibliotek\slingor\…`), kopieras av `ios-linux/forbered.sh` till app-skalets `res/miljo/` och läses via
+  tillägget Miljo (`ios-linux/mall/MiljoPlugin.swift`, `Capacitor.Plugins.Miljo.sokvag()` i js/sound.js). bygg.sh, app/build.mjs och
+  app/paket.mjs stoppar om de hamnar fel.
+- Bygg: `MSYS_NO_PATHCONV=1 node …/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/dustmote-attic/ios-linux/bygg.sh dustmote <version>`
+  (utan MSYS_NO_PATHCONV gör Git Bash om /mnt/d till en Windows-sökväg).
+- Push alltid med `bash tools/push.sh origin HEAD` (8bitcat-kontot); vanlig `git push` ger 403.
+- Tester: `npm test` (~6 min, «ALLT OK»), i18n `node tools/texter.mjs` + `node tools/i18n-koll.mjs`, skärmbilder `node tools/storebilder.mjs <språk>`.
