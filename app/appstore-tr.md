@@ -19,6 +19,9 @@ Ottilia Teyze'nin tozlu eski evi sana miras kaldı. On iki odada gizli nesneleri
 ```
 Büyük teyzen Ottilia, hiçbir şeyi atmayan bir mucitti. Şimdi sokağın sonundaki eski ev senin – toz, dağınıklık ve unutulmuş hazinelerle dolu on iki oda. Onları tek tek topla, kilitli kapıları aç ve senin için neyi sakladığını öğren.
 
+BU KIŞ YENİ
+Resim yerine bilmeceli beşinci mod, hızlı bulmalara kombo, damgalı on koleksiyon, on üçüncü mektuplu Ottilia teyzenin bilmecesi ve evi dekore edecek eşyalar.
+
 SEKİZ ŞEYİ BUL
 Her odada mobilyaların, rafların ve kutuların arasında sekiz nesne gizli. Alttaki liste neyi arayacağını gösterir. İki parmağınla yakınlaştır, bir nesneyi görünce dokun ve saate dikkat et: yanlış dokunuş beş saniyeye mal olur. Her denemede nesneler yeni yerlere saklanır.
 
@@ -42,12 +45,19 @@ Sevimli piksel sanatı ve sakin müzik. Reklam yok, takip yok, abonelik yok. Her
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-bul,ara,bulmaca,pixel,gizem,ev,miras,mektup,günlük,rahatlatıcı,çevrimdışı,büyüteç,oyun
+bul,ara,bilmece,dedektif,gizem,tavan arası,ev,mektup,rahatlatıcı,çevrimdışı,nesne,ipucu,zoom
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Artık 15 dilde: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ve Bahasa Melayu. Ayarlar → Dil bölümünden değiştirebilirsin.
+Büyük kış güncellemesi:
+• Her adımı kendin denediğin bir rehber
+• Kombo: art arda hızlı bulmak ekstra süre ve anahtar verir
+• Koleksiyon kitabında damgalı on koleksiyon
+• Ottilia teyzenin bilmecesi ve on üçüncü mektup
+• Yeni mod: Bilmeceler
+• Evi açtığın eşyalarla dekore et
+• Yılbaşı çatı katı, 6 Ocak'a kadar bir yılbaşı odası
 ```
 
 **Support URL**

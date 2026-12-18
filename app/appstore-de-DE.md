@@ -19,6 +19,9 @@ Du hast Tante Ottilias verstaubtes Haus geerbt. Finde die versteckten Dinge in z
 ```
 Deine Großtante Ottilia war eine Erfinderin, die nie etwas wegwarf. Jetzt gehört dir das alte Haus am Ende der Gasse – zwölf Räume voller Staub, Krimskrams und vergessener Schätze. Räum sie nacheinander auf, öffne die verschlossenen Türen und finde heraus, was sie für dich versteckt hat.
 
+NEU IN DIESEM WINTER
+Ein fünfter Modus mit Rätseln statt Bildern, Kombos für schnelle Funde, zehn Sammlungen mit Stempeln, Tante Ottilias Rätsel mit einem dreizehnten Brief und Dinge, mit denen du das Haus einrichtest.
+
 FINDE DIE ACHT DINGE
 In jedem Raum verstecken sich acht Dinge zwischen Möbeln, Regalen und Kisten. Die Liste am unteren Rand zeigt dir, wonach du suchst. Zieh mit zwei Fingern auf, um hineinzuzoomen, tippe ein Ding an, sobald du es entdeckst, und behalte die Uhr im Blick: Jeder Fehltipp kostet fünf Sekunden. Bei jedem Versuch liegen die Dinge an neuen Stellen.
 
@@ -42,12 +45,19 @@ Gemütliche Pixelgrafik und ruhige Musik. Keine Werbung, kein Tracking und keine
 
 **Keywords** (max 100, commas without spaces)
 ```
-suchen,finden,Rätsel,Pixel,Geheimnis,Haus,Erbe,Briefe,täglich,entspannend,offline,Zoom,Spiel,ruhig
+versteckte Objekte,suchen,finden,Rätsel,Detektiv,Geheimnis,Dachboden,Haus,Briefe,täglich,offline
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Jetzt in 15 Sprachen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia und Bahasa Melayu. Ändere sie unter Optionen → Sprache.
+Das große Winter-Update:
+• Eine Anleitung, in der du jeden Schritt selbst ausprobierst
+• Kombos: schnelle Funde nacheinander geben extra Zeit und Schlüssel
+• Zehn Sammlungen mit Stempeln im Sammelbuch
+• Tante Ottilias Rätsel und ein dreizehnter Brief
+• Ein neuer Modus: Rätsel
+• Richte das Haus mit freigeschalteten Dingen ein
+• Der Weihnachtsdachboden, ein Weihnachtsraum bis zum 6. Januar
 ```
 
 **Support URL**

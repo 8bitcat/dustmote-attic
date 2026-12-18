@@ -22,6 +22,9 @@ Du har ärvt faster Ottilias dammiga gamla hus. Hitta de gömda sakerna i tolv r
 ```
 Gammelfaster Ottilia var uppfinnare och kastade aldrig något. Nu är det gamla huset längst bort på gatan ditt – tolv rum fulla av damm, bråte och bortglömda skatter. Städa dem ett i taget, öppna de låsta dörrarna och ta reda på vad hon gömde åt dig.
 
+NYTT I VINTER
+Ett femte läge med gåtor i stället för bilder, kombo när du hittar snabbt, tio samlingar med stämplar, faster Ottilias gåta med ett trettonde brev och saker att inreda huset med.
+
 HITTA DE ÅTTA SAKERNA
 I varje rum är åtta saker gömda bland möbler, hyllor och lådor. Listan längst ned visar vad du letar efter. Nyp för att zooma in, tryck på saken när du ser den, och håll koll på klockan: ett fel tryck kostar fem sekunder. Varje försök gömmer sakerna på nya ställen.
 
@@ -45,12 +48,19 @@ Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenume
 
 **Keywords** (högst 100, kommatecken utan mellanslag)
 ```
-leta,hitta,gömda saker,pussel,pixel,mysterium,hus,arv,brev,dagens,avkopplande,offline,zoom,mysigt
+gömda föremål,hitta,leta,gåta,pussel,detektiv,mysterium,vind,hus,arv,brev,dagens,offline,lugnt
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Nu på 15 språk: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia och Bahasa Melayu. Byt i Inställningar → Språk.
+Den stora vinteruppdateringen:
+• En guide där du själv provar varje steg
+• Kombo: snabba fynd i rad ger extra tid och nycklar
+• Tio samlingar med stämplar i samlarboken
+• Faster Ottilias gåta och ett trettonde brev
+• Ett nytt läge: Gåtor
+• Inred huset med saker du låser upp
+• Julvinden, ett julrum till den 6 januari
 ```
 
 **Support URL**

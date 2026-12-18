@@ -19,6 +19,9 @@ Anda mewarisi rumah lama Mak Cik Ottilia yang berhabuk. Cari objek tersembunyi d
 ```
 Mak cik besar anda, Ottilia, seorang pencipta yang tidak pernah membuang apa-apa. Kini rumah lama di hujung lorong itu milik anda – dua belas bilik penuh habuk, barang bersepah dan harta karun yang terlupa. Kemaskan satu demi satu, buka pintu yang berkunci dan ketahui apa yang disembunyikannya untuk anda.
 
+BAHARU MUSIM SEJUK INI
+Mod kelima dengan teka-teki menggantikan gambar, kombo untuk jumpaan pantas, sepuluh koleksi bercop, teka-teki Mak Cik Ottilia dengan surat ketiga belas dan barang untuk menghias rumah.
+
 CARI LAPAN BENDA
 Setiap bilik menyembunyikan lapan benda di celah perabot, rak dan kotak. Senarai di bahagian bawah menunjukkan apa yang perlu dicari. Cubit untuk zum masuk, ketik benda apabila anda ternampaknya, dan perhatikan jam: ketik salah menolak lima saat. Setiap percubaan menyembunyikan benda di tempat baharu.
 
@@ -42,12 +45,19 @@ Seni piksel yang comel dan muzik yang tenang. Tiada iklan, tiada penjejakan dan 
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-cari,temui,teka-teki,pixel,misteri,rumah,pusaka,surat,harian,santai,luar talian,zum,pengembaraan
+cari,temui,teka-teki,detektif,misteri,loteng,rumah,surat,harian,santai,objek,petunjuk,zum
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Kini dalam 15 bahasa: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia dan Bahasa Melayu. Tukar di Tetapan → Bahasa.
+Kemas kini musim sejuk yang besar:
+• Panduan di mana kamu sendiri mencuba setiap langkah
+• Kombo: jumpaan pantas berturut-turut memberi masa dan kunci tambahan
+• Sepuluh koleksi bercop dalam buku koleksi
+• Teka-teki Mak Cik Ottilia dan surat ketiga belas
+• Mod baharu: Teka-teki
+• Hias rumah dengan barang yang kamu buka
+• Loteng Krismas, bilik Krismas hingga 6 Januari
 ```
 
 **Support URL**

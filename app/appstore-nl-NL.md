@@ -19,6 +19,9 @@ Je hebt het stoffige oude huis van tante Ottilia geërfd. Zoek de verborgen ding
 ```
 Je oudtante Ottilia was een uitvinder die nooit iets weggooide. Nu is het oude huis aan het eind van de straat van jou – twaalf kamers vol stof, rommel en vergeten schatten. Ruim ze een voor een op, open de gesloten deuren en ontdek wat ze voor je verstopte.
 
+NIEUW DEZE WINTER
+Een vijfde modus met raadsels in plaats van plaatjes, combo's voor snel vinden, tien verzamelingen met stempels, tante Ottilia's raadsel met een dertiende brief en spullen om het huis in te richten.
+
 ZOEK DE ACHT DINGEN
 In elke kamer liggen acht dingen verstopt tussen meubels, planken en dozen. De lijst onderaan laat zien wat je zoekt. Knijp om in te zoomen, tik een ding aan zodra je het ziet en houd de klok in de gaten: een misser kost vijf seconden. Bij elke poging liggen de dingen op nieuwe plekken.
 
@@ -42,12 +45,19 @@ Gezellige pixelart en rustige muziek. Geen advertenties, geen tracking en geen a
 
 **Keywords**
 ```
-zoek,vind,puzzel,pixel,mysterie,huis,erfenis,brieven,dagelijks,relaxed,offline,zoom,spel,zolder
+zoeken,vinden,raadsel,detective,mysterie,zolder,huis,brieven,dagelijks,voorwerp,hints,zoom
 ```
 
 **What's New**
 ```
-Nu in 15 talen: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia en Bahasa Melayu. Wijzig het in Opties → Taal.
+De grote winterupdate:
+• Een uitleg waarin je elke stap zelf probeert
+• Combo's: snel achter elkaar vinden geeft extra tijd en sleutels
+• Tien verzamelingen met stempels in het verzamelboek
+• Tante Ottilia's raadsel en een dertiende brief
+• Een nieuwe modus: Raadsels
+• Richt het huis in met spullen die je vrijspeelt
+• De kerstzolder, een kerstkamer tot 6 januari
 ```
 
 **Support URL**

@@ -19,6 +19,9 @@ Kamu mewarisi rumah tua Bibi Ottilia yang berdebu. Temukan benda tersembunyi di 
 ```
 Bibi buyutmu, Ottilia, adalah seorang penemu yang tidak pernah membuang apa pun. Kini rumah tua di ujung gang itu milikmu – dua belas ruangan penuh debu, barang berantakan, dan harta karun yang terlupakan. Rapikan satu per satu, buka pintu-pintu terkunci, dan cari tahu apa yang ia sembunyikan untukmu.
 
+BARU MUSIM DINGIN INI
+Mode kelima dengan teka-teki sebagai ganti gambar, kombo untuk temuan cepat, sepuluh koleksi berstempel, teka-teki Bibi Ottilia dengan surat ketiga belas, dan barang untuk menghias rumah.
+
 TEMUKAN DELAPAN BENDA
 Setiap ruangan menyembunyikan delapan benda di antara perabot, rak, dan kotak. Daftar di bagian bawah menunjukkan apa yang harus dicari. Cubit untuk memperbesar, ketuk benda saat kamu melihatnya, dan awasi jamnya: salah ketuk memotong lima detik. Setiap percobaan menyembunyikan benda di tempat yang baru.
 
@@ -42,12 +45,19 @@ Pixel art yang manis dan musik yang menenangkan. Tanpa iklan, tanpa pelacakan, d
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-cari,temukan,teka-teki,pixel,misteri,rumah,warisan,surat,harian,santai,offline,zoom,petualangan
+cari,temukan,teka-teki,detektif,misteri,loteng,rumah,surat,harian,santai,objek,petunjuk,zoom
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Kini dalam 15 bahasa: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia dan Bahasa Melayu. Ubah di Pengaturan → Bahasa.
+Pembaruan musim dingin besar:
+• Panduan tempat kamu mencoba setiap langkah sendiri
+• Kombo: temuan cepat berturut-turut memberi waktu dan kunci tambahan
+• Sepuluh koleksi berstempel di buku koleksi
+• Teka-teki Bibi Ottilia dan surat ketiga belas
+• Mode baru: Teka-teki
+• Hias rumah dengan barang yang kamu buka
+• Loteng Natal, ruang Natal sampai 6 Januari
 ```
 
 **Support URL**

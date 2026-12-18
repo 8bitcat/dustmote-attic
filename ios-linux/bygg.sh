@@ -142,6 +142,9 @@ for c in $(grep -oE '[A-Za-z]+Plugin\.self' "$HAR/mall/XtoolPluginer.swift" | se
   [ "$n" -gt 0 ] || stopp "pluginen $c saknas i binären (dead_strip?)"
 done
 echo "pluginerna finns kvar i binären"
+for f in kok_kyl vind_fonster_vissel; do [ -s "$APPD/miljo/$f.m4a" ] || stopp "miljo/$f.m4a saknas i appen (Sonniss-slingorna, forbered.sh)"; done
+[ -z "$(find "$APPD/public" -name 'kok_kyl*' -o -name 'vind_fonster_vissel*')" ] || stopp "Sonniss-fil i public/ (webbpaketet)"
+echo "Sonniss-slingorna ligger i app-skalet (miljo/), inte i public/"
 # Apples kända fel (D:\GamesProjects\APPLE-FEL.md) – den gemensamma kollen i mobilfabriken, så nya kontroller följer med
 KOLL=/mnt/d/GamesProjects/mobilfabriken/ios-linux/inskickskoll.py
 if [ -f "$KOLL" ]; then python3 "$KOLL" "$APPD" || stopp "inskickskoll.py hittade fel som Apple avvisar (se ovan och APPLE-FEL.md)"

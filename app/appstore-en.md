@@ -22,6 +22,9 @@ You have inherited Aunt Ottilia's dusty old house. Find the hidden things in twe
 ```
 Your great-aunt Ottilia was an inventor who never threw anything away. Now the old house at the end of the lane is yours – twelve rooms full of dust, clutter and forgotten treasures. Tidy them one by one, open the locked doors and find out what she hid for you.
 
+NEW THIS WINTER
+A fifth mode with riddles instead of pictures, combos for quick finds, ten collections with stamps, Aunt Ottilia's riddle with a thirteenth letter, and things to decorate the house with.
+
 FIND THE EIGHT THINGS
 Every room hides eight things among the furniture, shelves and boxes. The list at the bottom shows what to look for. Pinch to zoom in, tap a thing when you spot it, and watch the clock: a wrong tap costs five seconds. Every attempt hides the things in new places.
 
@@ -45,12 +48,19 @@ Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every r
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-find,seek,search,puzzle,pixel,mystery,house,inheritance,letters,daily,relaxing,offline,spot,zoom
+find,seek,spot,i spy,riddle,puzzle,detective,mystery,attic,house,letters,daily,offline,relaxing
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Now in 15 languages: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia and Bahasa Melayu. Change it in Settings → Language.
+The big winter update:
+• A guide where you try each step yourself
+• Combos: quick finds in a row give extra time and keys
+• Ten collections with stamps in the collector's book
+• Aunt Ottilia's riddle and a thirteenth letter
+• A new mode: Riddles
+• Decorate the house with things you unlock
+• The Yule Attic, a Christmas room until 6 January
 ```
 
 **Support URL**
@@ -70,11 +80,11 @@ https://8bitcat.github.io/dustmote-attic/
 
 **Notes**
 ```
-1) No account or login. The first start goes straight into the first room (the Hall) with a short guide in 5 steps that points at the real controls: the list of things, the room, zoom, the magnifying glass (hint) and the clock. The guide can be skipped ("Skip") and is shown again from Settings → How to play.
+1) No account or login. The first start goes straight into the first room (the Hall) with a short guide in 5 steps that points at the real controls: the list of things, the room, zoom, the magnifying glass (hint) and the clock. Each step moves on only when the player does it (finds a thing, zooms, uses the free hint); only the explaining steps have "Next". The rest of the screen is dimmed and the target glows. The guide can be skipped ("Skip guide") and is shown again from Settings → How to play.
 
 2) How to play (portrait): eight things are hidden in each room. The list at the bottom shows them. Tap a thing in the room to find it; pinch or use the zoom button to look closer, drag to move around. A wrong tap costs 5 seconds. Find all eight before the clock runs out to tidy the room and earn stars and keys. If time runs out you simply try again; there is no game over.
 
-3) Modes: Day (pictures in the list), Night (only a lantern around your last tap lights the room), Shadows (the list shows outlines) and Words (the list shows names). Each mode opens when the previous one in that room is done.
+3) Modes: Day (pictures in the list), Night (only a lantern around your last tap lights the room), Shadows (the list shows outlines), Words (the list shows names) and Riddles (a riddle for each thing; tap a ? to switch riddle). Each mode opens when the previous one in that room is done.
 
 4) Purpose and audience: a cozy hidden-object game for all ages (4+). No violence, no chat, no user generated content, no gambling, no loot boxes.
 
@@ -89,4 +99,6 @@ https://8bitcat.github.io/dustmote-attic/
 9) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
 
 10) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
+
+11) New in this version: combos (quick finds in a row give +2 seconds and a few bonus keys), ten collections in the collector's book (a full collection gives hints and keys, collected with "Collect"), Aunt Ottilia's riddle (a thing in every letter; all twelve open the hatch and a 13th letter), the Riddles mode, "Decorate the house" (the hammer on the roof; cleared modes unlock decorations, three colours each, nothing to buy), and the seasonal Yule Attic (18 Dec–6 Jan, red button in the sky above the house). The In-App Event "The Yule Attic" opens it with the deep link dustmote://julvinden.
 ```

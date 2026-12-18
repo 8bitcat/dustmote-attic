@@ -34,7 +34,7 @@ mkdir -p "$UT/Sources/$APPNAMN"
 tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
   -e '/didFinishLaunchingWithOptions launchOptions/a\        _ = XtoolPluginer.klasser' > "$UT/Sources/$APPNAMN/AppDelegate.swift"
 grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
-cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
+cp "$MALL/XtoolPluginer.swift" "$MALL/MiljoPlugin.swift" "$UT/Sources/$APPNAMN/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
 
 mkdir -p "$UT/plugins"
@@ -50,4 +50,19 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# Sonniss-slingorna i app-skalet (aldrig i webbpaketet/Pages): audio/miljo/ är lokal och ignoreras av git (HANDOVER «Inför nästa bygge»)
+mkdir -p "$UT/res/miljo"
+for f in kok_kyl vind_fonster_vissel; do
+  [ -s "$REPO/audio/miljo/$f.m4a" ] || { echo "saknar audio/miljo/$f.m4a (hämta från ljudbibliotek/slingor)"; exit 1; }
+  cp "$REPO/audio/miljo/$f.m4a" "$UT/res/miljo/"
+done
+# tillägget Miljo är inget npm-paket, så cap sync tar inte med det i packageClassList
+python3 - "$UT/res/capacitor.config.json" <<'PY'
+import json, sys
+p = sys.argv[1]; c = json.load(open(p))
+if 'MiljoPlugin' not in c.setdefault('packageClassList', []): c['packageClassList'].append('MiljoPlugin')
+json.dump(c, open(p, 'w'), indent='\t')
+PY
+grep -q MiljoPlugin "$UT/res/capacitor.config.json" || { echo "MiljoPlugin kom inte med i capacitor.config.json"; exit 1; }
+grep -q 'public/audio/miljo/kok_kyl' <(find "$UT/res/public" -name '*.m4a') && { echo "Sonniss-fil i webbpaketet!"; exit 1; }
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

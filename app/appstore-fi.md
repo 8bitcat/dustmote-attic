@@ -19,6 +19,9 @@ Olet perinyt Ottilia-tädin pölyisen vanhan talon. Etsi piilotetut asiat kahdes
 ```
 Isotätisi Ottilia oli keksijä, joka ei koskaan heittänyt mitään pois. Nyt vanha talo kujan päässä on sinun – kaksitoista huonetta täynnä pölyä, tavaraa ja unohtuneita aarteita. Siivoa ne yksi kerrallaan, avaa lukitut ovet ja selvitä, mitä hän piilotti sinua varten.
 
+UUTTA TÄNÄ TALVENA
+Viides tila, jossa on arvoituksia kuvien sijaan, komboja nopeista löydöistä, kymmenen kokoelmaa leimoineen, Ottilia-tädin arvoitus ja kolmastoista kirje sekä tavaroita talon sisustamiseen.
+
 ETSI KAHDEKSAN ASIAA
 Jokaisessa huoneessa on kahdeksan asiaa piilossa huonekalujen, hyllyjen ja laatikoiden joukossa. Alareunan lista kertoo, mitä etsit. Zoomaa nipistämällä, napauta asiaa kun huomaat sen ja pidä silmällä kelloa: väärä napautus maksaa viisi sekuntia. Jokaisella yrityksellä asiat ovat uusissa paikoissa.
 
@@ -42,12 +45,19 @@ Viihtyisää pikselitaidetta ja rauhallista musiikkia. Ei mainoksia, ei seuranta
 
 **Keywords**
 ```
-löydä,pulma,pixel,mysteeri,talo,perintö,kirjeet,päivittäin,rentouttava,offline,zoom,ullakko
+etsi,löydä,arvoitus,etsivä,mysteeri,ullakko,talo,kirjeet,rentouttava,offline,esine,vihje,zoom
 ```
 
 **What's New**
 ```
-Nyt 15 kielellä: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia ja Bahasa Melayu. Vaihda kieli kohdasta Asetukset → Kieli.
+Suuri talvipäivitys:
+• Opas, jossa kokeilet jokaisen vaiheen itse
+• Kombot: nopeat löydöt peräkkäin antavat lisäaikaa ja avaimia
+• Kymmenen kokoelmaa leimoineen keräilykirjassa
+• Ottilia-tädin arvoitus ja kolmastoista kirje
+• Uusi tila: Arvoitukset
+• Sisusta talo avaamillasi tavaroilla
+• Joulun ullakko, jouluhuone 6. tammikuuta asti
 ```
 
 **Support URL**

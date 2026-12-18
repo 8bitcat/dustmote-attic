@@ -19,6 +19,9 @@ Tu as hérité de la vieille maison poussiéreuse de Tante Ottilia. Trouve les o
 ```
 Ta grand-tante Ottilia était une inventrice qui ne jetait jamais rien. Désormais, la vieille maison au bout du chemin est à toi : douze pièces pleines de poussière, de bric-à-brac et de trésors oubliés. Range-les une à une, ouvre les portes verrouillées et découvre ce qu'elle a caché pour toi.
 
+NOUVEAU CET HIVER
+Un cinquième mode avec des énigmes au lieu d'images, des combos pour les trouvailles rapides, dix collections avec tampons, l'énigme de tante Ottilia avec une treizième lettre, et des objets pour décorer la maison.
+
 TROUVE LES HUIT OBJETS
 Chaque pièce cache huit objets parmi les meubles, les étagères et les caisses. La liste en bas t'indique quoi chercher. Pince l'écran pour zoomer, touche un objet quand tu le repères et surveille l'horloge : une erreur de toucher coûte cinq secondes. À chaque essai, les objets changent de place.
 
@@ -42,12 +45,19 @@ Un joli pixel art et une musique apaisante. Sans publicité, sans pistage et san
 
 **Keywords** (max 100, commas without spaces)
 ```
-trouver,chercher,énigme,puzzle,pixel,mystère,maison,héritage,lettres,quotidien,détente,offline
+trouver,chercher,énigme,devinette,détective,mystère,grenier,maison,lettres,quotidien,détente
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Désormais en 15 langues : English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia et Bahasa Melayu. Change de langue dans Réglages → Langue.
+La grande mise à jour d'hiver :
+• Un guide où tu essaies chaque étape toi-même
+• Combos : des trouvailles rapides d'affilée donnent du temps et des clés en plus
+• Dix collections avec tampons dans le livre de collection
+• L'énigme de tante Ottilia et une treizième lettre
+• Un nouveau mode : Énigmes
+• Décore la maison avec les objets débloqués
+• Le grenier de Noël, une pièce de Noël jusqu'au 6 janvier
 ```
 
 **Support URL**

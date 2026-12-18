@@ -17,5 +17,6 @@ enum XtoolPluginer {
         PushNotificationsPlugin.self,
         CapacitorUpdaterPlugin.self,
         NativePurchasesPlugin.self,
+        MiljoPlugin.self,   // eget tillägg (MiljoPlugin.swift): var Sonniss-slingorna ligger i app-skalet
     ]
 }

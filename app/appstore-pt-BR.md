@@ -19,6 +19,9 @@ Você herdou a velha casa empoeirada da tia Ottilia. Encontre as coisas escondid
 ```
 Sua tia-avó Ottilia era uma inventora que nunca jogava nada fora. Agora a velha casa no fim da rua é sua: doze salas cheias de poeira, bagunça e tesouros esquecidos. Arrume uma por uma, abra as portas trancadas e descubra o que ela escondeu para você.
 
+NOVIDADES DESTE INVERNO
+Um quinto modo com charadas em vez de figuras, combos para achados rápidos, dez coleções com carimbos, o enigma da tia Ottilia com uma décima terceira carta e coisas para decorar a casa.
+
 ENCONTRE AS OITO COISAS
 Cada sala esconde oito coisas entre móveis, prateleiras e caixas. A lista na parte de baixo mostra o que procurar. Use o gesto de pinça para dar zoom, toque numa coisa quando a avistar e fique de olho no relógio: um toque errado custa cinco segundos. A cada tentativa, as coisas mudam de lugar.
 
@@ -42,12 +45,19 @@ Pixel art aconchegante e música tranquila. Sem anúncios, sem rastreamento e se
 
 **Keywords** (max 100, commas without spaces)
 ```
-achar,buscar,encontrar,quebra-cabeça,pixel,mistério,casa,herança,cartas,diário,relaxante,offline
+achar,encontrar,charada,detetive,mistério,sótão,casa,cartas,diário,relaxante,objeto,pista,zoom
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Agora em 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Troque em Ajustes → Idioma.
+A grande atualização de inverno:
+• Um guia em que você mesmo testa cada passo
+• Combos: achados rápidos seguidos dão tempo e chaves extras
+• Dez coleções com carimbos no livro de coleção
+• O enigma da tia Ottilia e uma décima terceira carta
+• Um novo modo: Charadas
+• Decore a casa com coisas que você desbloqueia
+• O sótão de Natal, uma sala natalina até 6 de janeiro
 ```
 
 **Support URL**

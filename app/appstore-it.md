@@ -19,6 +19,9 @@ Hai ereditato la vecchia casa polverosa di zia Ottilia. Trova le cose nascoste i
 ```
 Tua zia Ottilia era un'inventrice che non buttava mai via niente. Ora la vecchia casa in fondo al vicolo è tua: dodici stanze piene di polvere, cianfrusaglie e tesori dimenticati. Riordinale una a una, apri le porte chiuse a chiave e scopri che cosa ha nascosto per te.
 
+NOVITÀ DI QUESTO INVERNO
+Una quinta modalità con indovinelli al posto delle figure, combo per i ritrovamenti rapidi, dieci collezioni con timbri, l'enigma di zia Ottilia con una tredicesima lettera e oggetti per arredare la casa.
+
 TROVA LE OTTO COSE
 Ogni stanza nasconde otto cose tra mobili, scaffali e scatole. L'elenco in basso ti mostra cosa cercare. Pizzica per ingrandire, tocca una cosa quando la scorgi e tieni d'occhio l'orologio: un tocco sbagliato costa cinque secondi. A ogni tentativo le cose cambiano posto.
 
@@ -42,12 +45,19 @@ Pixel art accogliente e musica rilassante. Niente pubblicità, niente tracciamen
 
 **Keywords** (max 100, commas without spaces)
 ```
-cercare,trovare,puzzle,pixel,mistero,casa,eredità,lettere,giornaliero,rilassante,offline,zoom,gioco
+cercare,trovare,indovinello,detective,mistero,soffitta,casa,lettere,lente,indizi,zoom
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Ora in 15 lingue: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia e Bahasa Melayu. Cambiala in Impostazioni → Lingua.
+Il grande aggiornamento invernale:
+• Una guida in cui provi tu ogni passo
+• Combo: trovare in fretta di fila dà tempo e chiavi in più
+• Dieci collezioni con timbri nel libro della collezione
+• L'enigma di zia Ottilia e una tredicesima lettera
+• Una nuova modalità: Indovinelli
+• Arreda la casa con gli oggetti che sblocchi
+• La soffitta di Natale, una stanza natalizia fino al 6 gennaio
 ```
 
 **Support URL**

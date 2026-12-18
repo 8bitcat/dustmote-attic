@@ -19,6 +19,9 @@ Du har arvet grandtante Ottilias støvete gamle hus. Finn de skjulte tingene i t
 ```
 Grandtante Ottilia var oppfinner og kastet aldri noe. Nå er det gamle huset for enden av veien ditt – tolv rom fulle av støv, rot og glemte skatter. Rydd dem ett om gangen, åpne de låste dørene og finn ut hva hun gjemte til deg.
 
+NYTT I VINTER
+En femte modus med gåter i stedet for bilder, kombo for raske funn, ti samlinger med stempler, tante Ottilias gåte med et trettende brev og ting å innrede huset med.
+
 FINN DE ÅTTE TINGENE
 I hvert rom er åtte ting gjemt blant møbler, hyller og kasser. Listen nederst viser hva du leter etter. Knip for å zoome inn, trykk på tingen når du får øye på den, og hold et øye med klokka: et feil trykk koster fem sekunder. Hvert forsøk gjemmer tingene på nye steder.
 
@@ -42,12 +45,19 @@ Koselig pikselgrafikk og rolig musikk. Ingen reklame, ingen sporing og ingen abo
 
 **Keywords**
 ```
-finn,søk,puslespill,pixel,mysterium,hus,arv,brev,daglig,avslappende,offline,zoom,hjem,loft
+finn,søk,gåte,detektiv,mysterium,loft,hus,arv,brev,daglig,avslappende,offline,ting,hint,zoom
 ```
 
 **What's New**
 ```
-Nå på 15 språk: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia og Bahasa Melayu. Bytt i Innstillinger → Språk.
+Den store vinteroppdateringen:
+• En guide der du prøver hvert steg selv
+• Kombo: raske funn på rad gir ekstra tid og nøkler
+• Ti samlinger med stempler i samleboken
+• Tante Ottilias gåte og et trettende brev
+• En ny modus: Gåter
+• Innred huset med ting du låser opp
+• Juleloftet, et julerom til 6. januar
 ```
 
 **Support URL**

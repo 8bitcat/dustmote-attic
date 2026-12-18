@@ -104,6 +104,7 @@ function frame(now) {
   if (G.t - scrT < 0.3) { ctx.save(); ctx.globalAlpha = 0.85 * (1 - (G.t - scrT) / 0.3); ctx.fillStyle = '#120a08'; ctx.fillRect(0, 0, V.W, V.H); ctx.restore(); }
   if (G.modal) drawModal(ctx);
   drawToast(ctx);
+  window.__overlay?.(ctx);   // bara App Store-bilderna (tools/storebilder.mjs) sätter den
   end();
   requestAnimationFrame(frame);
 }

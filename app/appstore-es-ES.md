@@ -19,6 +19,9 @@ Has heredado la vieja casa polvorienta de la tía Ottilia. Encuentra las cosas o
 ```
 Tu tía abuela Ottilia era una inventora que nunca tiraba nada. Ahora la vieja casa al final del camino es tuya: doce salas llenas de polvo, trastos y tesoros olvidados. Ordénalas una a una, abre las puertas cerradas y descubre qué escondió para ti.
 
+NOVEDADES DE ESTE INVIERNO
+Un quinto modo con acertijos en lugar de dibujos, combos por hallazgos rápidos, diez colecciones con sellos, el acertijo de la tía Ottilia con una decimotercera carta y cosas para decorar la casa.
+
 ENCUENTRA LAS OCHO COSAS
 Cada sala esconde ocho cosas entre muebles, estantes y cajas. La lista de abajo te dice qué buscar. Pellizca para acercar, toca una cosa cuando la veas y vigila el reloj: un toque equivocado cuesta cinco segundos. En cada intento, las cosas cambian de sitio.
 
@@ -42,12 +45,19 @@ Pixel art acogedor y música tranquila. Sin anuncios, sin rastreo y sin suscripc
 
 **Keywords** (max 100, commas without spaces)
 ```
-buscar,encontrar,puzle,pixel,misterio,casa,herencia,cartas,diario,relajante,sin conexión,zoom,juego
+buscar,encontrar,acertijo,detective,misterio,desván,casa,cartas,diario,relajante,pistas,lupa,zoom
 ```
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Ya en 15 idiomas: English, Svenska, Deutsch, Français, Español, Italiano, Português, Nederlands, Dansk, Norsk, Suomi, Polski, Türkçe, Bahasa Indonesia y Bahasa Melayu. Cámbialo en Ajustes → Idioma.
+La gran actualización de invierno:
+• Una guía en la que pruebas cada paso tú mismo
+• Combos: hallazgos rápidos seguidos dan tiempo y llaves extra
+• Diez colecciones con sellos en el libro de colección
+• El acertijo de la tía Ottilia y una decimotercera carta
+• Un nuevo modo: Acertijos
+• Decora la casa con cosas que desbloqueas
+• El desván navideño, una sala de Navidad hasta el 6 de enero
 ```
 
 **Support URL**

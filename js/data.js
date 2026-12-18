@@ -167,7 +167,7 @@ export const SEASON = { id: 'jul', name: ['The Yule Attic', 'Julvinden'], wall: 
   pieces: [['garland', 0, 6], ['snowwin', 88, 24, 42, 48], ['hearth', 10, 100, 66], ['xtree', 150, 26], ['shelf', 84, 106, 52], ['table', 70, 178, 72], ['giftpile', 152, 190], ['rug', 22, 210, 172, 18]] };
 export const roomAt = (i) => (i === JUL ? SEASON : ROOMS[i]);
 export function julOpen(d = new Date()) {
-  try { if (new URLSearchParams(location.search).has('jul')) return true; } catch { /* ok */ }
+  try { const q = new URLSearchParams(location.search).get('jul'); if (q === '0') return false; if (q !== null) return true; } catch { /* ok */ }   // ?jul=0 för App Store-bilderna
   const m = d.getMonth() + 1, day = d.getDate();
   return (m === 12 && day >= 18) || (m === 1 && day <= 6);
 }
