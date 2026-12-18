@@ -51,7 +51,7 @@ export function finishRoom(i, m, stars) {
   if (owns('husnyckel')) keys *= 2;
   S.keys += keys;
   let letter = false;
-  if (m === 'dag' && !S.letters[i]) { S.letters[i] = 1; letter = true; }
+  if (m === 'dag' && !S.letters[i] && i < ROOMS.length) { S.letters[i] = 1; letter = true; }   // Julvinden har inget brev
   S.tot.rooms++;
   persist();
   return { stars, keys, first, letter };

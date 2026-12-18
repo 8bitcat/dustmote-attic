@@ -7,7 +7,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from '.
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
-import { ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH } from './data.js';
+import { ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
   roomStars, modesDone, nextLocked, unlockRoom, nextPlay, totalStars, roomsCleared, dailyRoom, objectsFound,
@@ -155,6 +155,12 @@ export function drawHome(c) {
       spr(c, 'key', sx + sw - 16, sy + 10);
       hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
     }
+  }
+  // ---- Julvinden (s5): säsongsrummet 18 dec–6 jan, knappen står i himlen till vänster om taket ----
+  if (julOpen()) {
+    const jy = Math.max(iy + 20 + (nl > 0 && hy - (iy + 20) >= 34 ? 44 : 2), hy - 24), jw = Math.max(64, textW(L(['Yule Attic', 'Julvinden'])) + 26);
+    button(c, V.cx + 6, jy, jw, 20, L(['Yule Attic', 'Julvinden']), () => { G.st8('jul_knapp'); startRoom(JUL, 'dag'); }, { kind: 'red', icon: 'xstar', dot: !S.done[`${JUL}-dag`] });
+    for (let k = 0; k < 6; k++) rect(c, V.cx + 6 + ((k * 23 + t * 9) % jw), jy - 6 + ((t * 10 + k * 7) % 30), 1, 1, '#ffffff');
   }
   // ---- LETA: ett nytt rum först när en dörr går att öppna, annars nästa läge ----
   const by = V.H - V.bot - 96, bx = V.cx + 8, bw = V.cw - 16;

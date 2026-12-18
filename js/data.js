@@ -21,8 +21,13 @@ export const OBJ = {
   locket: ['Locket', 'Medaljong'], crown: ['Toy crown', 'Leksakskrona'], teapot: ['Teapot', 'Tekanna'],
   lantern: ['Lantern', 'Lykta'], boot: ['Boot', 'Känga'], frame: ['Tiny painting', 'Liten tavla'],
   bird: ['Bluebird', 'Blåfågel'],
+  // julsakerna finns bara i Julvinden (s5) och räknas inte i samlarboken
+  ornament: ['Bauble', 'Julgranskula'], gingerbread: ['Gingerbread man', 'Pepparkaksgubbe'], candycane: ['Candy cane', 'Polkagris'],
+  present: ['Present', 'Julklapp'], tomte: ['Tomte', 'Tomtenisse'], xstar: ['Christmas star', 'Julstjärna'],
+  pinecone: ['Pine cone', 'Kotte'], stocking: ['Christmas stocking', 'Julstrumpa'],
 };
-export const OBJ_IDS = Object.keys(OBJ);
+export const XMAS_IDS = ['ornament', 'gingerbread', 'candycane', 'present', 'tomte', 'xstar', 'pinecone', 'stocking'];
+export const OBJ_IDS = Object.keys(OBJ).filter((id) => !XMAS_IDS.includes(id));
 
 // ---------- lägena: dag, natt (bara lyktan lyser), skuggor (listan visar skuggor) och ord (listan visar bara namn) ----------
 export const MODES = [
@@ -74,8 +79,19 @@ export const ROOMS = [
     fav: ['locket', 'envelope', 'crown', 'frame', 'lantern', 'teapot', 'soldier', 'key', 'umbrella', 'hat', 'medal', 'bird'],
     pieces: [['roof', 0, 0], ['roundwin', 86, 30], ['boxes', 8, 100], ['trunk', 120, 160, 70, 40], ['cage', 30, 60], ['shelf', 140, 98, 66], ['mirror', 176, 120], ['rug', 30, 210, 150, 18]] },
 ];
+// ---------- Julvinden (s5): säsongsrummet 18 dec–6 jan, nås från en knapp i huset. Inte ett av husets tolv rum ----------
+export const JUL = 12;
+export const SEASON = { id: 'jul', name: ['The Yule Attic', 'Julvinden'], wall: ['#3d5a3a', '#355033', '#5e2a26'], floor: ['#8a6a4f', '#6b4f3a'], pat: 'damask',
+  fav: ['ornament', 'gingerbread', 'candycane', 'present', 'tomte', 'xstar', 'pinecone', 'stocking', 'candle', 'bell', 'mitten', 'teacup'],
+  pieces: [['garland', 0, 6], ['snowwin', 88, 24, 42, 48], ['hearth', 10, 100, 66], ['xtree', 150, 26], ['shelf', 84, 106, 52], ['table', 70, 178, 72], ['giftpile', 152, 190], ['rug', 22, 210, 172, 18]] };
+export const roomAt = (i) => (i === JUL ? SEASON : ROOMS[i]);
+export function julOpen(d = new Date()) {
+  try { if (new URLSearchParams(location.search).has('jul')) return true; } catch { /* ok */ }
+  const m = d.getMonth() + 1, day = d.getDate();
+  return (m === 12 && day >= 18) || (m === 1 && day <= 6);
+}
 export const DOOR = (i) => (i <= 0 ? 0 : 2 + i);                 // nycklar som krävs för att låsa upp rum i
-export const TIME = (i, mode) => Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140 })[mode] || 150) - Math.min(i, 11) * 3);
+export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140 })[mode] || 150) - Math.min(i, 11) * 3);
 export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
 
 // ---------- gammelfaster Ottilias brev: ett per rum, öppnas första gången rummet klaras i dagsläget ----------

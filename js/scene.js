@@ -6,8 +6,8 @@ import { hit, button, iconButton, block, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import { play, music, ambience, miljo } from './sound.js';
-import { compose } from './room.js';
-import { ROOMS, OBJ, RW, RH, TIME, MODES } from './data.js';
+import { compose, season } from './room.js';
+import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL } from './data.js';
 import { S, persist, foundObj, owns, finishRoom } from './state.js';
 
 export let R = null;                         // pågående rum
@@ -27,7 +27,8 @@ export function startRoom(i, mode = 'dag', o = {}) {
     over: false, lampUsed: false, hint: null, guide: o.guide ? 0 : -1, tickAt: 11, offered: false, t0: G.t, lastWrong: -9,
   };
   G.go('room');
-  music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus'); miljo(mode === 'natt' ? 'natt' : `rum_${ROOMS[i].id}`);
+  music(mode === 'natt' ? 'natt' : 'rum'); ambience(mode === 'natt' ? 'amb_natt' : 'amb_hus'); miljo(mode === 'natt' ? 'natt' : `rum_${roomAt(i).id}`);
+  if (i === JUL) G.st8('jul_start');
   if (mode === 'natt') play('lykta');
   // första skuggrummet: inget berättade att ett tryck på skuggan i listan visar namnet
   if (mode === 'skugga' && !S.seen.tipSkugga) { S.seen.tipSkugga = 1; persist(); say1(L(['Tap a shadow in the list to see its name.', 'Tryck på en skugga i listan för att se namnet.'])); }
@@ -232,6 +233,11 @@ export function drawScene(c) {
   const o = toScreen(0, 0), z = R.z;
   c.imageSmoothingEnabled = false;
   c.drawImage(R.comp.base, Math.round(o.x), Math.round(o.y), Math.round(RW * z), Math.round(RH * z));
+  // Julvinden: det snöar utanför fönstret
+  if (R.room === JUL && season.win) {
+    const w = season.win;
+    for (let i = 0; i < 16; i++) { const fx = w.x + 1 + ((i * 37 + Math.sin(G.t * 1.3 + i) * 3) % (w.w - 2) + w.w) % (w.w - 2), fy = w.y + ((G.t * (8 + (i % 3) * 3) + i * 13) % w.h), p = toScreen(fx, fy); rect(c, p.x, p.y, Math.max(1, Math.round(z)), Math.max(1, Math.round(z)), '#ffffff'); }
+  }
   for (const it of R.items) {
     let a = 1, s = 1, dy = 0;
     // a1: saken lyfter i rummet (0,15 s) och flyger sedan till sin ruta i listan (ritas efter listan)
@@ -268,7 +274,7 @@ export function drawScene(c) {
 
   // ---- toppen: rummets namn, hittade och tiden ----
   panel(c, V.cx + 2, hudY, V.cw - 4, hudH, 'wood', false);
-  const room = ROOMS[R.room], md = MODES.find((m) => m.id === R.mode);
+  const room = roomAt(R.room), md = MODES.find((m) => m.id === R.mode);
   text(c, R.daily ? L(['Daily room', 'Dagens rum']) : L(room.name), V.cx + 30, hudY + 4, { color: PAL.pa0 });
   text(c, L(md.name), V.cx + 30, hudY + 13, { color: PAL.br1 });
   const low = R.t <= 10 && !R.over;

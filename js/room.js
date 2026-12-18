@@ -3,7 +3,9 @@
 // Bakgrunden med möbler, pynt och lockföremål ritas en gång till en egen canvas; föremålen i listan ritas ovanpå varje
 // bildruta (så att de kan försvinna, glöda vid ledtråd o.s.v.).
 import { rect, rnd, rng, hash, mix, sprite, sprSize, BAYER, PAL } from './gfx.js';
-import { ROOMS, OBJ_IDS, RW, RH, FLOOR_Y } from './data.js';
+import { roomAt, OBJ_IDS, RW, RH, FLOOR_Y } from './data.js';
+// Julvindens fönster (rummets koordinater), så att scenen kan låta det snöa där
+export const season = { win: null };
 
 const K = '#2a1d1a', K0 = '#160f0d';
 let g = null, SURF = [], R = null, seedR = null;
@@ -194,13 +196,60 @@ const P = {
   grandclock(x, y) { box(x, y, 26, FLOOR_Y + 12 - y, '#6a3e22'); r(x + 4, y + 4, 18, 18, K); r(x + 5, y + 5, 16, 16, '#f2e2c0'); r(x + 12, y + 8, 2, 6, K); r(x + 12, y + 12, 5, 2, K); r(x + 7, y + 28, 12, 30, '#3d2b25'); r(x + 12, y + 28, 2, 20, '#c48a32'); r(x + 10, y + 46, 6, 6, '#e8b55a'); r(x - 2, y - 3, 30, 4, K); surf(x, x + 26, y - 2, 'generic'); },
   roof(x, y) { g.fillStyle = '#3d2b25'; for (let yy = 0; yy < 90; yy++) { const w0 = Math.max(0, 70 - yy * 0.8); g.fillRect(0, yy, w0, 1); g.fillRect(RW - w0, yy, w0, 1); } for (let i = 0; i < 5; i++) { r(i * 14, 0, 4, 90 - i * 14, '#5a4036'); r(RW - 4 - i * 14, 0, 4, 90 - i * 14, '#5a4036'); } r(0, 0, RW, 6, '#4d3829'); for (let i = 0; i < 30; i++) r(rnd(i * 9) * RW, 6 + rnd(i * 4) * 140, 2, 1, '#e0c99c'); },
   boxes(x, y) { const B = [[0, 44, 40, 28], [42, 50, 34, 22], [6, 18, 32, 26], [44, 30, 26, 20]]; for (const [bx, by, bw, bh] of B) { box(x + bx, y + by, bw, bh, '#b08a5a'); r(x + bx + bw / 2 - 1, y + by + 1, 2, bh - 2, '#c9a27a'); r(x + bx + 3, y + by + 5, 10, 5, '#f2e2c0'); surf(x + bx + 2, x + bx + bw - 2, y + by, 'generic'); } },
+  // ---- Julvinden (s5) ----
+  garland(x, y) {
+    for (let xx = 0; xx < RW; xx++) { const yy = y + Math.round(Math.abs(Math.sin(xx / 27 * Math.PI)) * 7); r(xx, yy - 1, 1, 4, K); r(xx, yy, 1, 2, xx % 3 ? '#3d5a2a' : '#55722f'); if (xx % 9 === 4) r(xx - 1, yy + 1, 2, 2, xx % 18 === 4 ? '#c9463d' : '#e8b55a'); }
+    for (let xx = 0; xx <= RW; xx += 54) { r(xx - 3, y - 2, 7, 4, K); r(xx - 2, y - 1, 2, 2, '#c9463d'); r(xx + 1, y - 1, 2, 2, '#c9463d'); r(xx - 1, y + 2, 1, 5, '#9a2f2a'); r(xx + 1, y + 2, 1, 5, '#9a2f2a'); }
+  },
+  snowwin(x, y, w, h) {
+    r(x - 3, y - 3, w + 6, h + 6, K); r(x - 2, y - 2, w + 4, h + 4, '#a88360');
+    for (let yy = 0; yy < h; yy++) r(x, y + yy, w, 1, mix('#1e2a4e', '#4a5a8a', yy / h));
+    for (const [tx, th] of [[6, 16], [18, 11], [w - 12, 18]]) for (let k = 0; k < th; k++) { const hw2 = Math.floor(k / 3) + 1; r(x + tx - hw2, y + h - 8 - th + k, hw2 * 2 + 1, 1, '#1e3a2a'); }
+    r(x, y + h - 8, w, 8, '#e6eef4'); r(x, y + h - 8, w, 1, '#ffffff');
+    r(x + w / 2 - 1, y, 2, h, '#8a6a4f'); r(x, y + h / 2 - 1, w, 2, '#8a6a4f');
+    r(x + 1, y + h / 2 + 1, w / 2 - 2, 2, '#ffffff'); r(x + w / 2 + 1, y + h / 2 + 1, w / 2 - 2, 2, '#ffffff');
+    r(x - 6, y - 5, 7, h + 4, K); r(x - 5, y - 4, 5, h + 2, '#c9463d'); r(x - 4, y - 4, 1, h + 2, '#e8796b');
+    r(x + w - 1, y - 5, 7, h + 4, K); r(x + w, y - 4, 5, h + 2, '#c9463d'); r(x + w + 1, y - 4, 1, h + 2, '#e8796b');
+    r(x - 8, y - 7, w + 16, 3, K); r(x - 7, y - 6, w + 14, 1, '#c48a32');
+    r(x - 5, y + h + 3, w + 10, 4, K); r(x - 4, y + h + 3, w + 8, 2, '#c9a27a'); r(x - 4, y + h + 2, w + 8, 1, '#ffffff');
+    surf(x - 2, x + w + 2, y + h + 3, 'generic');
+    season.win = { x, y, w, h: h - 8 };
+  },
+  hearth(x, y, w) {
+    const h = FLOOR_Y + 8 - y;
+    box(x, y, w, h, '#8a3a2a'); for (let yy = y + 4; yy < y + h - 2; yy += 5) { r(x + 1, yy, w - 2, 1, '#6a2a20'); for (let xx = x + ((yy - y) % 10 ? 4 : 9); xx < x + w - 2; xx += 10) r(xx, yy - 4, 1, 4, '#6a2a20'); }
+    r(x + 12, y + 22, w - 24, h - 22, K); r(x + 13, y + 23, w - 26, h - 23, '#160f0d');
+    r(x + 18, y + h - 6, w - 36, 3, '#6b4f3a'); r(x + 20, y + h - 14, 10, 8, '#e07a3a'); r(x + 28, y + h - 18, 10, 12, '#e8b55a'); r(x + 36, y + h - 13, 9, 7, '#e07a3a'); r(x + 30, y + h - 12, 5, 6, '#ffe7a3');
+    g.save(); g.globalAlpha = 0.16; dither(x - 10, FLOOR_Y, w + 20, 30, '#ffb060', 0.5); g.restore();
+    r(x - 5, y - 4, w + 10, 5, K); r(x - 4, y - 3, w + 8, 3, '#6b4f3a'); r(x - 4, y - 3, w + 8, 1, '#a88360');
+    for (let xx = x - 4; xx < x + w + 4; xx++) { const yy = y + 1 + Math.round(Math.abs(Math.sin((xx - x) / 11 * Math.PI)) * 3); r(xx, yy, 1, 2, xx % 2 ? '#3d5a2a' : '#55722f'); }
+    surf(x - 2, x + w + 2, y - 3, 'generic');
+  },
+  xtree(x, y) {
+    const cx = x + 28, H = FLOOR_Y + 2 - y;
+    r(cx - 3, FLOOR_Y - 4, 7, 10, K); r(cx - 2, FLOOR_Y - 4, 5, 9, '#6b4f3a');
+    box(cx - 9, FLOOR_Y + 4, 19, 10, '#c9463d');
+    for (const [a0, a1, mw] of [[6, 0.42, 14], [0.3, 0.72, 21], [0.6, 1, 28]]) {
+      const y0 = y + (a0 < 1 ? Math.round(a0 * H) : a0), y1 = y + Math.round(a1 * H) - 4;
+      for (let yy = y0; yy < y1; yy++) { const hw2 = Math.round(2 + (yy - y0) / (y1 - y0) * mw); r(cx - hw2 - 1, yy, hw2 * 2 + 3, 1, K); r(cx - hw2, yy, hw2 * 2 + 1, 1, '#3d5a2a'); r(cx - hw2, yy, Math.max(1, Math.round(hw2 * 0.6)), 1, '#55722f'); }
+      r(cx - mw - 2, y1, mw * 2 + 5, 2, K); surf(cx - mw + 4, cx + mw - 4, y1, 'none');
+    }
+    for (let i = 0; i < 22; i++) { const t = rnd(i * 13 + 5), yy = y + 10 + Math.round(t * (H - 20)), hw2 = 2 + t * 24, xx = cx + Math.round((rnd(i * 7 + 2) * 2 - 1) * hw2 * 0.8); r(xx, yy, 2, 2, ['#e8b55a', '#c9463d', '#6f8fb8', '#ffe7a3'][i % 4]); }
+    const sy = y - 6; r(cx - 1, sy - 4, 3, 11, '#e8b55a'); r(cx - 5, sy, 11, 3, '#e8b55a'); r(cx, sy - 3, 1, 9, '#ffe7a3'); g.save(); g.globalAlpha = 0.25; dither(cx - 10, sy - 8, 21, 18, '#ffe7a3', 0.4); g.restore();
+  },
+  giftpile(x, y) {
+    for (const [bx, by, bw, bh, c] of [[0, 8, 20, 14, '#c9463d'], [18, 0, 16, 22, '#4a6488'], [32, 10, 20, 12, '#55722f']]) {
+      box(x + bx, y + by, bw, bh, c); r(x + bx + Math.floor(bw / 2) - 1, y + by + 1, 2, bh - 2, '#e8b55a'); r(x + bx + 1, y + by + Math.floor(bh / 2) - 1, bw - 2, 2, '#e8b55a');
+      r(x + bx + bw / 2 - 4, y + by - 3, 3, 3, '#e8b55a'); r(x + bx + bw / 2 + 1, y + by - 3, 3, 3, '#e8b55a');
+    }
+  },
   mirror(x, y) { r(x, y, 24, 50, K); r(x + 2, y + 2, 20, 46, '#c48a32'); r(x + 4, y + 4, 16, 42, '#c8dce0'); r(x + 6, y + 6, 2, 14, '#fff6e0'); r(x + 2, y + 48, 3, FLOOR_Y + 12 - y - 48, K); r(x + 19, y + 48, 3, FLOOR_Y + 12 - y - 48, K); },
 };
 
 // ---------- hela rummet ----------
 // → { base (canvas med allt utom föremålen i listan), items: [{ id, x, y, w, h, flip }] (listans 8), decoys, surfaces }
 export function compose(roomIdx, seedStr, nTargets = 8, nDecoys = 14) {
-  R = ROOMS[roomIdx];
+  R = roomAt(roomIdx); season.win = null;
   seedR = rng(hash('rum-' + roomIdx));   // möbler och pynt är alltid desamma i ett rum
   const base = document.createElement('canvas'); base.width = RW; base.height = RH;
   g = base.getContext('2d'); g.imageSmoothingEnabled = false;

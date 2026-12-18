@@ -158,6 +158,7 @@ const TRA = { id: 'tra', under: 14, in: 2, val: [{ f: 'vind_knarr_tra', niva: -2
 const ENV = {
   hus: [TRA],
   rum_bibliotek: [TRA, { id: 'brasa', under: 18, in: 2, val: [{ f: 'brasa_oppen_spis_2', niva: -21.2 }] }],
+  rum_jul: [TRA, { id: 'brasa', under: 18, in: 2, val: [{ f: 'brasa_oppen_spis_2', niva: -21.2 }] }],   // brasan i Julvinden
   rum_kok: [TRA, { id: 'kyl', under: 16, in: 2, val: [{ f: 'kok_kyl', niva: -20.2, sonniss: true }] }],
   natt: [{ id: 'natt', under: 13.5, in: 2, val: [{ f: 'vind_fonster_vissel', niva: -20.6, sonniss: true }, { f: 'vind_knarr_tra', niva: -26.8 }] }],
 };

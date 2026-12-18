@@ -16,6 +16,15 @@ const P = (extra = {}) => ({ ...C, ...extra });
 const one = (rows) => ({ p: C, f: [rows] });
 
 export const SPR = {
+  // ================= julsakerna (Julvinden, s5) =================
+  ornament: one(['....kk....', '...kyyk...', '...kkkk...', '..krrrrk..', '.krqrrrRk.', 'krqqrrrrRk', 'krqrrrrrRk', 'krrrrrrrRk', '.kRrrrrRk.', '..kRRRRk..', '...kkkk...']),
+  gingerbread: one(['...kkkkk...', '..kYYYYYk..', '..kYkYkYk..', '..kYYYYYk..', '.kkkYnYkkk.', 'kYYYYYYYYYk', '.kkkYnYkkk.', '...kYYYk...', '..kYYkYYk..', '.kYYk.kYYk.', '.kkk...kkk.']),
+  candycane: one(['.kkkkk..', 'krnrnrk.', 'kkk..knk', '.....krk', '.....knk', '.....krk', '.....knk', '.....krk', '.....knk', '.....krk', '.....kkk']),
+  present: one(['..kk...kk..', '.kyyk.kyyk.', '..kkykykk..', 'kkkkkykkkkk', 'krrrryrrrrk', 'kqrrryrrrRk', 'kyyyyyyyyyk', 'krrrryrrrRk', 'krrrryrrrRk', 'kRRRRyRRRRk', 'kkkkkkkkkkk']),
+  tomte: one(['....k....', '...krk...', '...krk...', '..krrrk..', '..krrRk..', '.knnnnnk.', '.khkhkhk.', '.knnqnnk.', '.knnnnnk.', '..knnnk..', '.krrrrrk.', '.kkkkkkk.']),
+  xstar: one(['.....k.....', '....kyk....', '....kuk....', 'kkkkkuykkkk', '.kyyuuyyyk.', '..kyuyyyk..', '...kyyyk...', '..kyykyyk..', '..kyk.kyk..', '.kyk...kyk.', '.kk.....kk.']),
+  pinecone: one(['...kk...', '..kmmk..', '.kOcOck.', 'kcOcOcOk', 'kOcOcOck', 'kcOcOcOk', '.kOcOck.', '.kcOcOk.', '..kOck..', '...kk...']),
+  stocking: one(['knnnnnk..', 'knnnnnk..', 'kkkkkkk..', 'krrrrrk..', 'krnrrrk..', 'krrrrrk..', 'krrrnrk..', 'krrrrrrk.', 'krrrrrrrk', 'kRrrrrrrk', '.kRRRRRRk', '..kkkkkk.']),
   // ================= föremålen (OBJ i data.js) =================
   key: one(['.kkk........', 'kuyyk.......', 'kyKyykkkkkk.', 'kyKyyyyyyyyk', 'kyyykkkkykyk', '.kkk....k.k.']),
   watch: one(['....kk....', '...kyyk...', '..kkkkkk..', '.kyyyyyyk.', 'kyiiiiiiyk', 'kyiikiiiyk', 'kyiikiiiyk', 'kyiikkkiyk', 'kyiiiiiiyk', '.kyiiiiyk.', '..kyyyyk..', '...kkkk...']),
