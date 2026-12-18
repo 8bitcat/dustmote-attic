@@ -111,12 +111,17 @@ export function iconButton(c, x, y, name, fn, o = {}) {
   if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.ink0); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.br1 }); }
 }
 // mörk slöja + centrerad ekram med papper. → { x, y, w, h } för innehållet
+// när rutan öppnades (main.js sätter den): rutan fälls ner som en lapp i ett snöre
+export const anim = { mT: -9, t: 0 };
+const backOut = (u) => { const k = 1.7; u -= 1; return 1 + u * u * ((k + 1) * u + k); };
 export function modal(c, w, h, title, onClose, kind = 'wood') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(18,10,8,0.74)');
+  const u = Math.min(1, Math.max(0, (anim.t - anim.mT) / 0.28)), drop = Math.round((1 - backOut(u)) * -28);
+  rect(c, 0, 0, V.W, V.H, `rgba(18,10,8,${(0.74 * Math.min(1, u * 2.5)).toFixed(2)})`);
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
-  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2);
+  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2) + drop;
+  if (u < 1) { rect(c, x + 18, 0, 1, y + 2, PAL.wd3); rect(c, x + w - 19, 0, 1, y + 2, PAL.wd3); }
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
   if (kind === 'wood') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.ink1); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.pa1); rect(c, x + 6, y + 13, w - 12, 1, PAL.pa0); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.pa2); }

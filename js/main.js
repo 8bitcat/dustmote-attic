@@ -1,7 +1,7 @@
 // Dustmote Attic – start och huvudloop. Krokarna från scenen (rummet klart, tiden slut, ny dörr) delar ut belöningar,
 // brev, erbjudanden, notisfrågan och betygsfrågan i tur och ordning.
 import { cv, ctx, V, resize } from './gfx.js';
-import { initInput, begin, end } from './ui.js';
+import { initInput, begin, end, anim } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, roomsCleared, dailyRoom } from './state.js';
@@ -85,13 +85,19 @@ function boot() {
 boot();
 
 let last = performance.now();
+// a3: rutor fälls ner (ui.anim) och byten mellan huset och rummet tonar in på 0,3 s
+let lastScreen = G.screen, scrT = -9, lastModal = null;
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 20 ? f : 1; } catch { return 1; } })();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt;
   ctx.imageSmoothingEnabled = false;
   begin();
+  if (G.screen !== lastScreen) { lastScreen = G.screen; scrT = G.t; }
+  if (G.modal !== lastModal) { lastModal = G.modal; anim.mT = G.t; }
+  anim.t = G.t;
   if (G.screen === 'room') { updateScene(dt); drawScene(ctx); } else drawHome(ctx);
+  if (G.t - scrT < 0.3) { ctx.save(); ctx.globalAlpha = 0.85 * (1 - (G.t - scrT) / 0.3); ctx.fillStyle = '#120a08'; ctx.fillRect(0, 0, V.W, V.H); ctx.restore(); }
   if (G.modal) drawModal(ctx);
   drawToast(ctx);
   end();

@@ -3,7 +3,7 @@
 // fler spel, notisfrågan och belöningar. Allt nås inom två tryck från husvyn.
 import { V, PAL, rect, panel, spr, sprite, glow, dust, rnd, icon, mix, BAYER, disc } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
-import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
+import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
@@ -73,9 +73,12 @@ export function drawHome(c) {
   // nycklar, ledtrådar och stjärnor. Ledtrådsräknaren öppnar butiken, så den har ett ＋
   const iy = ty + 44;
   rect(c, V.cx + 6, iy, V.cw - 12, 16, 'rgba(22,15,13,0.7)');
-  icon(c, 'key', V.cx + 8, iy); text(c, fmt(S.keys), V.cx + 25, iy + 4, { color: PAL.br0 });
-  const hx0 = V.cx + V.cw / 2 - 26, px = V.cx + V.cw / 2 - 9 + textW(fmt(S.hints)) + 4;
-  icon(c, 'hint', hx0, iy); text(c, fmt(S.hints), V.cx + V.cw / 2 - 9, iy + 4, { color: PAL.pa0 });
+  // a4/a5: nycklar och ledtrådar som flyger hit räknas upp när de landar; a2: nycklarna på väg till dörren räknas ned
+  const showK = S.keys - flyLeft('key') + doorLeft(), showH = S.hints - flyLeft('hint');
+  const popK = G.fly?.kind === 'key' && flyPop(), popH = G.fly?.kind === 'hint' && flyPop();
+  icon(c, 'key', V.cx + 8, iy - (popK ? 1 : 0)); text(c, fmt(showK), V.cx + 25, iy + 4 - (popK ? 1 : 0), { color: popK ? PAL.lamp : PAL.br0 });
+  const hx0 = V.cx + V.cw / 2 - 26, px = V.cx + V.cw / 2 - 9 + textW(fmt(showH)) + 4;
+  icon(c, 'hint', hx0, iy - (popH ? 1 : 0)); text(c, fmt(showH), V.cx + V.cw / 2 - 9, iy + 4 - (popH ? 1 : 0), { color: popH ? PAL.lamp : PAL.pa0 });
   rect(c, px, iy + 3, 10, 10, PAL.ink0); rect(c, px + 1, iy + 4, 8, 8, PAL.br2); rect(c, px + 4, iy + 5, 2, 6, PAL.ink0); rect(c, px + 2, iy + 7, 6, 2, PAL.ink0);
   text(c, `★ ${totalStars()}/${ROOMS.length * MODES.length * 3}`, V.cx + V.cw - 10, iy + 4, { align: 'r', color: PAL.br1 });
   hit(hx0 - 2, iy - 4, px + 14 - hx0, 24, () => { G.st8('butik_oppnad_raknare'); G.show('shop', { mark: 'forstoring' }); });
@@ -126,8 +129,17 @@ export function drawHome(c) {
         hit(x, y, w, ch, () => openDoor(i));
       } else hit(x, y, w, ch, () => say1(L(['Open the doors in order. The next one glows.', 'Öppna dörrarna i tur och ordning. Nästa dörr lyser.'])));
     }
-    if (i === np.room && open) { const bob = Math.round(Math.sin(t * 3) * 1); spr(c, 'heir', x + w - 12, y + ch - 22 + bob, { f: Math.floor(t * 1.5) % 2 }); glow(c, x + w - 3, y + ch - 10, 10, PAL.lamp, 1.2); }
+    if (G.door?.i === i) drawDoorOpening(c, x, y, w, ch, t - G.door.t);
+    const td = G.tidy?.i === i ? t - G.tidy.t : -1;
+    if (td >= 0 && td < 1.6) {
+      // a6: dammet blåser ut ur rummet man städade, och arvingen står där en stund
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k - 4.5) * 0.32, d = 4 + td * 26; spr(c, 'puff', x + w / 2 + Math.cos(a) * d - 4, y + ch / 2 + Math.sin(a) * d - 4 - td * 6, { f: Math.min(2, Math.floor(td * 2)), alpha: Math.max(0, 1 - td / 1.6) }); }
+      glow(c, x + w / 2, y + ch / 2, w * 0.7, PAL.lamp, 1.4 * (1 - td / 1.6));
+      spr(c, 'heir', x + 4, y + ch - 22 + Math.round(Math.sin(t * 8)), { f: Math.floor(t * 4) % 2 });
+    } else if (i === np.room && open) { const bob = Math.round(Math.sin(t * 3) * 1); spr(c, 'heir', x + w - 12, y + ch - 22 + bob, { f: Math.floor(t * 1.5) % 2 }); glow(c, x + w - 3, y + ch - 10, 10, PAL.lamp, 1.2); }
+    if (G.door?.i === i) cell.door = { x: x + w / 2, y: y + ch - 14 };
   }
+  if (G.tidy && t - G.tidy.t >= 1.6) G.tidy = null;
   // ---- skylten för nästa dörr, i himlen ovanför huset (förut syntes bara en svag dörr med «3») ----
   const canDoor = nl > 0 && S.keys >= DOOR(nl);
   if (nl > 0 && hy - (iy + 20) >= 34) {
@@ -162,6 +174,44 @@ export function drawHome(c) {
     text(c, lab, x + gw / 2, ry + 22, { align: 'c', color: kind === 'teal' ? PAL.ink1 : PAL.pa0 });
   });
   if (G.appinfo) text(c, G.appinfo, V.W / 2, V.H - V.bot - 4, { align: 'c', color: PAL.ink4 });
+  // ---- det som flyger: nycklar till dörren (a2), belöningar till räknarna (a4, a5) ----
+  const kx = V.cx + 16, hxx = hx0 + 8, cy = iy + 8;
+  if (G.door) {
+    const dc = C2.find((cl) => cl.i === G.door.i)?.door, u = t - G.door.t, n = Math.min(G.door.n, 6);
+    if (dc) for (let k = 0; k < n; k++) { const v = (u - k * 0.06) / 0.35; if (v <= 0 || v >= 1) continue; const e = v * v * (3 - 2 * v); spr(c, 'key', kx + (dc.x - kx) * e - 4, cy + (dc.y - cy) * e - Math.sin(v * Math.PI) * 24 - 3); }
+    block(); hit(0, 0, V.W, V.H, null, { quiet: true });
+    if (u >= 1.25) { const i = G.door.i; G.door = null; G.show('roomcard', { i, fresh: true }); }
+  }
+  if (G.fly) {
+    const f = G.fly, u = t - f.t, n = flyShown(f), tx = f.kind === 'key' ? kx : hxx, fx = f.x ?? V.W / 2, fy = f.y ?? V.H * 0.55;
+    for (let k = 0; k < n; k++) { const v = (u - k * 0.07) / 0.45; if (v <= 0 || v >= 1) continue; const e = v * v * (3 - 2 * v); glow(c, fx + (tx - fx) * e, fy + (cy - fy) * e, 8, PAL.lamp, 0.8); spr(c, f.kind === 'key' ? 'key' : 'i_hint', fx + (tx - fx) * e - 4, fy + (cy - fy) * e - Math.sin(v * Math.PI) * 30 - 4); }
+    if (!f.ding && u > 0.45) { f.ding = 1; play('ding', 0.5, 1.3); }
+    if (u > (n - 1) * 0.07 + 0.75) G.fly = null;
+  }
+}
+// hur många av det flygande som inte har landat än (räknaren visar dem först när de landar)
+const flyShown = (f) => Math.min(f.n, 8);
+function flyLeft(kind) {
+  const f = G.fly; if (!f || f.kind !== kind) return 0;
+  const n = flyShown(f), landed = Math.max(0, Math.min(n, Math.floor((G.t - f.t - 0.45) / 0.07) + 1));
+  return Math.round(f.n * (n - landed) / n);
+}
+const flyPop = () => { const f = G.fly, n = flyShown(f), u = G.t - f.t - 0.45; return u > 0 && u < (n - 1) * 0.07 + 0.15; };
+// a2: nycklarna är redan dragna, men räknaren tappar en i taget när de flyger iväg
+function doorLeft() { const d = G.door; if (!d) return 0; const n = Math.min(d.n, 6), gone = Math.max(0, Math.min(n, Math.floor((G.t - d.t) / 0.06) + 1)); return Math.round(d.n * (n - gone) / n); }
+// a2: dörren: stängd och låst, låset faller (0,45 s), dörren glider upp (0,6 s), dammet yr (0,85 s)
+function drawDoorOpening(c, x, y, w, ch, u) {
+  if (u < 0.95) {
+    const up = Math.max(0, (u - 0.6) / 0.35);
+    c.save(); c.beginPath(); c.rect(x, y, w, ch); c.clip();
+    c.globalAlpha = 1 - up; rect(c, x, y, w, ch, PAL.ink2); for (let py = 0; py < ch; py += 4) rect(c, x, y + py, w, 1, PAL.ink1); c.globalAlpha = 1;
+    const dx = x + Math.round(w / 2 - 8), dy = y + ch - 26 - Math.round(up * 28);
+    rect(c, dx - 1, dy - 1, 18, 27, PAL.ink0); rect(c, dx, dy, 16, 26, PAL.wd2); rect(c, dx + 12, dy + 12, 2, 2, PAL.br1);
+    c.restore();
+    if (u < 0.75) { const fall = Math.max(0, u - 0.45); icon(c, 'lock', dx, dy + 2 + Math.round(fall * fall * 400), { alpha: 1 - fall / 0.3 }); }
+    glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 0.6 + Math.sin(u * 20) * 0.3);
+  }
+  if (u > 0.8 && u < 1.25) { const v = (u - 0.8) / 0.45; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; spr(c, 'puff', x + w / 2 + Math.cos(a) * (6 + v * 18) - 4, y + ch - 12 + Math.sin(a) * (4 + v * 10) - 4, { f: Math.min(2, Math.floor(v * 3)), alpha: 1 - v }); } }
 }
 function openDoor(i) {
   const c = DOOR(i);
@@ -170,7 +220,7 @@ function openDoor(i) {
     if (i >= 3 && !owns('husnyckel') && !S.seen.offerHus) { S.seen.offerHus = 1; persist(); G.show('shop', { mark: 'husnyckel', pitch: L(['The House Key opens every door right away and doubles every key you earn.', 'Husnyckeln öppnar alla dörrar direkt och dubblar varje nyckel du får.']) }); G.st8('erbj_husnyckel'); }
     return;
   }
-  if (unlockRoom(i)) { play('dorr'); G.st8(`dorr_${i + 1}`); G.onDoor?.(i); G.show('roomcard', { i, fresh: true }); }
+  if (unlockRoom(i)) { play('dorr'); G.st8(`dorr_${i + 1}`); G.onDoor?.(i); G.door = { i, t: G.t, n: c }; }   // rumskortet visas när dörren har öppnats (a2)
 }
 
 // ---------- rutorna ----------
@@ -216,11 +266,16 @@ M.result = (c, d) => {
   const r = modal(c, 222, d.daily ? 206 : 196, d.daily ? L(['Daily room done!', 'Dagens rum klart!']) : L(['Room tidy!', 'Rummet är städat!']), null);
   const u = Math.min(1, (G.t - (d.t0 || 0)) / 1.2);
   glow(c, r.x + r.w / 2, r.y + 14, 30, PAL.lamp, 1.2);
-  for (let k = 0; k < 3; k++) { const on = k < d.stars && u > (k + 1) / 4; text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + k * 18, r.y + 4, { color: on ? PAL.br2 : PAL.pa3, scale: 2 }); }
+  // a4: stjärnorna studsar in en i taget med ett ding
+  for (let k = 0; k < 3; k++) {
+    const tk = G.t - (d.t0 || 0) - 0.3 - k * 0.3, on = k < d.stars && tk > 0, bo = on && tk < 0.3 ? Math.round(Math.sin(tk / 0.3 * Math.PI) * 6) : 0;
+    if (on && !d[`s${k}`]) { d[`s${k}`] = 1; play('ding', 0.7, 1 + k * 0.12); }
+    text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + k * 18, r.y + 4 - bo, { color: on ? PAL.br2 : PAL.pa3, scale: 2 });
+  }
   text(c, L(['{0} left on the clock', '{0} kvar på klockan'], fmtS(d.left)), r.x + r.w / 2, r.y + 26, { align: 'c', color: PAL.ink1 });
   text(c, L(['Wrong taps: {0} · Hints: {1}', 'Fel tryck: {0} · Ledtrådar: {1}'], d.wrong, d.hints), r.x + r.w / 2, r.y + 38, { align: 'c', color: PAL.ink3 });
   let y = r.y + 54;
-  if (d.keys) { panel(c, r.x + 20, y, r.w - 40, 22, 'brass', false); spr(c, 'key', r.x + r.w / 2 - 28, y + 8); text(c, `+${d.keys}` + (owns('husnyckel') ? ' (×2)' : ''), r.x + r.w / 2 - 10, y + 7, { color: PAL.ink1 }); y += 28; }
+  if (d.keys) { const kn = Math.round(d.keys * Math.max(0, Math.min(1, (G.t - (d.t0 || 0) - 1.2) / 0.6))); panel(c, r.x + 20, y, r.w - 40, 22, 'brass', false); spr(c, 'key', r.x + r.w / 2 - 28, y + 8); text(c, `+${kn}` + (owns('husnyckel') ? ' (×2)' : ''), r.x + r.w / 2 - 10, y + 7, { color: PAL.ink1 }); y += 28; }
   if (d.dailyKeys) { text(c, L(['+{0} keys for the daily room', '+{0} nycklar för dagens rum'], d.dailyKeys), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.gr2 }); y += 14; }
   if (d.letter) { text(c, L(['A letter from Aunt Ottilia!', 'Ett brev från faster Ottilia!']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.re2 }); y += 14; }
   const bw = (r.w - 6) / 2, by = r.y + r.h - 54;
@@ -235,8 +290,14 @@ M.result = (c, d) => {
     if (d.letter) button(c, r.x + bw + 6, by, bw, 24, L(['Read the letter', 'Läs brevet']), () => G.then(ns.go), { kind: 'brass', icon: 'letter' });
     else button(c, r.x + bw + 6, by, bw, 24, ns.label, () => G.then(ns.go), { kind: 'red', icon: 'play' });
   }
-  button(c, r.x, by + 30, r.w, 22, L(['Back to the house', 'Tillbaka till huset']), () => G.then(goHome), { kind: 'wood', icon: 'house' });
+  button(c, r.x, by + 30, r.w, 22, L(['Back to the house', 'Tillbaka till huset']), () => G.then(() => homeAfter(d)), { kind: 'wood', icon: 'house' });
 };
+// tillbaka till huset efter ett klart rum: nycklarna flyger till räknaren (a4) och dammet blåser ut ur rummet (a6)
+function homeAfter(d) {
+  goHome();
+  if (d.keys) G.fly = { kind: 'key', n: d.keys, t: G.t + 0.3 };
+  if (d.first && !d.daily) G.tidy = { i: d.room, t: G.t + 0.3 };
+}
 // vart «Nästa» leder: en dörr som går att öppna när inget nytt rum väntar, annars nästa rum att städa
 function nextStep() {
   const np = nextPlay(), nl = nextLocked();
@@ -330,7 +391,7 @@ M.streak = (c) => {
 };
 
 // ---------- dagens gåva: sju kort ----------
-M.gift = (c) => {
+M.gift = (c, d) => {
   const intro = L(['One gift for every day you visit. Missing a day never takes anything away.', 'En gåva för varje dag du kommer. En missad dag tar aldrig bort något.']);
   const ni = wrap(intro, Math.min(236, V.cw - 8) - 22).length, gy = Math.max(28, ni * LINE + 6);
   const r = modal(c, 236, 208 + gy, L(["Today's gift", 'Dagens gåva']), G.close);
@@ -340,6 +401,8 @@ M.gift = (c) => {
     const big = i === 6, col = big ? 2 : i % 4, row = big ? 1 : Math.floor(i / 4);
     const x = r.x + col * (cw + 4), y = r.y + gy + row * (ch + 6), w = big ? cw * 2 + 4 : cw;
     const took = i < cur || (i === cur && !giftReady()), now = i === cur && giftReady();
+    // a5: kortet man tar emot vänds (mysteriekortet skakar först) och visar belöningen på baksidan
+    if (d.flip && i === d.flip.i) { flipCard(c, d.flip, gf, x, y, w, ch); return; }
     panel(c, x, y, w, ch, now ? 'brass' : took ? 'dark' : 'paper', now);
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.ink4 : PAL.ink3 });
     if (big) { icon(c, 'key', x + w / 2 - 18, y + 16); icon(c, 'hint', x + w / 2 + 2, y + 16); }
@@ -347,17 +410,31 @@ M.gift = (c) => {
     text(c, gf.box ? L(['Mystery', 'Mysterium']) : [gf.k && `+${gf.k}`, gf.h && `+${gf.h}`].filter(Boolean).join(' '), x + w / 2, y + 36, { align: 'c', color: took ? PAL.ink4 : PAL.ink1 });
     if (took) icon(c, 'check', x + w - 16, y + ch - 16);
   });
-  if (giftReady()) button(c, r.x + 10, r.y + r.h - 28, r.w - 20, 26, L(['TAKE IT', 'TA EMOT']), () => {
-    const gt = takeGift(); if (!gt) return;
-    play('gava'); G.st8('gava'); G.close();
-    const parts = [];
-    if (gt.k) parts.push(L(['{0} keys', '{0} nycklar'], gt.k));
-    if (gt.h) parts.push(L(['{0} hints', '{0} ledtrådar'], gt.h));
-    G.show('reward', { icon: gt.k ? 'key' : 'hint', title: L(['Day {0}', 'Dag {0}'], gt.day), body: parts.join(' + ') });
+  if (d.flip) {
+    if (G.t - d.flip.t > d.flip.end) {
+      const gt = d.flip.gt, parts = []; d.flip = null; G.close();
+      if (gt.k) parts.push(L(['{0} keys', '{0} nycklar'], gt.k));
+      if (gt.h) parts.push(L(['{0} hints', '{0} ledtrådar'], gt.h));
+      G.show('reward', { icon: gt.k ? 'key' : 'hint', title: L(['Day {0}', 'Dag {0}'], gt.day), body: parts.join(' + '), fly: gt.k ? { kind: 'key', n: gt.k } : { kind: 'hint', n: gt.h } });
+    }
+  } else if (giftReady()) button(c, r.x + 10, r.y + r.h - 28, r.w - 20, 26, L(['TAKE IT', 'TA EMOT']), () => {
+    const i = cur, box = !!GIFTS[i].box, gt = takeGift(); if (!gt) return;
+    play('gava'); G.st8('gava');
+    d.flip = { i, t: G.t, gt, box, end: (box ? 0.4 : 0) + 0.45 + 0.5 };
   }, { kind: 'red', icon: 'gift' });
   else text(c, L(['Come back tomorrow!', 'Kom tillbaka i morgon!']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: PAL.ink3 });
 };
 
+function flipCard(c, f, gf, x, y, w, ch) {
+  const u = G.t - f.t, sh = f.box ? 0.4 : 0;
+  if (u < sh) { const dx = Math.round(Math.sin(u * 70) * 2); panel(c, x + dx, y, w, ch, 'brass', true); icon(c, 'gift', x + dx + w / 2 - 8, y + 16); return; }
+  const v = Math.min(1, (u - sh) / 0.45), sx = Math.abs(Math.cos(v * Math.PI)), ww = Math.max(2, Math.round(w * sx)), xx = x + Math.round((w - ww) / 2), back = v > 0.5;
+  panel(c, xx, y - Math.round(Math.sin(v * Math.PI) * 4), ww, ch, back ? 'paper' : 'brass', !back);
+  if (ww < 18) return;
+  const g = f.gt;
+  if (back) { glow(c, x + w / 2, y + ch / 2, w * 0.7, PAL.lamp, 1); icon(c, g.k ? 'key' : 'hint', x + w / 2 - 8, y + 12); text(c, [g.k && `+${g.k}`, g.h && `+${g.h}`].filter(Boolean).join(' '), x + w / 2, y + 32, { align: 'c', color: PAL.re2 }); }
+  else icon(c, gf.box ? 'gift' : gf.k ? 'key' : 'hint', x + w / 2 - 8, y + 16);
+}
 // belöningsruta: { icon, title, body }
 M.reward = (c, d) => {
   const r = modal(c, 204, 156, null, G.close);
@@ -366,7 +443,7 @@ M.reward = (c, d) => {
   icon(c, d.icon || 'gift', r.x + r.w / 2 - 8, r.y + 26);
   text(c, d.title || '', r.x + r.w / 2, r.y + 62, { align: 'c', color: PAL.re2 });
   para(c, d.body || '', r.x + 4, r.y + 76, r.w - 8, { color: PAL.ink1, align: 'c' });
-  button(c, r.x + 30, r.y + r.h - 26, r.w - 60, 22, 'OK', G.close, { kind: 'green' });
+  button(c, r.x + 30, r.y + r.h - 26, r.w - 60, 22, 'OK', () => { if (d.fly) G.fly = { ...d.fly, t: G.t, y: r.y + 34 }; G.close(); }, { kind: 'green' });
 };
 
 // ---------- dagens rum ----------

@@ -123,10 +123,12 @@ function tapRoom(tp) {
   play('knack');
   if (R.wrong === 1 && !S.seen.wrongTip) { S.seen.wrongTip = 1; persist(); say1(L(['A wrong tap costs {0} seconds.', 'Ett fel tryck kostar {0} sekunder.'], PENALTY)); }
 }
+const FLY = 0.6;   // sekunder från fynd till att saken landar i listan (a1)
 function foundIt(it) {
   it.found = true; it.ft = G.t; R.found++;
   foundObj(it.id); persist();
   play('ding', 1, 1 + R.found * 0.03);
+  setTimeout(() => play('klick', 0.5), FLY * 1000);
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });
   if (R.hint?.it === it) R.hint = null;
   if (R.found === 1 && !S.seen.firstFind) { S.seen.firstFind = 1; persist(); G.st8('forsta_fynd'); }
@@ -232,7 +234,8 @@ export function drawScene(c) {
   c.drawImage(R.comp.base, Math.round(o.x), Math.round(o.y), Math.round(RW * z), Math.round(RH * z));
   for (const it of R.items) {
     let a = 1, s = 1, dy = 0;
-    if (it.found) { const u = (G.t - it.ft) / 0.5; if (u >= 1) continue; a = 1 - u; s = 1 + u * 0.6; dy = -u * 8; }
+    // a1: saken lyfter i rummet (0,15 s) och flyger sedan till sin ruta i listan (ritas efter listan)
+    if (it.found) { const u = (G.t - it.ft) / 0.15; if (u >= 1) continue; s = 1 + u * 0.4; dy = -u * 4; }
     const k = sprite(it.id, 0, null, it.flip), p = toScreen(it.x + it.w / 2, it.y + it.h / 2 + dy);
     c.save(); c.globalAlpha = a;
     c.drawImage(k, Math.round(p.x - it.w * z * s / 2), Math.round(p.y - it.h * z * s / 2), Math.round(it.w * z * s), Math.round(it.h * z * s));
@@ -278,19 +281,32 @@ export function drawScene(c) {
   const cw = Math.floor((V.cw - 8 - 9) / 4);
   panel(c, V.cx + 2, listY - 2, V.cw - 4, Lay.listH + 2, 'wood', false);
   R.order.forEach((it, i) => {
-    const x = V.cx + 5 + (i % 4) * (cw + 3), y = listY + 2 + Math.floor(i / 4) * (cellH + 2);
+    const x = V.cx + 5 + (i % 4) * (cw + 3); let y = listY + 2 + Math.floor(i / 4) * (cellH + 2);
     const hl = R.hint?.it === it && G.t - R.hint.t < 6;
-    panel(c, x, y, cw, cellH, it.found ? 'dark' : hl ? 'brass' : 'paper', false);
+    // rutan blir klar när saken har landat, och studsar då
+    const fl = it.found ? G.t - it.ft : 9, done = it.found && fl >= FLY, bo = done && fl < FLY + 0.25 ? Math.round(Math.sin((fl - FLY) / 0.25 * Math.PI) * 3) : 0;
+    it.cell = { x: x + cw / 2, y: y + cellH / 2 };
+    y -= bo;
+    panel(c, x, y, cw, cellH, done ? 'dark' : hl || (it.found && fl > FLY - 0.1) ? 'brass' : 'paper', false);
     const sz = { w: it.w, h: it.h }, sc = 2;
     if (R.mode === 'ord') {
       const lines = wrap(L(OBJ[it.id]), cw - 4);
-      lines.slice(0, 2).forEach((ln, k) => text(c, ln, x + cw / 2, y + (lines.length > 1 ? 5 : 10) + k * 10, { align: 'c', color: it.found ? PAL.ink4 : PAL.ink1 }));
+      lines.slice(0, 2).forEach((ln, k) => text(c, ln, x + cw / 2, y + (lines.length > 1 ? 5 : 10) + k * 10, { align: 'c', color: done ? PAL.ink4 : PAL.ink1 }));
     } else {
-      spr(c, it.id, x + Math.round((cw - sz.w * sc) / 2), y + Math.round((cellH - sz.h * sc) / 2), { scale: sc, sil: R.mode === 'skugga' && !it.found ? PAL.ink2 : null, alpha: it.found ? 0.35 : 1 });
+      spr(c, it.id, x + Math.round((cw - sz.w * sc) / 2), y + Math.round((cellH - sz.h * sc) / 2), { scale: sc, sil: R.mode === 'skugga' && !done ? PAL.ink2 : null, alpha: done ? 0.35 : 1 });
     }
-    if (it.found) { icon(c, 'check', x + cw - 14, y + cellH - 13); rect(c, x + 4, y + cellH / 2, cw - 8, 1, PAL.ink3); }
+    if (done) { icon(c, 'check', x + cw - 14, y + cellH - 13); rect(c, x + 4, y + cellH / 2, cw - 8, 1, PAL.ink3); }
     hit(x, y, cw, cellH, () => { if (!it.found) say1(L(OBJ[it.id])); }, { quiet: true });
   });
+  // fynden i luften: en båge från rummet till rutan, och saken krymper till listans storlek
+  for (const it of R.items) {
+    if (!it.found || !it.cell) continue;
+    const f = G.t - it.ft; if (f < 0.15 || f >= FLY) continue;
+    const u = (f - 0.15) / (FLY - 0.15), e = u * u * (3 - 2 * u), a = toScreen(it.x + it.w / 2, it.y + it.h / 2 - 4);
+    const px = a.x + (it.cell.x - a.x) * e, py = a.y + (it.cell.y - a.y) * e - Math.sin(u * Math.PI) * 30, z0 = R.z * 1.4, sc = z0 + (2 - z0) * e;
+    glow(c, px, py, 12, PAL.lamp, 0.9);
+    c.drawImage(sprite(it.id, 0, null, it.flip), Math.round(px - it.w * sc / 2), Math.round(py - it.h * sc / 2), Math.round(it.w * sc), Math.round(it.h * sc));
+  }
 
   // ---- knapparna: ledtråd, zoom, nattlampa ----
   const bw = Math.floor((V.cw - 8 - 6) / 3);
