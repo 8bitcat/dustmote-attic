@@ -81,6 +81,7 @@ export const SPR = {
 
   // ================= ikoner (UI) =================
   i_play: one(['kk.......', 'knk......', 'knnk.....', 'knnnk....', 'knnnnk...', 'knnnnnk..', 'knnnnk...', 'knnnk....', 'knnk.....', 'knk......', 'kk.......']),
+  i_hammer: one(['kkkkkkk', 'ksssssk', 'ksssssk', 'kkkokkk', '..kok..', '..kok..', '..kok..', '..kok..', '..kkk..']),
   i_pause: one(['kkk..kkk', 'knk..knk', 'knk..knk', 'knk..knk', 'knk..knk', 'knk..knk', 'knk..knk', 'kkk..kkk']),
   i_settings: one(['....kk....', '.kk.kk.kk.', '.kskssksk.', '..kssssk..', 'kksskkssk.', 'kssk..sskk', '.kssk..ssk', '..kssssk..', '.kskssksk.', '.kk.kk.kk.', '....kk....']),
   i_gift: one(['..kk..kk..', '.krrkkrrk.', '..kkrrkk..', 'kkkkkkkkkk', 'knnnrrnnnk', 'kkkkkkkkkk', '.knnnrrnk.', '.knnnrrnk.', '.knnnrrnk.', '.kkkkkkkk.']),

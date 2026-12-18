@@ -7,11 +7,11 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from '.
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
-import { CLUES, LUCKA, LUCKA_PRIS, COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
+import { DECOR, CLUES, LUCKA, LUCKA_PRIS, COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
   roomStars, modesDone, nextLocked, unlockRoom, nextPlay, totalStars, roomsCleared, dailyRoom, objectsFound,
-  collHave, collReady, claimColl, lettersRead, hatchReady, openHatch,
+  collHave, collReady, claimColl, lettersRead, hatchReady, openHatch, modesCleared, decorOpen, decorVal, setDecor,
 } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -35,6 +35,49 @@ const previews = new Map();
 function preview(i) {
   if (!previews.has(i)) { const p = compose(i, 'husvy-' + i, 8, 10); const k = document.createElement('canvas'); k.width = RW; k.height = RH; const g = k.getContext('2d'); g.drawImage(p.base, 0, 0); for (const it of p.items) g.drawImage(sprite(it.id, 0, null, it.flip), it.x, it.y); previews.set(i, k); }
   return previews.get(i);
+}
+
+// ---------- s6: inredningen på huset ----------
+const SLINGA = ['#e05a4a', '#f0c040', '#6ac06a', '#6a9ae0'];
+function drawDecor(c, hx, hy, hw, gy, C2, t) {
+  const on = new Map(decorOpen().map((d) => [d.id, decorVal(d)]).filter(([, v]) => v >= 0)), col = (id) => DECOR.find((d) => d.id === id).cols[on.get(id)];
+  const cx = Math.round(V.W / 2), chx = Math.round(V.W / 2 + hw * 0.18);
+  if (on.has('rok')) for (let k = 0; k < 4; k++) { const u = ((t * 0.35 + k / 4) % 1); c.save(); c.globalAlpha = 0.7 * (1 - u); disc(c, chx + 5 + Math.sin(u * 6 + k) * 3 + u * 6, hy - 8 - u * 26, 2 + u * 4, col('rok')); c.restore(); }
+  if (on.has('flojel')) {
+    const k = col('flojel'), sw = Math.round(Math.sin(t * 0.8) * 2);
+    rect(c, cx, hy - 14, 1, 18, PAL.ink0); rect(c, cx - 4, hy - 6, 9, 1, PAL.ink0);
+    rect(c, cx - 5 + sw, hy - 15, 11, 2, k); rect(c, cx + 5 + sw, hy - 16, 2, 4, k); rect(c, cx - 6 + sw, hy - 16, 1, 4, k);   // pilen
+    rect(c, cx - 1, hy - 21, 4, 4, k); rect(c, cx + 2, hy - 22, 2, 2, PAL.re1); rect(c, cx - 2, hy - 19, 2, 2, k);           // tuppen
+  }
+  if (on.has('katt')) {
+    const k = col('katt'), x = Math.round(V.W / 2 + hw * 0.30), y = hy + 6, tl = Math.round(Math.sin(t * 2) * 2);
+    rect(c, x - 3, y, 7, 6, k); rect(c, x - 2, y - 4, 5, 4, k); rect(c, x - 2, y - 5, 1, 1, k); rect(c, x + 2, y - 5, 1, 1, k);
+    rect(c, x - 1, y - 3, 1, 1, PAL.lamp); rect(c, x + 1, y - 3, 1, 1, PAL.lamp); rect(c, x + 4, y + 3 + tl, 3, 1, k); rect(c, x + 6, y + 1 + tl, 1, 3, k);
+  }
+  if (on.has('krans')) {
+    const a = C2.find((q) => q.i === 11), wx = a.x + a.w / 2, wy = a.y + 9;
+    disc(c, wx, wy, 6, '#2f5a2a'); disc(c, wx, wy, 3, PAL.wd4); for (let k = 0; k < 6; k++) rect(c, wx + Math.round(Math.cos(k) * 5) - 1, wy + Math.round(Math.sin(k) * 5) - 1, 2, 2, '#4a8a3a');
+    rect(c, wx - 2, wy + 4, 5, 3, col('krans'));
+  }
+  if (on.has('slinga')) {
+    const y0 = hy + 50, v = col('slinga');
+    for (let x = hx - 2; x < hx + hw + 2; x++) { const s = Math.round(Math.sin(((x - hx) / 18) * Math.PI) ** 2 * 3); rect(c, x, y0 + 1 + Math.abs(s), 1, 1, PAL.ink0); }
+    for (let k = 0, x = hx + 4; x < hx + hw; x += 9, k++) { const lit = (Math.floor(t * 2) + k) % 3 !== 0, cc = v === 'mix' ? SLINGA[k % 4] : v; rect(c, x, y0 + 3, 2, 2, lit ? cc : PAL.ink2); if (lit) glow(c, x + 1, y0 + 4, 4, cc, 0.5); }
+  }
+  if (on.has('blommor')) for (let x = hx + 2; x < hx + hw - 2; x += 3) {   // rabatter längs husgrunden, gången lämnas fri
+    if (Math.abs(x - cx) < 12) continue;
+    const h = 2 + ((x * 7) % 3);
+    rect(c, x, gy - h + 2, 1, h, '#4a7a3a'); rect(c, x, gy - h + 1, 2, 2, (x * 5) % 4 ? col('blommor') : PAL.pa0);
+  }
+  if (on.has('lykta')) {
+    const k = col('lykta'), x = cx - 34, y = gy + 8;
+    rect(c, x - 2, y, 5, 2, PAL.ink0); rect(c, x, y - 24, 1, 24, k); rect(c, x - 3, y - 30, 7, 6, k); rect(c, x - 2, y - 29, 5, 4, PAL.lamp);
+    glow(c, x, y - 27, 14 + Math.sin(t * 3), PAL.lamp, 0.9);
+  }
+  if (on.has('brevlada')) {
+    const k = col('brevlada'), x = cx + 26, y = gy + 8;
+    rect(c, x, y - 10, 2, 10, PAL.wd2); rect(c, x - 4, y - 16, 10, 7, PAL.ink0); rect(c, x - 3, y - 15, 8, 5, k); rect(c, x + 5, y - 19, 1, 5, PAL.re1); rect(c, x + 5, y - 19, 3, 2, PAL.re1);
+  }
 }
 
 // ---------- husvyn ----------
@@ -156,6 +199,16 @@ export function drawHome(c) {
       spr(c, 'key', sx + sw - 16, sy + 10);
       hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
     }
+  }
+  // ---- s6: inredningen och knappen Inred på takets högra sida ----
+  drawDecor(c, hx, hy, hw, gy, C2, t);
+  {
+    const nd = decorOpen().length;
+    if (nd > (S.seen.decorTold | 0) && !G.modal && !G.queue.length) {
+      S.seen.decorTold = nd; persist(); G.st8('inred_ny');
+      say1(L(['New for the house: {0}! Tap the hammer to decorate.', 'Nytt till huset: {0}! Tryck på hammaren för att inreda.'], L(decorOpen()[nd - 1].name)));
+    }
+    iconButton(c, V.cx + V.cw - 30, hy + 26, 'hammer', () => { S.seen.decorN = decorOpen().length; persist(); G.st8('inred_oppnad'); G.show('inred'); }, { size: 20, kind: 'wood', dot: decorOpen().length > (S.seen.decorN | 0) });
   }
   // ---- Julvinden (s5): säsongsrummet 18 dec–6 jan, knappen står i himlen till vänster om taket ----
   if (julOpen()) {
@@ -454,6 +507,33 @@ M.book = (c) => {
       if (has) hit(r.x, y, r.w - 4, ch - 3, () => { G.modal = 'letter'; G.mdata = { i }; play('sida'); music('brev'); });
     });
     endScroll(c);
+  }
+};
+
+// ---------- s6: inred huset ----------
+M.inred = (c) => {
+  // raderna krymper på låga skärmar (375×667), så att alla åtta får plats
+  const n = modesCleared(), intro = L(['Cleared modes unlock things for the house: {0} so far.', 'Klarade lägen låser upp saker till huset: {0} hittills.'], n);
+  const iH = wrap(intro, 214).length * LINE + 4, maxH = V.H - V.top - V.bot - 20;
+  const rh = Math.max(22, Math.min(30, Math.floor((maxH - 23 - iH - 4) / DECOR.length))), sw = Math.min(18, rh - 9);
+  const r = modal(c, 236, iH + 4 + DECOR.length * rh + 23, L(['Decorate the house', 'Inred huset']), G.close);
+  para(c, intro, r.x + 2, r.y + 2, r.w - 4, { color: PAL.ink3 });
+  let y = r.y + iH + 2;
+  for (const d of DECOR) {
+    const open = n >= d.need, v = decorVal(d), ly = y + rh - 14;
+    panel(c, r.x, y, r.w, rh - 3, open ? 'paper' : 'dark', false);
+    text(c, fit(L(d.name), r.w - 112), r.x + 6, y + 3, { color: open ? PAL.re2 : PAL.ink4 });
+    if (!open) { icon(c, 'lock', r.x + r.w - 20, y + Math.round((rh - 19) / 2)); text(c, L(['Clear {0} modes', 'Klara {0} lägen'], d.need), r.x + 6, ly, { color: PAL.ink4 }); y += rh; continue; }
+    text(c, v < 0 ? L(['Hidden', 'Gömd']) : L(['On the house', 'På huset']), r.x + 6, ly, { color: PAL.ink3 });
+    const sy = y + Math.round((rh - 3 - sw) / 2);
+    d.cols.forEach((cc, k) => {
+      const sx = r.x + r.w - 104 + k * 22;
+      rect(c, sx - 1, sy - 1, sw + 2, sw + 2, v === k ? PAL.re1 : PAL.ink3);
+      if (cc === 'mix') SLINGA.forEach((m, j) => rect(c, sx + (j % 2) * Math.ceil(sw / 2), sy + Math.floor(j / 2) * Math.ceil(sw / 2), Math.floor(sw / 2), Math.floor(sw / 2), m)); else rect(c, sx, sy, sw, sw, cc);
+      hit(sx - 2, sy - 2, sw + 4, sw + 4, () => { setDecor(d, k); play('klick'); G.st8('inred_farg'); });
+    });
+    button(c, r.x + r.w - 36, sy, 32, sw, '', () => { setDecor(d, v < 0 ? 0 : -1); play('klick'); }, { kind: v < 0 ? 'teal' : 'paper', icon: v < 0 ? 'check' : 'close', noDeco: true });
+    y += rh;
   }
 };
 

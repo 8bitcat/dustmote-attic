@@ -1,5 +1,5 @@
 // Sparläget (dustmote.save) och köpen (dustmote.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS, COLL, COLL_PRIS, LUCKA_PRIS } from './data.js';
+import { ROOMS, MODES, GIFTS, NICK_A, NICK_B, DOOR, OBJ_IDS, COLL, COLL_PRIS, LUCKA_PRIS, DECOR } from './data.js';
 import { rng, hash } from './gfx.js';
 
 const KEY = 'dustmote.save', KOP_KEY = 'dustmote.kop';
@@ -69,6 +69,11 @@ export function claimColl(g) {
 export const lettersRead = () => ROOMS.filter((_, i) => S.letters[i]).length;
 export const hatchReady = () => lettersRead() >= ROOMS.length && !S.hatch;
 export function openHatch() { if (!hatchReady()) return false; S.hatch = 1; S.hints += LUCKA_PRIS.hints; S.keys += LUCKA_PRIS.keys; persist(); return true; }
+// s6: inredningen. modesCleared = klarade läge-rum (utan Julvinden); decorVal = färgindex, -1 = gömd
+export const modesCleared = () => ROOMS.reduce((n, _, i) => n + MODES.filter((m) => (S.done[`${i}-${m.id}`] | 0) > 0).length, 0);
+export const decorOpen = () => DECOR.filter((d) => modesCleared() >= d.need);
+export const decorVal = (d) => (S.decor && d.id in S.decor ? S.decor[d.id] : 0);
+export function setDecor(d, v) { S.decor = { ...(S.decor || {}), [d.id]: v }; persist(); }
 export function foundObj(id) { S.found[id] = (S.found[id] | 0) + 1; S.tot.objects++; }
 
 // ---------- sviten (dagar i rad med minst ett klarat rum). Förlåtande: ett frysskydd i veckan ----------

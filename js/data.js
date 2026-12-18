@@ -42,6 +42,17 @@ export const COLL = [
   { id: 'kuriosa', name: ['Curiosities', 'Kuriosa'], ids: ['brush', 'frame', 'harmonica', 'bell', 'feather', 'glasses', 'hourglass'] },
 ];
 export const COLL_PRIS = { hints: 3, keys: 3 };
+// s6: inred huset. Klarade lägen låser upp saker som ställs ut på huset; i rutan Inred byts färg eller göms saken
+export const DECOR = [
+  { id: 'krans', name: ['Wreath', 'Krans'], need: 1, cols: ['#c0392b', '#e8b55a', '#9ab8cc'] },
+  { id: 'blommor', name: ['Flower beds', 'Rabatter'], need: 2, cols: ['#d0453a', '#f0c040', '#7a8ae0'] },
+  { id: 'lykta', name: ['Lamp post', 'Lyktstolpe'], need: 4, cols: ['#c48a32', '#4a4a56', '#3d7a62'] },
+  { id: 'brevlada', name: ['Mailbox', 'Brevlåda'], need: 6, cols: ['#b8402e', '#3e6aa8', '#3d7a4a'] },
+  { id: 'slinga', name: ['String lights', 'Ljusslinga'], need: 9, cols: ['mix', '#ffd27a', '#8ad0ff'] },
+  { id: 'rok', name: ['Chimney smoke', 'Rök ur skorstenen'], need: 12, cols: ['#c8c0b8', '#f2ece4', '#9a8e88'] },
+  { id: 'flojel', name: ['Weathervane', 'Vindflöjel'], need: 16, cols: ['#c48a32', '#b0603a', '#4a4a56'] },
+  { id: 'katt', name: ['Cat on the roof', 'Katt på taket'], need: 20, cols: ['#d9822b', '#2e2630', '#a0a0aa'] },
+];
 
 // ---------- lägena: dag, natt (bara lyktan lyser), skuggor (listan visar skuggor) och ord (listan visar bara namn) ----------
 export const MODES = [
