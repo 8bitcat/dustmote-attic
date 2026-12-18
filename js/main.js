@@ -15,6 +15,7 @@ import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
 import { VERSION, STATS_APP } from './config.js';
+import { JUL, julOpen } from './data.js';
 
 S.sessions = (S.sessions | 0) + 1; persist();
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
@@ -79,7 +80,10 @@ function boot() {
   // djuplänk dustmote://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
+    // p3: dustmote://julvinden (App Store-händelsen) öppnar säsongsrummet direkt, om spelaren står i huset
+    const jul = (u) => { if (!/julvinden/i.test(u || '') || !julOpen() || G.screen !== 'home' || G.modal || G.queue.length) return false; G.st8('jul_lank'); startRoom(JUL, 'dag'); return true; };
+    App?.getLaunchUrl?.().then((r) => jul(r?.url)).catch(() => {});
+    App?.addListener?.('appUrlOpen', async (e) => { if (jul(e?.url)) return; const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
 }
 boot();
