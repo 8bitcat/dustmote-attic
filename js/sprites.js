@@ -106,6 +106,7 @@ export const SPR = {
   i_more: one(['kkkk.kkkk', 'krrk.kttk', 'krrk.kttk', 'kkkk.kkkk', '.........', 'kkkk.kkkk', 'kyyk.kbbk', 'kyyk.kbbk', 'kkkk.kkkk']),
   i_info: one(['..kkkk..', '.knnnnk.', 'knnkknnk', 'knnnnnnk', 'knnkknnk', 'knnkknnk', 'knnkknnk', '.knnnnk.', '..kkkk..']),
   i_rate: one(['....k....', '...kyk...', '...kyk...', 'kkkkyykkk', 'kyyyyyyyk', '.kyyyyyk.', '..kyyyk..', '.kyykyyk.', '.kyk.kyk.', '.kk...kk.']),
+  i_trophy: one(['.kkkkkkkk.', 'kkuyyyyYkk', 'k.kuyyYk.k', 'k.kuyyYk.k', '.kkuyyYkk.', '...kyYk...', '....kk....', '...kyYk...', '..kyyyYk..', '..kkkkkk..']),   // 1.3: Game Center
   i_star: one(['....k....', '...kyk...', '...kyk...', 'kkkkyykkk', 'kyyyyyyyk', '.kyyyyyk.', '..kyyyk..', '.kyykyyk.', '.kyk.kyk.', '.kk...kk.']),
   i_lamp: one(['...kkk...', '..k...k..', '.kkkkkkk.', '.kOOOOOk.', '.kuuyuuk.', '.kuyvyuk.', '.kuuyuuk.', '.kOOOOOk.', 'kkkkkkkkk']),
   i_house: one(['....kk....', '...krrk...', '..krrrrk..', '.krrrrrrk.', 'kkkkkkkkkk', '.knnnnnnk.', '.knkknkkk.', '.knkknkok.', '.knnnnkok.', '.kkkkkkkk.']),

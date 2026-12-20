@@ -6,7 +6,7 @@ const KEY = 'dustmote.save', KOP_KEY = 'dustmote.kop';
 const fresh = () => ({
   v: 1, keys: 0, hints: 3, lamps: 0, open: { 0: 1 }, done: {}, letters: {}, found: {},
   gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, daily: {},
-  days: [], nick: '', seen: {}, coll: {}, sessions: 0, tot: { rooms: 0, objects: 0, wrong: 0, hintsUsed: 0 }, t0: Date.now(),
+  days: [], nick: '', seen: {}, coll: {}, sessions: 0, tot: { rooms: 0, objects: 0, wrong: 0, hintsUsed: 0, combo: 0 }, t0: Date.now(),
 });
 function read() {
   try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tot = { ...f.tot, ...s.tot }; s.open = { 0: 1, ...s.open }; return s; } catch { return fresh(); }

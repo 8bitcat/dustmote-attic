@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "{0} mod tamamla",
  "Hidden": "Gizli",
  "On the house": "Evde",
+ "World": "Dünya"
 };

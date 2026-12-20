@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Klar {0} tilstande",
  "Hidden": "Skjult",
  "On the house": "På huset",
+ "World": "Verden"
 };

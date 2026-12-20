@@ -16,6 +16,7 @@ import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
 import { VERSION, STATS_APP } from './config.js';
 import { JUL, julOpen } from './data.js';
+import { gcLogin, gcScore, gcSynka, GC } from './gamecenter.js';
 
 S.sessions = (S.sessions | 0) + 1; persist();
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
@@ -29,6 +30,7 @@ const streakReward = (st) => { if (st.milestone) { play('streak'); G.show('rewar
 // ett rum är städat
 G.onRoomDone = (d) => {
   markDay();
+  if ((d.combo | 0) > (S.tot.combo | 0)) { S.tot.combo = d.combo | 0; persist(); }   // 1.3: bästa kombo (Game Center)
   const st = bumpStreak();
   if (d.daily) {
     const dr = dailyRoom(), prev = S.daily[dr.date];
@@ -38,6 +40,7 @@ G.onRoomDone = (d) => {
     S.daily[dr.date] = { done: true, best, stars: Math.max(prev?.stars | 0, d.stars), tries: (prev?.tries || 0) + 1 };
     persist();
     G.st8(prev?.done ? 'dagens_igen' : 'dagens_klar');
+    if (d.secs > 0) gcScore(GC.lb.dagens, d.secs);   // 1.3: dagens topplista i Game Center (lägst tid vinner)
     if (record) vanner.rapportera({ dag: dr.date, stjarnor: S.daily[dr.date].stars, tips: best, ledtradar: d.hints, streak: streakNow(), rang: roomsCleared() });
     G.show('result', { ...d, n: dr.n, dailyKeys, t0: G.t });
   } else {
@@ -48,6 +51,7 @@ G.onRoomDone = (d) => {
   if (S.tot.rooms === 1) { G.st8('forsta_vinst'); if (canAsk()) G.show('notis'); }
   streakReward(st);
   if (d.stars === 3 || d.letter) happyMoment(d.letter ? 'brev' : 'tre', S.days.length);
+  gcSynka();
 };
 // tiden tog slut. Nattlampan erbjuds första gången man förlorar på tid i nattläge
 G.onTimeUp = (d) => {
@@ -75,6 +79,9 @@ function boot() {
   startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); });
   startNotify((djup) => { if (G.screen !== 'room' && djup === 'dagens') G.show('dagens'); });
   ambience('amb_hus'); music('meny'); miljo('hus');
+  // 1.3: Game Center – tyst inloggning, spelet väntar aldrig. Samlingar, luckan och inredningen fångas av intervallet
+  gcLogin().then(() => gcSynka()).catch(() => {});
+  setInterval(gcSynka, 20000);
   // första starten går rakt in i farstun med guiden (ingen inloggning, inga frågor)
   if (isNew && !S.seen.first) { S.seen.first = 1; persist(); G.st8('intro_start'); startRoom(0, 'dag', { guide: true }); }
   // djuplänk dustmote://v/<kod> lägger till en kompis

@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Schaffe {0} Modi",
  "Hidden": "Versteckt",
  "On the house": "Am Haus",
+ "World": "Welt"
 };

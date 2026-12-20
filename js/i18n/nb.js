@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Fullfør {0} moduser",
  "Hidden": "Skjult",
  "On the house": "På huset",
+ "World": "Verden"
 };

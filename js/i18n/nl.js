@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Haal {0} modi",
  "Hidden": "Verborgen",
  "On the house": "Aan het huis",
+ "World": "Wereld"
 };

@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Selesaikan {0} mode",
  "Hidden": "Tersembunyi",
  "On the house": "Di rumah",
+ "World": "Dunia"
 };

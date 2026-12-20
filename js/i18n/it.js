@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Completa {0} modalità",
  "Hidden": "Nascosto",
  "On the house": "Sulla casa",
+ "World": "Mondo"
 };

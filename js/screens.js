@@ -20,6 +20,7 @@ import { VERSION, WEB, APP_STORE_ID } from './config.js';
 import { startRoom, current, extend } from './scene.js';
 import { compose } from './room.js';
 import { shareResult } from './share.js';
+import { gcState, gcShow, GC } from './gamecenter.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -634,7 +635,10 @@ M.dagens = (c) => {
     if (f.idag) { stars(c, f.idag.stjarnor | 0, r.x + r.w - 70, yy); text(c, fmtS(f.idag.tips | 0), r.x + r.w - 4, yy, { align: 'r', color: PAL.ink3 }); } else text(c, L(['not yet', 'inte än']), r.x + r.w - 4, yy, { align: 'r', color: PAL.ink4 });
   });
   if (list.length < 2) para(c, L(['Add friends with a code and compare who finds everything fastest.', 'Lägg till kompisar med en kod och jämför vem som hittar allt snabbast.']), r.x + 2, y + 16, r.w - 4, { color: PAL.ink3, align: 'c' });
-  button(c, r.x, r.y + r.h - 22, r.w, 20, L(['Friends', 'Vänner']), () => { G.modal = 'friends'; }, { kind: 'wood', icon: 'friends' });
+  // 1.3: dagens topplista i Game Center bredvid kompisarna (bara i iPhone-appen)
+  const gw = gcState().available ? (r.w - 6) / 2 : r.w;
+  button(c, r.x, r.y + r.h - 22, gw, 20, L(['Friends', 'Vänner']), () => { G.modal = 'friends'; }, { kind: 'wood', icon: 'friends' });
+  if (gw < r.w) button(c, r.x + gw + 6, r.y + r.h - 22, gw, 20, L(['World', 'Världen']), () => { G.st8('gc_dagens'); gcShow(GC.lb.dagens); }, { kind: 'teal', icon: 'trophy' });
 };
 
 // ---------- butiken ----------
@@ -737,7 +741,8 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.pa0);
 }
 M.settings = (c) => {
-  const r = modal(c, 232, 341, L(['Settings', 'Inställningar']), G.close);
+  const gc = gcState().available;   // 1.3: Game Center bara i iPhone-appen
+  const r = modal(c, 232, 341 + (gc ? 27 : 0), L(['Settings', 'Inställningar']), G.close);
   let y = r.y;
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
@@ -749,6 +754,7 @@ M.settings = (c) => {
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.modal = 'more'; G.st8('fler_spel'); }, 'green');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.modal = null; G.queue = []; startRoom(0, 'dag', { guide: true }); }, 'teal');
   b(L(['Restore purchases', 'Återställ köp']), 'restore', async () => restoreSay(await restore()));
+  if (gc) b('Game Center', 'trophy', () => { G.st8('gc_visa'); gcShow('dashboard'); }, 'teal');
   b(L(['Rate the game', 'Betygsätt spelet']), 'rate', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`));
   b(L(['Reset my finder code', 'Nollställ min letarkod']), 'friends', async () => {
     if (G.resetAsk !== Math.floor(G.t / 8)) { G.resetAsk = Math.floor(G.t / 8); say1(L(['Tap again to erase your code and friends from the server.', 'Tryck igen för att radera din kod och dina vänner från servern.'])); return; }

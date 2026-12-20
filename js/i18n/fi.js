@@ -351,4 +351,5 @@ export default {
  "Clear {0} modes": "Läpäise {0} tilaa",
  "Hidden": "Piilossa",
  "On the house": "Talossa",
+ "World": "Maailma"
 };
