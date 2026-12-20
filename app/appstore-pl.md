@@ -50,14 +50,11 @@ szukaj,znajdź,zagadka,detektyw,tajemnica,strych,dom,listy,relaks,offline,przedm
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Wielka zimowa aktualizacja:
-• Samouczek, w którym sam próbujesz każdego kroku
-• Kombo: szybkie znaleziska z rzędu dają dodatkowy czas i klucze
-• Dziesięć kolekcji ze stemplami w albumie
-• Zagadka cioci Ottilii i trzynasty list
-• Nowy tryb: Zagadki
-• Urządź dom rzeczami, które odblokujesz
-• Świąteczny strych, świąteczny pokój do 6 stycznia
+Nadchodzi Game Center:
+• 17 osiągnięć z ręcznie rysowanymi medalami
+• Rankingi gwiazdek, najlepszego kombo i pokoju dnia
+• Świat w pokoju dnia pokazuje najszybsze czasy na całym świecie
+• Udostępnij otwiera menu udostępniania iPhone'a
 ```
 
 **Support URL**

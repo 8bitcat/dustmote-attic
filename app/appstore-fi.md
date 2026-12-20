@@ -50,14 +50,11 @@ etsi,löydä,arvoitus,etsivä,mysteeri,ullakko,talo,kirjeet,rentouttava,offline,
 
 **What's New**
 ```
-Suuri talvipäivitys:
-• Opas, jossa kokeilet jokaisen vaiheen itse
-• Kombot: nopeat löydöt peräkkäin antavat lisäaikaa ja avaimia
-• Kymmenen kokoelmaa leimoineen keräilykirjassa
-• Ottilia-tädin arvoitus ja kolmastoista kirje
-• Uusi tila: Arvoitukset
-• Sisusta talo avaamillasi tavaroilla
-• Joulun ullakko, jouluhuone 6. tammikuuta asti
+Game Center on täällä:
+• 17 saavutusta käsin piirretyin mitalein
+• Tulostaulut tähdille, parhaalle kombolle ja päivän huoneelle
+• Maailma päivän huoneessa näyttää nopeimmat ajat kaikkialta
+• Jaa avaa iPhonen jakovalikon
 ```
 
 **Support URL**

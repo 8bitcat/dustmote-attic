@@ -50,14 +50,11 @@ cari,temui,teka-teki,detektif,misteri,loteng,rumah,surat,harian,santai,objek,pet
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Kemas kini musim sejuk yang besar:
-• Panduan di mana kamu sendiri mencuba setiap langkah
-• Kombo: jumpaan pantas berturut-turut memberi masa dan kunci tambahan
-• Sepuluh koleksi bercop dalam buku koleksi
-• Teka-teki Mak Cik Ottilia dan surat ketiga belas
-• Mod baharu: Teka-teki
-• Hias rumah dengan barang yang kamu buka
-• Loteng Krismas, bilik Krismas hingga 6 Januari
+Game Center sudah tiba:
+• 17 pencapaian dengan pingat lukisan tangan
+• Papan pendahulu untuk bintang, kombo terbaik dan bilik harian
+• Dunia dalam bilik harian menunjukkan masa terpantas di seluruh dunia
+• Kongsi membuka helaian perkongsian iPhone
 ```
 
 **Support URL**

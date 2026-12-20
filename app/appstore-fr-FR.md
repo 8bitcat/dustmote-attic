@@ -50,14 +50,11 @@ trouver,chercher,énigme,devinette,détective,mystère,grenier,maison,lettres,qu
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-La grande mise à jour d'hiver :
-• Un guide où tu essaies chaque étape toi-même
-• Combos : des trouvailles rapides d'affilée donnent du temps et des clés en plus
-• Dix collections avec tampons dans le livre de collection
-• L'énigme de tante Ottilia et une treizième lettre
-• Un nouveau mode : Énigmes
-• Décore la maison avec les objets débloqués
-• Le grenier de Noël, une pièce de Noël jusqu'au 6 janvier
+Game Center est là :
+• 17 succès avec des médailles dessinées à la main
+• Classements des étoiles, du meilleur combo et de la pièce du jour
+• Monde, dans la pièce du jour, montre les temps les plus rapides du monde entier
+• Partager ouvre la feuille de partage de l'iPhone
 ```
 
 **Support URL**

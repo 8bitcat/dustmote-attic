@@ -50,14 +50,11 @@ bul,ara,bilmece,dedektif,gizem,tavan arası,ev,mektup,rahatlatıcı,çevrimdış
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Büyük kış güncellemesi:
-• Her adımı kendin denediğin bir rehber
-• Kombo: art arda hızlı bulmak ekstra süre ve anahtar verir
-• Koleksiyon kitabında damgalı on koleksiyon
-• Ottilia teyzenin bilmecesi ve on üçüncü mektup
-• Yeni mod: Bilmeceler
-• Evi açtığın eşyalarla dekore et
-• Yılbaşı çatı katı, 6 Ocak'a kadar bir yılbaşı odası
+Game Center geldi:
+• Elle çizilmiş madalyalarla 17 başarı
+• Yıldızlar, en iyi kombo ve günün odası için lider tabloları
+• Günün odasındaki Dünya, her yerden en hızlı süreleri gösterir
+• Paylaş, iPhone paylaşım menüsünü açar
 ```
 
 **Support URL**

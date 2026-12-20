@@ -50,14 +50,11 @@ skjulte genstande,find,søg,gåde,detektiv,mysterie,loft,hus,arv,breve,daglig,af
 
 **What's New**
 ```
-Den store vinteropdatering:
-• En guide, hvor du selv prøver hvert trin
-• Kombo: hurtige fund i træk giver ekstra tid og nøgler
-• Ti samlinger med stempler i samlerbogen
-• Faster Ottilias gåde og et trettende brev
-• En ny tilstand: Gåder
-• Indret huset med ting, du låser op
-• Juleloftet, et julerum indtil 6. januar
+Game Center er her:
+• 17 præstationer med håndtegnede medaljer
+• Ranglister for stjerner, bedste kombo og dagens rum
+• Verden i dagens rum viser de hurtigste tider i hele verden
+• Del åbner iPhonens delingsmenu
 ```
 
 **Support URL**

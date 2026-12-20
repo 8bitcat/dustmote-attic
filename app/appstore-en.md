@@ -53,14 +53,11 @@ find,seek,spot,i spy,riddle,puzzle,detective,mystery,attic,house,letters,daily,o
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-The big winter update:
-• A guide where you try each step yourself
-• Combos: quick finds in a row give extra time and keys
-• Ten collections with stamps in the collector's book
-• Aunt Ottilia's riddle and a thirteenth letter
-• A new mode: Riddles
-• Decorate the house with things you unlock
-• The Yule Attic, a Christmas room until 6 January
+Game Center is here:
+• 17 achievements with hand-drawn medals
+• Leaderboards for stars, best combo and the Daily Room
+• World in the Daily Room shows the fastest times everywhere
+• Sharing opens the iPhone share sheet
 ```
 
 **Support URL**
@@ -100,5 +97,5 @@ https://8bitcat.github.io/dustmote-attic/
 
 10) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
 
-11) New in this version: combos (quick finds in a row give +2 seconds and a few bonus keys), ten collections in the collector's book (a full collection gives hints and keys, collected with "Collect"), Aunt Ottilia's riddle (a thing in every letter; all twelve open the hatch and a 13th letter), the Riddles mode, "Decorate the house" (the hammer on the roof; cleared modes unlock decorations, three colours each, nothing to buy), and the seasonal Yule Attic (18 Dec–6 Jan, red button in the sky above the house). The In-App Event "The Yule Attic" opens it with the deep link dustmote://julvinden.
+11) New in 1.3: Game Center. Sign-in is silent and the game never waits for it; everything works without Game Center. Settings > Game Center opens the dashboard, and Daily > World opens today's Daily Room leaderboard (fastest time, resets every day). Leaderboards: stars, best combo and the daily room. 17 achievements are reported automatically from the player's progress. Sharing now uses the iOS share sheet. Earlier in 1.2: combos, collections, Aunt Ottilia's riddle, the Riddles mode, decorating the house and the seasonal Yule Attic (18 Dec to 6 Jan).
 ```

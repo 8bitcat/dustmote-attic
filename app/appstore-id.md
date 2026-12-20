@@ -50,14 +50,11 @@ cari,temukan,teka-teki,detektif,misteri,loteng,rumah,surat,harian,santai,objek,p
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Pembaruan musim dingin besar:
-• Panduan tempat kamu mencoba setiap langkah sendiri
-• Kombo: temuan cepat berturut-turut memberi waktu dan kunci tambahan
-• Sepuluh koleksi berstempel di buku koleksi
-• Teka-teki Bibi Ottilia dan surat ketiga belas
-• Mode baru: Teka-teki
-• Hias rumah dengan barang yang kamu buka
-• Loteng Natal, ruang Natal sampai 6 Januari
+Game Center telah hadir:
+• 17 pencapaian dengan medali gambar tangan
+• Papan peringkat untuk bintang, kombo terbaik, dan ruang harian
+• Dunia di ruang harian menampilkan waktu tercepat di seluruh dunia
+• Bagikan membuka lembar berbagi iPhone
 ```
 
 **Support URL**

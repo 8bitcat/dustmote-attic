@@ -50,14 +50,11 @@ versteckte Objekte,suchen,finden,Rätsel,Detektiv,Geheimnis,Dachboden,Haus,Brief
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Das große Winter-Update:
-• Eine Anleitung, in der du jeden Schritt selbst ausprobierst
-• Kombos: schnelle Funde nacheinander geben extra Zeit und Schlüssel
-• Zehn Sammlungen mit Stempeln im Sammelbuch
-• Tante Ottilias Rätsel und ein dreizehnter Brief
-• Ein neuer Modus: Rätsel
-• Richte das Haus mit freigeschalteten Dingen ein
-• Der Weihnachtsdachboden, ein Weihnachtsraum bis zum 6. Januar
+Game Center ist da:
+• 17 Erfolge mit handgezeichneten Medaillen
+• Bestenlisten für Sterne, beste Kombo und den Raum des Tages
+• Welt im Raum des Tages zeigt die schnellsten Zeiten weltweit
+• Teilen öffnet das iPhone-Teilen-Menü
 ```
 
 **Support URL**

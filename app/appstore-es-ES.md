@@ -50,14 +50,11 @@ buscar,encontrar,acertijo,detective,misterio,desván,casa,cartas,diario,relajant
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-La gran actualización de invierno:
-• Una guía en la que pruebas cada paso tú mismo
-• Combos: hallazgos rápidos seguidos dan tiempo y llaves extra
-• Diez colecciones con sellos en el libro de colección
-• El acertijo de la tía Ottilia y una decimotercera carta
-• Un nuevo modo: Acertijos
-• Decora la casa con cosas que desbloqueas
-• El desván navideño, una sala de Navidad hasta el 6 de enero
+Llega Game Center:
+• 17 logros con medallas dibujadas a mano
+• Clasificaciones de estrellas, mejor combo y sala del día
+• Mundo, en la sala del día, muestra los tiempos más rápidos de todo el mundo
+• Compartir abre el menú de compartir del iPhone
 ```
 
 **Support URL**

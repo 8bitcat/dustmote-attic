@@ -53,14 +53,11 @@ gömda föremål,hitta,leta,gåta,pussel,detektiv,mysterium,vind,hus,arv,brev,da
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Den stora vinteruppdateringen:
-• En guide där du själv provar varje steg
-• Kombo: snabba fynd i rad ger extra tid och nycklar
-• Tio samlingar med stämplar i samlarboken
-• Faster Ottilias gåta och ett trettonde brev
-• Ett nytt läge: Gåtor
-• Inred huset med saker du låser upp
-• Julvinden, ett julrum till den 6 januari
+Game Center är här:
+• 17 prestationer med handritade medaljer
+• Topplistor för stjärnor, bästa kombo och dagens rum
+• Världen i dagens rum visar de snabbaste tiderna i hela världen
+• Dela öppnar iPhones delningsruta
 ```
 
 **Support URL**

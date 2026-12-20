@@ -50,14 +50,11 @@ finn,søk,gåte,detektiv,mysterium,loft,hus,arv,brev,daglig,avslappende,offline,
 
 **What's New**
 ```
-Den store vinteroppdateringen:
-• En guide der du prøver hvert steg selv
-• Kombo: raske funn på rad gir ekstra tid og nøkler
-• Ti samlinger med stempler i samleboken
-• Tante Ottilias gåte og et trettende brev
-• En ny modus: Gåter
-• Innred huset med ting du låser opp
-• Juleloftet, et julerom til 6. januar
+Game Center er her:
+• 17 prestasjoner med håndtegnede medaljer
+• Topplister for stjerner, beste kombo og dagens rom
+• Verden i dagens rom viser de raskeste tidene i hele verden
+• Del åpner iPhones delingsark
 ```
 
 **Support URL**

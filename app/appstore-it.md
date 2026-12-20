@@ -50,14 +50,11 @@ cercare,trovare,indovinello,detective,mistero,soffitta,casa,lettere,lente,indizi
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Il grande aggiornamento invernale:
-• Una guida in cui provi tu ogni passo
-• Combo: trovare in fretta di fila dà tempo e chiavi in più
-• Dieci collezioni con timbri nel libro della collezione
-• L'enigma di zia Ottilia e una tredicesima lettera
-• Una nuova modalità: Indovinelli
-• Arreda la casa con gli oggetti che sblocchi
-• La soffitta di Natale, una stanza natalizia fino al 6 gennaio
+Arriva Game Center:
+• 17 obiettivi con medaglie disegnate a mano
+• Classifiche di stelle, miglior combo e stanza del giorno
+• Mondo, nella stanza del giorno, mostra i tempi più veloci in tutto il mondo
+• Condividi apre il foglio di condivisione dell'iPhone
 ```
 
 **Support URL**

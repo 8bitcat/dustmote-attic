@@ -50,14 +50,11 @@ achar,encontrar,charada,detetive,mistério,sótão,casa,cartas,diário,relaxante
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-A grande atualização de inverno:
-• Um guia em que você mesmo testa cada passo
-• Combos: achados rápidos seguidos dão tempo e chaves extras
-• Dez coleções com carimbos no livro de coleção
-• O enigma da tia Ottilia e uma décima terceira carta
-• Um novo modo: Charadas
-• Decore a casa com coisas que você desbloqueia
-• O sótão de Natal, uma sala natalina até 6 de janeiro
+Chegou o Game Center:
+• 17 conquistas com medalhas desenhadas à mão
+• Placares de estrelas, melhor combo e sala do dia
+• Mundo, na sala do dia, mostra os tempos mais rápidos do mundo todo
+• Compartilhar abre a folha de compartilhamento do iPhone
 ```
 
 **Support URL**

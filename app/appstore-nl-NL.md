@@ -50,14 +50,11 @@ zoeken,vinden,raadsel,detective,mysterie,zolder,huis,brieven,dagelijks,voorwerp,
 
 **What's New**
 ```
-De grote winterupdate:
-• Een uitleg waarin je elke stap zelf probeert
-• Combo's: snel achter elkaar vinden geeft extra tijd en sleutels
-• Tien verzamelingen met stempels in het verzamelboek
-• Tante Ottilia's raadsel en een dertiende brief
-• Een nieuwe modus: Raadsels
-• Richt het huis in met spullen die je vrijspeelt
-• De kerstzolder, een kerstkamer tot 6 januari
+Game Center is er:
+• 17 prestaties met handgetekende medailles
+• Ranglijsten voor sterren, beste combo en de kamer van de dag
+• Wereld in de kamer van de dag toont de snelste tijden overal
+• Delen opent het deelmenu van de iPhone
 ```
 
 **Support URL**
