@@ -10,9 +10,15 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
-const SPRAK = process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
+// --ppo: bara PPO-varianten «Brevet först» (13, 20 dec): brevet över huset med rubriken PPO_RUBRIK → <enhet>-ppo.png
+const PPO = process.argv.includes('--ppo');
+const argv = process.argv.filter((a) => a !== '--ppo');
+const SPRAK = argv[2] && argv[2] !== 'alla' ? [argv[2]] : argv[2] === 'alla' ? ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'] : ['en', 'sv'];
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 } };
-const ENHETER = process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
+const ENHETER = argv[3] ? [argv[3]] : ['iphone69', 'iphone65', 'ipad'];
+const PPO_RUBRIK = { en: 'A house full of secrets', sv: 'Ett hus fullt av hemligheter', de: 'Ein Haus voller Geheimnisse', fr: 'Une maison pleine de secrets',
+  es: 'Una casa llena de secretos', it: 'Una casa piena di segreti', pt: 'Uma casa cheia de segredos', nl: 'Een huis vol geheimen', da: 'Et hus fuldt af hemmeligheder',
+  nb: 'Et hus fullt av hemmeligheter', fi: 'Talo täynnä salaisuuksia', pl: 'Dom pełen tajemnic', tr: 'Sırlarla dolu bir ev', id: 'Rumah penuh rahasia', ms: 'Rumah penuh rahsia' };
 const VANNER = { ok: true, kod: '482915', vanner: [
   { kod: '222333', namn: 'Brassy Owl', rang: 7, streak: 9, inne: true, idag: { stjarnor: 3, tips: 41, ledtradar: 0 } },
   { kod: '555111', namn: 'Mossy Lantern', rang: 5, streak: 4, inne: false, idag: { stjarnor: 2, tips: 73, ledtradar: 1 } },
@@ -50,6 +56,28 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   fs.mkdirSync(mapp, { recursive: true });
   const modal = (m, data = null) => ev(([m, d]) => { const G = window.__dm.G; G.queue = []; G.modal = m; G.mdata = d; }, [m, data]);
   let n = 0;
+  if (PPO) {
+    await ev(() => { window.__dm.goHome(); window.__dm.G.modal = null; window.__dm.G.queue = []; });
+    await pg.waitForTimeout(3000);
+    await modal('letter', { i: 0 });
+    await ev(async (rubrik) => {
+      const f = await import('/js/font.js'), gfx = await import('/js/gfx.js');
+      window.__overlay = (c) => {
+        const V = gfx.V, ord = rubrik.split(' ');
+        let rader = [rubrik];
+        if (f.textW(rubrik) * 2 + 20 > V.cw - 10) { let bast = null; for (let k = 1; k < ord.length; k++) { const r2 = [ord.slice(0, k).join(' '), ord.slice(k).join(' ')], w = Math.max(...r2.map((t) => f.textW(t))); if (!bast || w < bast.w) bast = { r2, w }; } rader = bast.r2; }
+        const tw = Math.max(...rader.map((t) => f.textW(t))) * 2 + 20, x = Math.round((V.W - tw) / 2), y = V.top + 4;
+        gfx.panel(c, x, y, tw, 10 + 18 * rader.length, 'paper', false);
+        rader.forEach((t, k) => f.text(c, t, V.W / 2, y + 5 + k * 18, { align: 'c', color: gfx.PAL.re2, scale: 2 }));
+      };
+    }, PPO_RUBRIK[lang] || PPO_RUBRIK.en);
+    await pg.waitForTimeout(800);
+    await pg.screenshot({ path: path.join(mapp, `${enh}-ppo.png`) });
+    await ev(() => { window.__overlay = null; });
+    console.log(`✓ ${lang} ${enh}: ppo`);
+    await pg.close();
+    continue;
+  }
   const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
   const hitta = (k) => ev(async (k) => { const m = await import('/js/scene.js'); const R = m.current(); for (let i = 0; i < k; i++) { const it = R.items.find((x) => !x.found); if (!it) break; m._scene.tapRoom(m._scene.toScreen(it.x + it.w / 2, it.y + it.h / 2)); } }, k);
 
