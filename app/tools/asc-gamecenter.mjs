@@ -25,7 +25,7 @@ const BUNDLE = 'io.eightbitcat.dustmoteattic', APPID = '6846996345', PREFIX = 'd
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const flagga = (n) => args.includes('--' + n);
-const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1] === '--version')) || 'koll';
+const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--version', '--bara'].includes(args[i - 1]))) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -71,6 +71,8 @@ const asc = (k) => (k.includes('-') ? k : LOKAL[k] || k);
 const REDIGERBAR = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED'];
 const SPEC = JSON.parse(fs.readFileSync(path.join(APP, 'gamecenter.json'), 'utf8'));
 SPEC.leaderboards ||= []; SPEC.achievements ||= [];
+// --bara id1,id2: allt rör bara de här (t.ex. en prestation vars bild Apple svarade 500 på)
+if (opt('bara', '')) { const b = new Set(opt('bara').split(',')); SPEC.leaderboards = SPEC.leaderboards.filter((x) => b.has(x.id)); SPEC.achievements = SPEC.achievements.filter((x) => b.has(x.id)); }
 
 function bildMatt(fil) {
   const b = fs.readFileSync(fil);

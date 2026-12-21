@@ -1,4 +1,26 @@
-# HANDOVER – Dustmote Attic (avslutande överlämning 18 dec 2026, ~04:00)
+# HANDOVER – Dustmote Attic (21 dec 2026, ~06:10)
+
+## Läget nu
+- **App Store:** 1.2 ute. **1.3 (bygge 4) inskickad 21 dec 06:06** i reviewSubmission `7d1ebe0f`, WAITING_FOR_REVIEW, AFTER_APPROVAL,
+  med Game Center (3 topplistor, 17 prestationer). TestFlight: bygge 4 IN_BETA_TESTING, Carl INSTALLED.
+- **PPO-testet «Brevet först»** (b203e527) inskickat i eget inskick `911884e7`, WAITING_FOR_REVIEW, 50 %, 15 språk, iPhone.
+- **Självuppdatering:** 1.3.0 «Game Center» ute på Pages.
+- Inga bakgrundsjobb, loopar eller köplatser från den här sessionen.
+
+## Gör när Apple svarat
+1. 1.3 godkänd och READY_FOR_SALE (`node app/tools/asc-app.mjs koll`) → `node app/tools/asc-gamecenter.mjs koll` (allt LIVE),
+   sedan **`node app/tools/asc-ppo.mjs starta`** (om testet är godkänt). Skicka ingen ny App Store-version på 14 dagar efter starten.
+2. Efter 14 dagar eller ett säkert resultat: gör vinnaren till standard (ny version eller skärmbilderna i nästa version).
+3. Avslag → läs skälet (`asc-app.mjs inskick`), rätta, `asc-app.mjs skicka`.
+4. AI-ljudet job-000051 är fortfarande pausat (se äldre punkter nedan).
+
+## Game Center
+- Spelet: js/gamecenter.js (PRESTATIONER + gcSynka), plugin app/plugins/dustmote-gamecenter. ASC: app/gamecenter.json (skrivs av
+  tools/gc-spec.py), app/tools/asc-gamecenter.mjs `koll | allt [--bara id] | inskick --version X`. Medaljer: tools/gc-bilder.mjs.
+- Namn får vara högst 30 tecken (Apple). 175 poäng är kvar till nya prestationer; nya prestationer skickas med nästa appversion.
+
+---
+## Tidigare (18 dec)
 
 ## Läget nu
 - **Inget arbete pågår.** Inga bakgrundsskal, vakter eller loopar i sessionen. Byggjobbet job-000227 är COMPLETED.
