@@ -46,8 +46,10 @@ export function wall(P, room) {
   for (let x = -14; x < RW; x += 32) { P.b(x + 3, wy + 6, 26, 14, pan, 3); P.r(x + 4, wy + 7, 24, 1, pan[4]).r(x + 4, wy + 7, 1, 12, pan[4]); P.wood(x + 6, wy + 9, 20, 9, pan, 2, false, x); }
   P.r(0, FLOOR_Y - 5, RW, 5, pan[3]).r(0, FLOOR_Y - 5, RW, 1, pan[1]).r(0, FLOOR_Y - 1, RW, 1, pan[4]);
 }
+// brunt trä får en varmare ton, grått och målat golv behåller sin färg
+export const golvfarg = (f) => { const v = parseInt(f.slice(1), 16), kall = (v >> 16) - (v & 255) < 22; return kall ? f : mix(f, '#a8683a', 0.22); };
 export function floor(P, room) {
-  const a = ramp(mix(room.floor[0], '#a8683a', 0.22));
+  const a = ramp(golvfarg(room.floor[0]));
   let y = FLOOR_Y, i = 0;
   for (const h of [6, 7, 8, 9, 10, 11, 12]) {   // bredare plankor närmare spelaren
     for (let x = -((i * 41) % 66), k = 0; x < RW; x += 66, k++) { P.wood(x, y, 66, h, a, noise(i, k, 4) < 0.35 ? 3 : 2, false, i * 7 + k); P.r(x, y + h - 1, 66, 1, a[4]).r(x + 65, y, 1, h, a[4]); P.dot(x + 2, y + (h >> 1), a[4]).dot(x + 62, y + (h >> 1), a[4]); }

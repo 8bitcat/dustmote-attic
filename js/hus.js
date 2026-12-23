@@ -3,9 +3,9 @@
 import { rnd, mix } from './gfx.js';
 import { Pix, R, INK, noise } from './kit.js';
 import { plate } from './ram.js';
-import { ramp } from './mobler.js';
+import { ramp, wall, floor, golvfarg } from './mobler.js';
 import { star, flame } from './art.js';
-import { roomAt } from './data.js';
+import { roomAt, TAPETER, RW, RH, FLOOR_Y } from './data.js';
 const { gold: Go, iron: Ir, steel: St, oak: Oa, wal: Wa, red: Re, teal: Te, leaf: Le, blue: Bl, purple: Pu, cream: Cr, white: Wh, orange: Or, black: Bk, glass: Gl, clay: Cl, pink: Pi, plum: Pl } = R;
 const BOKF = [Re, Bl, Le, Go, Pu, Te, Pl, Oa, Cl];
 
@@ -20,8 +20,8 @@ function fonster(P, x, y, w, h, natt = false) {
 const bord = (P, x, y, w, h) => { P.r(x + 1, y, 2, h, Wa[2]).r(x + w - 3, y, 2, h, Wa[2]).r(x, y, w, 2, Oa[1]).r(x, y + 1, w, 1, Oa[3]); };
 const matta = (P, x, y, w) => { P.r(x, y, w, 3, Re[2]).r(x, y, w, 1, Re[3]).r(x, y + 2, w, 1, Re[3]); for (let i = 2; i < w - 2; i += 4) P.r(x + i, y + 1, 2, 1, Go[1]); };
 
-function grund(P, i, w, h) {
-  const RUM = roomAt(i), a = ramp(RUM.wall[0]), b = ramp(RUM.wall[2]), g = ramp(mix(RUM.floor[0], '#a8683a', 0.25)), F = h - 6, K = RUM.pat;
+function grund(P, i, w, h, stil) {
+  const RUM = { ...roomAt(i), ...stil }, a = ramp(RUM.wall[0]), b = ramp(RUM.wall[2]), g = ramp(golvfarg(RUM.floor[0])), F = h - 6, K = RUM.pat;
   P.r(0, 0, w, F, a[2]);
   if (K === 'stripe') for (let x = 0; x < w; x += 6) P.r(x, 0, 3, F, a[3]).r(x + 3, 0, 1, F, a[1]);
   else if (K === 'damask' || K === 'flower') for (let y = 2, r = 0; y < F; y += 5, r++) for (let x = r % 2 ? 1 : 4; x < w; x += 7) P.r(x, y, 1, 3, a[K === 'flower' ? 1 : 3]).r(x - 1, y + 1, 3, 1, a[K === 'flower' ? 1 : 3]);
@@ -111,8 +111,9 @@ function hj(P, x, y, r, q) { const n = 8; for (let i = 0; i < n; i++) { const a 
 
 const klistra = (P, L) => { for (let i = 0; i < P.d.length; i++) if (L.d[i]) P.d[i] = L.d[i]; };
 // ett öppet rum. md = klarade lägen (0–5): dammet och spindelväven försvinner steg för steg
-export const minirum = (i, w, h, md) => plate(`mini${i}-${Math.min(4, md)}`, w, h, (P) => {
-  grund(P, i, w, h); const B = h - 2;
+// tapet och golv = köpta (data.js TAPETER), '' = det gamla
+export const minirum = (i, w, h, md, tapet = '', golv = '') => plate(`mini${i}-${Math.min(4, md)}-${tapet}-${golv}`, w, h, (P) => {
+  const T = TAPETER[tapet], F = TAPETER[golv]; grund(P, i, w, h, { ...(T && { wall: T.wall, pat: T.pat }), ...(F && { floor: F.floor }) }); const B = h - 2;
   RUMMEN[i]((f) => { const L = new Pix(w, h); f(L); L.outline(); klistra(P, L); }, w, h, B);
   if (i !== 11) matta(P, Math.round(w * 0.3), h - 3, Math.round(w * 0.42));
   P.sh(0, 0, w, 2, 0.72).sh(0, 2, 2, h, 0.82).sh(w - 2, 2, 2, h, 0.82);
@@ -122,6 +123,11 @@ export const minirum = (i, w, h, md) => plate(`mini${i}-${Math.min(4, md)}`, w, 
     if (md < 2) for (const s of md ? [1] : [0, 1]) { const X = (x) => (s ? w - 1 - x : x), q = '#cfc4b8'; P.l(X(0), 0, X(11), 5, q).l(X(0), 0, X(5), 10, q).l(X(0), 0, X(9), 9, q); for (const r of [5, 9]) P.l(X(r), r * 0.45, X(r * 0.8), r * 0.8, q).l(X(r * 0.8), r * 0.8, X(r * 0.45), r, q); }
     if (md < 3) for (let k = 0; k < 4 - md; k++) P.e(5 + rnd(i * 9 + k) * (w - 10), h - 2, 2.6, 1.4, '#c0b2a4');
   }
+});
+// provbiten i tapetrutan: 19 × 19 bildpunkter ur den riktiga väggen (tapet och panel) eller golvet
+export const tapetprov = (rum, golv, id) => plate(`prov${id}-${golv ? 1 : 0}`, 19, 19, (P) => {
+  const L = new Pix(RW, RH); (golv ? floor : wall)(L, rum); const x0 = golv ? 56 : 40, y0 = golv ? FLOOR_Y + 21 : FLOOR_Y - 38;
+  for (let y = 0; y < 19; y++) for (let x = 0; x < 19; x++) P.d[y * 19 + x] = L.d[(y0 + y) * RW + x0 + x];
 });
 // en dörr med fyra speglar. nasta = den som går att öppna härnäst
 export const dorr = (nasta) => plate('dorr' + (nasta ? 1 : 0), 18, 27, (P) => {

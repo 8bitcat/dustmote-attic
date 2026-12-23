@@ -41,7 +41,9 @@ export const COLL = [
   { id: 'resor', name: ['The Voyages', 'Resorna'], ids: ['watch', 'compass', 'anchor', 'fish', 'shell'] },
   { id: 'kuriosa', name: ['Curiosities', 'Kuriosa'], ids: ['brush', 'frame', 'harmonica', 'bell', 'feather', 'glasses', 'hourglass'] },
 ];
-export const COLL_PRIS = { hints: 3, keys: 3 };
+// Tre stämplar per samling: hel, silver och guld (varje sak hittad COLL_NIVA gånger). COLL_PRIS = belöningen per stämpel
+export const COLL_NIVA = [1, 8, 25];
+export const COLL_PRIS = [{ hints: 3, keys: 3 }, { hints: 2, keys: 8 }, { hints: 3, keys: 15 }];
 // s6: inred huset. Klarade lägen låser upp saker som ställs ut på huset; i rutan Inred byts färg eller göms saken
 export const DECOR = [
   { id: 'krans', name: ['Wreath', 'Krans'], need: 1, cols: ['#c0392b', '#e8b55a', '#9ab8cc'] },
@@ -171,7 +173,46 @@ export function julOpen(d = new Date()) {
   const m = d.getMonth() + 1, day = d.getDate();
   return (m === 12 && day >= 18) || (m === 1 && day <= 6);
 }
-export const DOOR = (i) => (i <= 0 ? 0 : 2 + i);                 // nycklar som krävs för att låsa upp rum i
+// nycklar som krävs för att låsa upp rum i. Balansrundan 23 dec: de två första dörrarna kostar som förut, sedan växer priset.
+// Den som började före 1.4 behåller de gamla priserna (gammalt = true, se state.js doorCost)
+const DORRAR = [0, 3, 4, 8, 16, 24, 32, 40, 48, 54, 60, 66];
+export const DOOR = (i, gammalt = false) => (i <= 0 ? 0 : gammalt ? 2 + i : DORRAR[i]);
+// ---------- tapeterna: nycklarnas andra användning. Fem tapeter och fem golv till varje rum. Bara färg och mönster byts, så sakerna göms på samma
+// platser. Dagens rum har alltid det gamla, så att det är lika för alla ----------
+export const TAPETER = {
+  ros: { name: ['Rose Garden', 'Rosengård'], wall: ['#c48a8a', '#ad7070', '#5e3a38'], pat: 'flower' },
+  skog: { name: ['Forest Green', 'Skogsgrön'], wall: ['#4f6a4a', '#415a3d', '#3d2b25'], pat: 'damask' },
+  hav: { name: ['Sea Stripes', 'Havsrand'], wall: ['#6f9aa8', '#5c8796', '#3f4a52'], pat: 'stripe' },
+  sol: { name: ['Sunny Dots', 'Solprick'], wall: ['#e0c070', '#c8a550', '#7a5c44'], pat: 'dots' },
+  plommon: { name: ['Plum Damask', 'Plommondamast'], wall: ['#6a4c6c', '#593e5b', '#3d2b25'], pat: 'damask' },
+  mint: { name: ['Mint Tiles', 'Mintkakel'], wall: ['#a8ccb4', '#92b9a0', '#4f7a6a'], pat: 'tile' },
+  natt: { name: ['Starry Night', 'Stjärnnatt'], wall: ['#2e3a5a', '#26304c', '#3d2b25'], pat: 'stars' },
+  terra: { name: ['Terracotta', 'Terrakotta'], wall: ['#b8704e', '#a5603f', '#4d3829'], pat: 'stripe' },
+  gradde: { name: ['Cream Blossom', 'Gräddblom'], wall: ['#e0d0b0', '#c4a27e', '#6b4f3a'], pat: 'flower' },
+  // golven (samma lista, floor i stället för wall)
+  ek: { name: ['Honey Oak', 'Honungsek'], floor: ['#b08a58', '#8a6840'] },
+  valnot: { name: ['Walnut', 'Valnöt'], floor: ['#5e4434', '#453025'] },
+  korsbar: { name: ['Cherrywood', 'Körsbärsträ'], floor: ['#8e5240', '#6c3b2e'] },
+  ask: { name: ['Grey Ash', 'Grå ask'], floor: ['#8c867c', '#6c675f'] },
+  bla: { name: ['Painted Blue', 'Målat blått'], floor: ['#56707e', '#415762'] },
+};
+// per rum: fem tapeter (k 0–4) och fem golv (k från GOLV0)
+export const GOLV0 = 5;
+export const RUMSTAPET = [
+  ['ros', 'hav', 'sol', 'plommon', 'mint', 'ek', 'valnot', 'korsbar', 'ask', 'bla'],
+  ['hav', 'sol', 'mint', 'natt', 'gradde', 'valnot', 'korsbar', 'ask', 'bla', 'ek'],
+  ['plommon', 'mint', 'natt', 'terra', 'ros', 'korsbar', 'ask', 'bla', 'ek', 'valnot'],
+  ['natt', 'terra', 'gradde', 'ros', 'skog', 'ask', 'bla', 'ek', 'valnot', 'korsbar'],
+  ['gradde', 'ros', 'skog', 'sol', 'plommon', 'bla', 'ek', 'valnot', 'korsbar', 'ask'],
+  ['skog', 'hav', 'sol', 'plommon', 'mint', 'ek', 'valnot', 'korsbar', 'ask', 'bla'],
+  ['sol', 'plommon', 'mint', 'natt', 'terra', 'valnot', 'korsbar', 'ask', 'bla', 'ek'],
+  ['mint', 'terra', 'gradde', 'ros', 'skog', 'korsbar', 'ask', 'bla', 'ek', 'valnot'],
+  ['gradde', 'ros', 'skog', 'hav', 'plommon', 'ask', 'bla', 'ek', 'valnot', 'korsbar'],
+  ['ros', 'skog', 'hav', 'plommon', 'mint', 'bla', 'ek', 'valnot', 'korsbar', 'ask'],
+  ['hav', 'sol', 'plommon', 'mint', 'natt', 'ek', 'valnot', 'korsbar', 'ask', 'bla'],
+  ['plommon', 'mint', 'natt', 'terra', 'gradde', 'valnot', 'korsbar', 'ask', 'bla', 'ek'],
+];
+export const TAPET_PRIS = (i, k) => 5 + (i >> 1) + (k % GOLV0);
 export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140, gata: 165 })[mode] || 150) - Math.min(i, 11) * 3);
 export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
 

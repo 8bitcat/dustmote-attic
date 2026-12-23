@@ -6,7 +6,7 @@
   "description": "Dustmote Attic (io.eightbitcat.dustmoteattic)",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node tools/i18n-koll.mjs && node tools/rumprov.mjs && node tools/utan-nat.mjs && node tools/ljud-status0.mjs && node tools/miljo-prov.mjs && node tools/dela-koll.mjs && node tools/stats-prov.mjs && node tools/gc-prov.mjs",
+    "test": "node tools/i18n-koll.mjs && node tools/rumprov.mjs && node tools/utan-nat.mjs && node tools/ljud-status0.mjs && node tools/miljo-prov.mjs && node tools/dela-koll.mjs && node tools/stats-prov.mjs && node tools/gc-prov.mjs && node tools/balans-prov.mjs",
     "test:gamla": "node tools/prov.mjs"
   },
   "devDependencies": {

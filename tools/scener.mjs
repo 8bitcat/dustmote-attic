@@ -8,4 +8,6 @@ SC.push(['lage-natt', rum(5, 'natt')], ['lage-skugga', rum(2, 'skugga')], ['lage
 SC.push(['ruta-rumskort', ruta('roomcard', { i: 1 })], ['ruta-gava', ruta('gift')], ['ruta-dagens', ruta('dagens')], ['ruta-butik', ruta('shop')], ['ruta-vanner', ruta('friends')], ['ruta-installningar', ruta('settings')], ['ruta-sprak', ruta('lang')],
   ['ruta-fler-spel', ruta('more')], ['ruta-samlarbok', ruta('book', {}, { tab: 'obj' })], ['ruta-samlarbok-brev', ruta('book', {}, { tab: 'brev' })], ['ruta-svit', ruta('streak')], ['ruta-notis', ruta('notis')], ['ruta-inred', ruta('inred')],
   ['ruta-paus', ruta('pause', {}, { i: 0 })], ['ruta-tid-slut', ruta('timeup', { found: 6 }, { i: 2, hitta: 6 })], ['ruta-resultat', ruta('result', { stars: 3, keys: 3, letter: true, left: 71, wrong: 1, hints: 0, room: 1, mode: 'dag', t0: -9, combo: 3, comboKeys: 1 }, { i: 1 })],
-  ['ruta-brev', ruta('letter', { i: 2 })], ['ruta-beloning', ruta('reward', { icon: 'key', title: 'Dag 4', body: '3 nycklar' })]);
+  ['ruta-brev', ruta('letter', { i: 2 })], ['ruta-beloning', ruta('reward', { icon: 'key', title: 'Dag 4', body: '3 nycklar' })],
+  // 1.4: tapeter och golv
+  ['ruta-tapet', ruta('tapet', { i: 0, v: 'plommon' })], ['ruta-golv', ruta('tapet', { i: 1, golv: true, v: 'natt', g: 'bla' })]);

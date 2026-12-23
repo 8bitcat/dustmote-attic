@@ -9,6 +9,10 @@
 - **Självuppdatering:** 1.3.0 «Game Center» på Pages (zip 200).
 - **App Store-händelsen «The Yule Attic»** visas till 6 jan och går ut av sig själv.
 
+## Balansrundan 23 dec (grenen `balans`)
+- Klar men inte släppt. Går ut som självuppdatering 1.4.0, ingen ny App Store-version. Se BESLUT.md 23 dec.
+- `npm test` kräver Sonniss-filerna i `audio/miljo/` (finns bara i spelets egen mapp, inte i en worktree).
+
 ## Väntar – gör detta när tornet väcker dig
 1. **Skicka ingen ny App Store-version före 6 jan 2027.** En ny version avslutar PPO-testet. Ändringar går ut som självuppdatering.
 2. **Från 6 jan, eller vid ett säkert resultat:** läs PPO-resultatet och gör den vinnande bildordningen till standard i nästa version.
