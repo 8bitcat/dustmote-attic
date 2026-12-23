@@ -1,12 +1,12 @@
 // Scenmotorn: ett rum med zoom (nyp eller knappen), panorering, klickrutor, tidtagning, ledtrådar, nattlyktan och
 // guiden första gången. Listan med de åtta föremålen ligger längst ned. Allt ritas i logiska pixlar (gfx.js V).
-import { V, PAL, rect, panel, spr, sprite, glow, glowCanvas, dust, icon, discCanvas, BAYER } from './gfx.js';
+import { V, PAL, rect, panel, spr, sprite, sprSize, glow, dust, icon, discCanvas, ringC, ekvagg, ram } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, block, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import { play, music, ambience, miljo } from './sound.js';
-import { compose, season } from './room.js';
+import { compose, season, itemShadow } from './room.js';
 import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL, RIDDLE } from './data.js';
 import { S, persist, foundObj, owns, finishRoom, collOf, collHave } from './state.js';
 
@@ -230,6 +230,10 @@ export function updateScene(dt) {
   R.fx = R.fx.filter((f) => G.t - f.t < 1.2);
 }
 
+// ordläget: ett ord som är bredare än rutan delas med bindestreck
+function delaOrd(s, w) {
+  return wrap(s, w).flatMap((ln) => { if (textW(ln) <= w) return [ln]; let n = Math.ceil(ln.length / 2) + 1; while (n > 3 && textW(ln.slice(0, n) + '-') > w) n--; return [ln.slice(0, n) + '-', ln.slice(n)]; });
+}
 // ---------- ritning ----------
 let nightC = null;
 function nightMask(c) {
@@ -237,22 +241,19 @@ function nightMask(c) {
   if (!nightC || nightC.width !== vw || nightC.height !== vh) { nightC = document.createElement('canvas'); nightC.width = vw; nightC.height = vh; }
   const n = nightC.getContext('2d');
   n.globalCompositeOperation = 'source-over'; n.clearRect(0, 0, vw, vh);
-  n.fillStyle = 'rgba(10,7,16,0.95)'; n.fillRect(0, 0, vw, vh);
+  n.fillStyle = 'rgba(10,7,16,0.95)'; { const x = Math.max(0, Math.round(offX())), y = Math.max(0, Math.round(offY())); n.fillRect(x, y, vw - 2 * x, vh - 2 * y); }
   const sp = toScreen(R.lantern.x, R.lantern.y);
   const rad = Math.min(Math.round(vw * 0.42), Math.round(46 * R.z / 4) * 4);   // i steg om 4 px (masken cachas per radie)
   n.globalCompositeOperation = 'destination-out';
-  const core = discCanvas(Math.round(rad * 0.72), '#000');
-  n.drawImage(core, Math.round(sp.x - vx - core.width / 2), Math.round(sp.y - vy - core.height / 2));
-  const gl = glowCanvas(rad, '#000');
-  for (let i = 0; i < 3; i++) n.drawImage(gl, Math.round(sp.x - vx - rad), Math.round(sp.y - vy - rad));
+  for (const [f, a] of [[1.12, 0.35], [0.96, 0.6], [0.8, 1]]) { const k = discCanvas(Math.round(rad * f), '#000'); n.globalAlpha = a; n.drawImage(k, Math.round(sp.x - vx - k.width / 2), Math.round(sp.y - vy - k.height / 2)); }
+  n.globalAlpha = 1;
   c.drawImage(nightC, vx, vy);
-  glow(c, sp.x, sp.y, rad * 0.8, PAL.lamp, 0.3);
+  glow(c, sp.x, sp.y, rad * 0.8, PAL.lamp, 0.5);
 }
 export function drawScene(c) {
   if (!R || !Lay) return;
   const { vx, vy, vw, vh, hudY, hudH, listY, cellH, btnY, btnH } = Lay;
-  rect(c, 0, 0, V.W, V.H, PAL.ink1);
-  for (let y = 0; y < V.H; y += 3) rect(c, 0, y, V.W, 1, PAL.ink2);   // mörk ekpanel bakom allt
+  ekvagg(c, V.W, V.H);   // mörk ekpanel bakom allt
   // ---- rummet ----
   c.save(); c.beginPath(); c.rect(vx, vy, vw, vh); c.clip();
   const o = toScreen(0, 0), z = R.z;
@@ -264,29 +265,26 @@ export function drawScene(c) {
     for (let i = 0; i < 16; i++) { const fx = w.x + 1 + ((i * 37 + Math.sin(G.t * 1.3 + i) * 3) % (w.w - 2) + w.w) % (w.w - 2), fy = w.y + ((G.t * (8 + (i % 3) * 3) + i * 13) % w.h), p = toScreen(fx, fy); rect(c, p.x, p.y, Math.max(1, Math.round(z)), Math.max(1, Math.round(z)), '#ffffff'); }
   }
   for (const it of R.items) {
-    let a = 1, s = 1, dy = 0;
+    let dy = 0;
     // a1: saken lyfter i rummet (0,15 s) och flyger sedan till sin ruta i listan (ritas efter listan)
-    if (it.found) { const u = (G.t - it.ft) / 0.15; if (u >= 1) continue; s = 1 + u * 0.4; dy = -u * 4; }
-    const k = sprite(it.id, 0, null, it.flip), p = toScreen(it.x + it.w / 2, it.y + it.h / 2 + dy);
-    c.save(); c.globalAlpha = a;
-    c.drawImage(k, Math.round(p.x - it.w * z * s / 2), Math.round(p.y - it.h * z * s / 2), Math.round(it.w * z * s), Math.round(it.h * z * s));
-    c.restore();
+    if (it.found) { const u = (G.t - it.ft) / 0.15; if (u >= 1) continue; dy = -Math.round(u * 5); }
+    const p = toScreen(it.x, it.y); itemShadow(c, p.x, p.y, it.w, it.h, z);
+    c.drawImage(sprite(it.id, 0, null, it.flip), Math.round(p.x), Math.round(p.y + dy * z), Math.round(it.w * z), Math.round(it.h * z));
   }
   if (R.mode === 'natt' && !(R.over && R.found >= R.items.length)) nightMask(c);
   else dust(c, vx, vy, vw, vh, G.t, 0.55);
   // ledtråden: en pulserande ring runt föremålet
   if (R.hint && G.t - R.hint.t < 6) {
     const it = R.hint.it, p = toScreen(it.x + it.w / 2, it.y + it.h / 2), rr = (Math.max(it.w, it.h) * 0.8 + 4 + Math.sin(G.t * 8) * 2) * Math.max(1, z * 0.8);
-    c.strokeStyle = PAL.br0; c.lineWidth = 2; c.beginPath(); c.arc(Math.round(p.x), Math.round(p.y), rr, 0, Math.PI * 2); c.stroke();
-    c.strokeStyle = PAL.re1; c.lineWidth = 1; c.beginPath(); c.arc(Math.round(p.x), Math.round(p.y), rr + 2, 0, Math.PI * 2); c.stroke();
-    glow(c, p.x, p.y, rr * 1.6, PAL.lamp, 1.2);
+    ringC(c, p.x, p.y, rr + 2, PAL.re2, 1); ringC(c, p.x, p.y, rr + 1, PAL.br0, 2); ringC(c, p.x, p.y, rr - 1, PAL.br2, 1);
+    glow(c, p.x, p.y, Math.round(rr / 4) * 6, PAL.lamp, 1);
   }
   for (const f of R.fx) {
     const u = (G.t - f.t), p = toScreen(f.x, f.y);
     if (f.k === 'miss' && u < 0.6) { const s = 3 + Math.round(u * 6), col = PAL.re1; for (let i = -s; i <= s; i++) { rect(c, p.x + i, p.y + i, 2, 2, col); rect(c, p.x + i, p.y - i, 2, 2, col); } if (!f.free) text(c, `-${PENALTY}s`, p.x + 6, p.y - 10 - u * 14, { color: PAL.re0, outline: PAL.ink0 }); }
     if (f.k === 'combo' && u < 1.1) text(c, `×${f.n}  +${COMBO_T}s`, p.x, p.y - 8 - Math.round(u * 16), { align: 'c', color: f.n >= 5 ? PAL.lamp : PAL.br0, outline: PAL.ink0 });
     if (f.k === 'bryt' && u < 0.8) text(c, L(['Combo lost', 'Kombon bröts']), p.x, p.y + Math.round(u * 8), { align: 'c', color: PAL.pa3, outline: PAL.ink0 });
-    if (f.k === 'spark' && u < 0.9) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + u * 2, d = 4 + u * 26; rect(c, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 2, 2, i % 2 ? PAL.br0 : PAL.lamp); }
+    if (f.k === 'spark' && u < 0.9) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + u * 2, d = 4 + u * 26; { const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; rect(c, x - 1, y, 3, 1, i % 2 ? PAL.br1 : PAL.lamp); rect(c, x, y - 1, 1, 3, i % 2 ? PAL.br1 : PAL.lamp); rect(c, x, y, 1, 1, '#fffbe6'); } }
   }
   // klart: dammet blåser bort
   if (R.over && R.found >= R.items.length) {
@@ -296,7 +294,12 @@ export function drawScene(c) {
   }
   c.restore();
   // ram runt rummet
-  rect(c, vx - 2, vy - 2, vw + 4, 2, PAL.wd3); rect(c, vx - 2, vy + vh, vw + 4, 2, PAL.wd3); rect(c, vx - 2, vy, 2, vh, PAL.wd3); rect(c, vx + vw, vy, 2, vh, PAL.wd3);
+  {   // tavelramen sitter tätt runt rummet när hela rummet syns
+    const x0 = Math.max(vx, Math.round(vx + offX())), y0 = Math.max(vy, Math.round(vy + offY())), x1 = Math.min(vx + vw, Math.round(vx + offX() + RW * z)), y1 = Math.min(vy + vh, Math.round(vy + offY() + RH * z));
+    // tavlan hänger i två snören när det finns plats ovanför
+    if (y0 - vy > 10) for (const x of [x0 + 30, x1 - 31]) { rect(c, x, vy - 4, 1, y0 - vy + 2, PAL.br3); rect(c, x + 1, vy - 4, 1, y0 - vy + 2, PAL.ink0); rect(c, x - 1, y0 - 6, 4, 3, PAL.br1); }
+    ram(c, x0, y0, x1 - x0, y1 - y0);
+  }
   hit(vx, vy, vw, vh, (tp) => tapRoom(tp), { quiet: true });
   // s4: gåtan överst i rummet (tryck går igenom till rummet)
   if (R.mode === 'gata' && R.sel && !R.over) {
@@ -332,28 +335,28 @@ export function drawScene(c) {
     it.cell = { x: x + cw / 2, y: y + cellH / 2 };
     y -= bo;
     panel(c, x, y, cw, cellH, done ? 'dark' : hl || (it.found && fl > FLY - 0.1) ? 'brass' : 'paper', false);
-    const sz = { w: it.w, h: it.h }, sc = 2;
     if (R.mode === 'gata' && !it.found) {   // s4: ett frågetecken per gåta, den valda lyser
-      if (R.sel === it) rect(c, x + 1, y + 1, cw - 2, cellH - 2, PAL.br1), panel(c, x + 2, y + 2, cw - 4, cellH - 4, 'paper', false);
+      if (R.sel === it) panel(c, x, y, cw, cellH, 'brass', false), panel(c, x + 3, y + 3, cw - 6, cellH - 8, 'paper', false);
       text(c, '?', x + cw / 2, y + 7, { align: 'c', color: R.sel === it ? PAL.re2 : PAL.ink3, scale: 2 });
       text(c, String(i + 1), x + 4, y + cellH - 11, { color: PAL.ink4 });
     } else if (R.mode === 'ord') {
-      const lines = wrap(L(OBJ[it.id]), cw - 4);
+      const lines = delaOrd(L(OBJ[it.id]), cw - 6);
       lines.slice(0, 2).forEach((ln, k) => text(c, ln, x + cw / 2, y + (lines.length > 1 ? 5 : 10) + k * 10, { align: 'c', color: done ? PAL.ink4 : PAL.ink1 }));
     } else {
-      spr(c, it.id, x + Math.round((cw - sz.w * sc) / 2), y + Math.round((cellH - sz.h * sc) / 2), { scale: sc, sil: R.mode === 'skugga' && !done ? PAL.ink2 : null, alpha: done ? 0.35 : 1 });
+      const sz = sprSize(it.id, 2);
+      spr(c, it.id, x + Math.round((cw - sz.w) / 2), y + Math.round((cellH - 1 - sz.h) / 2), { scale: 2, sil: R.mode === 'skugga' && !done ? PAL.ink2 : null, alpha: done ? 0.35 : 1 });
     }
-    if (done) { icon(c, 'check', x + cw - 14, y + cellH - 13); rect(c, x + 4, y + cellH / 2, cw - 8, 1, PAL.ink3); }
+    if (done) icon(c, 'check', x + cw - 16, y + cellH - 17);
     hit(x, y, cw, cellH, () => { if (it.found) return; if (R.mode === 'gata') { R.sel = it; play('klick', 0.5); return; } say1(L(OBJ[it.id])); }, { quiet: true });
   });
-  // fynden i luften: en båge från rummet till rutan, och saken krymper till listans storlek
+  // fynden i luften: en båge från rummet till rutan, i listans storlek
   for (const it of R.items) {
     if (!it.found || !it.cell) continue;
     const f = G.t - it.ft; if (f < 0.15 || f >= FLY) continue;
     const u = (f - 0.15) / (FLY - 0.15), e = u * u * (3 - 2 * u), a = toScreen(it.x + it.w / 2, it.y + it.h / 2 - 4);
-    const px = a.x + (it.cell.x - a.x) * e, py = a.y + (it.cell.y - a.y) * e - Math.sin(u * Math.PI) * 30, z0 = R.z * 1.4, sc = z0 + (2 - z0) * e;
-    glow(c, px, py, 12, PAL.lamp, 0.9);
-    c.drawImage(sprite(it.id, 0, null, it.flip), Math.round(px - it.w * sc / 2), Math.round(py - it.h * sc / 2), Math.round(it.w * sc), Math.round(it.h * sc));
+    const px = a.x + (it.cell.x - a.x) * e, py = a.y + (it.cell.y - a.y) * e - Math.sin(u * Math.PI) * 30;
+    glow(c, px, py, 16, PAL.lamp, 0.9);
+    spr(c, it.id, px, py, { scale: u < 0.3 && R.z < 2 ? 1 : 2, center: true });
   }
 
   // ---- knapparna: ledtråd, zoom, nattlampa ----

@@ -60,9 +60,15 @@ const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; 
 const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const del = (t, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length, 0); b.write(t, 4, 'latin1'); d.copy(b, 8); b.writeUInt32BE(crc(b.subarray(4, 8 + d.length)), 8 + d.length); return b; };
 // RGB utan alfakanal (Apple vill ha det så)
-export function png(cv, fil, S = 1) {
-  const W = cv.width * S, H = cv.height * S, rad = Buffer.alloc(1 + W * 3), ut = [];
-  for (let y = 0; y < cv.height; y++) { for (let x = 0; x < W; x++) { const j = (y * cv.width + Math.floor(x / S)) * 4; rad[1 + x * 3] = cv.data[j]; rad[2 + x * 3] = cv.data[j + 1]; rad[3 + x * 3] = cv.data[j + 2]; } for (let k = 0; k < S; k++) ut.push(Buffer.from(rad)); }
-  const h = Buffer.alloc(13); h.writeUInt32BE(W, 0); h.writeUInt32BE(H, 4); h[8] = 8; h[9] = 2;
+// bw, bh: bildens exakta mått (det som sticker ut till höger och nedåt klipps)
+export function png(cv, fil, S = 1, bw = cv.width * S, bh = cv.height * S) {
+  const ut = [];
+  for (let y = 0; y < bh; y++) {
+    if (y % S && y) { ut.push(ut[ut.length - 1]); continue; }
+    const rad = Buffer.alloc(1 + bw * 3), v = Math.floor(y / S) * cv.width;
+    for (let x = 0; x < bw; x++) { const j = (v + Math.floor(x / S)) * 4; rad[1 + x * 3] = cv.data[j]; rad[2 + x * 3] = cv.data[j + 1]; rad[3 + x * 3] = cv.data[j + 2]; }
+    ut.push(rad);
+  }
+  const h = Buffer.alloc(13); h.writeUInt32BE(bw, 0); h.writeUInt32BE(bh, 4); h[8] = 8; h[9] = 2;
   fs.writeFileSync(fil, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), del('IHDR', h), del('IDAT', zlib.deflateSync(Buffer.concat(ut), { level: 6 })), del('IEND', Buffer.alloc(0))]));
 }

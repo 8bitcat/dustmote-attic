@@ -89,13 +89,26 @@ for (const [ch, def] of Object.entries(G)) {
 }
 const SPACE = 3;
 const atlases = new Map();
-function atlas(color) {
-  let a = atlases.get(color);
+// stora bokstäver (scale 2 och 3) är inte förstorade: hörnen rundas i en bildpunkt (scale2x), så att allt i spelet
+// har samma pixelstorlek
+function atlas(color, n = 1) {
+  const key = color + n;
+  let a = atlases.get(key);
   if (a) return a;
-  a = document.createElement('canvas'); a.width = atlasW; a.height = ROWS;
+  a = document.createElement('canvas'); a.width = atlasW * n; a.height = ROWS * n;
   const c = a.getContext('2d'); c.fillStyle = color;
-  for (const g of Object.values(glyphs)) g.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') c.fillRect(g.x + x, y, 1, 1); });
-  atlases.set(color, a);
+  for (const g of Object.values(glyphs)) {
+    const p = (x, y) => g.rows[y]?.[x] === '#';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < g.w; x++) {
+      const E = p(x, y), B = p(x, y - 1), D = p(x - 1, y), F = p(x + 1, y), H = p(x, y + 1), hv = B !== H && D !== F;
+      for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
+        let on = E;
+        if (n > 1 && hv && (u === 0 || u === n - 1) && (v === 0 || v === n - 1)) { const si = u ? F : D, up = v ? H : B; if (si === up) on = si; }
+        if (on) c.fillRect((g.x + x) * n + u, y * n + v, 1, 1);
+      }
+    }
+  }
+  atlases.set(key, a);
   return a;
 }
 export const LINE = 11;
@@ -107,11 +120,11 @@ export function textW(s, scale = 1) {
   return Math.max(0, w - 1) * scale;
 }
 function raw(c, s, x, y, color, scale) {
-  const a = atlas(color);
+  const a = atlas(color, scale);
   for (const ch of String(s)) {
     if (ch === ' ') { x += SPACE * scale; continue; }
     const g = gl(ch);
-    c.drawImage(a, g.x, 0, g.w, ROWS, x, y, g.w * scale, ROWS * scale);
+    c.drawImage(a, g.x * scale, 0, g.w * scale, ROWS * scale, x, y, g.w * scale, ROWS * scale);
     x += (g.w + 1) * scale;
   }
 }
@@ -121,8 +134,8 @@ export function text(c, s, x, y, o = {}) {
   s = String(s);
   if (o.align === 'c') x -= Math.round(textW(s, scale) / 2); else if (o.align === 'r') x -= textW(s, scale);
   x = Math.round(x); y = Math.round(y);
-  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx * scale, y + dy * scale, o.outline, scale);
-  if (o.shadow) raw(c, s, x, y + scale, o.shadow, scale);
+  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx, y + dy, o.outline, scale);
+  if (o.shadow) raw(c, s, x, y + 1, o.shadow, scale);
   raw(c, s, x, y, color, scale);
 }
 export function wrap(s, maxW, scale = 1) {

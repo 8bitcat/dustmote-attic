@@ -1,6 +1,8 @@
 // Delningsbilden för dagens rum: rummets tid och stjärnor, utan att visa var sakerna ligger.
 // I appen delas bilden med iOS delningsruta (Filesystem + Share) om de finns, annars med webbvyns navigator.share.
-import { PAL, rect, spr, glow } from './gfx.js';
+import { PAL, spr, glow, sprSize, logo, panel, inset } from './gfx.js';
+import { compose } from './room.js';
+import { dailyRoom } from './state.js';
 import { text } from './font.js';
 import { L } from './i18n.js';
 import { streakNow } from './state.js';
@@ -17,16 +19,18 @@ export function shareText(r, utanLank = false) {
 export function shareCanvas(r) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
   const c = k.getContext('2d'); c.imageSmoothingEnabled = false;
-  for (let y = 0; y < H; y++) rect(c, 0, y, W, 1, y < 150 ? (y % 9 === 0 ? '#5a4036' : '#7a5c4c') : '#8a6a4f');
-  glow(c, 108, 120, 70, PAL.lamp, 1.5);
-  spr(c, 'ottilia', 20, 60, { scale: 2 });
-  spr(c, 'heir', 150, 110, { scale: 3 });
-  text(c, 'DUSTMOTE ATTIC', W / 2, 8, { align: 'c', scale: 2, color: PAL.br1, outline: PAL.ink0 });
-  text(c, L(['Daily room #{0}', 'Dagens rum #{0}'], r.n), W / 2, 28, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
-  text(c, fmtS(r.secs | 0), 108, 70, { align: 'c', scale: 3, color: PAL.pa0, outline: PAL.ink0 });
-  for (let i = 0; i < 3; i++) text(c, i < r.stars ? '★' : '☆', 84 + i * 18, 104, { scale: 2, color: i < r.stars ? PAL.br1 : PAL.wd1, outline: PAL.ink0 });
+  // dagens rum utan de åtta sakerna (det ska inte synas var de ligger), med en skylt framför
+  c.drawImage(compose(dailyRoom().room, 'dela', 0, 0).base, 0, -8);
+  panel(c, 48, 4, 120, 40, 'wood'); const lg = logo(); c.drawImage(lg, 108 - (lg.width >> 1), 9);
+  text(c, 'ATTIC', 108, 29, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
+  panel(c, 30, 54, 156, 112, 'wood'); inset(c, 36, 60, 144, 99);
+  text(c, L(['Daily room #{0}', 'Dagens rum #{0}'], r.n), 108, 66, { align: 'c', color: PAL.re2 });
+  glow(c, 108, 92, 34, PAL.lamp, 1); const z = sprSize('i_star', 2);
+  for (let i = 0; i < 3; i++) spr(c, i < r.stars ? 'i_star' : 'i_star0', Math.round(108 - z.w / 2 + (i - 1) * 30), 78 + (i === 1 ? 0 : 3), { scale: 2 });
+  text(c, fmtS(r.secs | 0), 108, 112, { align: 'c', scale: 3, color: PAL.ink1 });
+  spr(c, 'ottilia', 10, 126); spr(c, 'heir', 176, 140, { scale: 2 });
   const sn = streakNow();
-  if (sn > 1) text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), W / 2, 176, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
+  if (sn > 1) text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), W / 2, 144, { align: 'c', color: PAL.ink3 });
   text(c, L(['Can you find them faster?', 'Hittar du dem fortare?']), W / 2, 194, { align: 'c', color: PAL.br0, outline: PAL.ink0 });
   const big = document.createElement('canvas'); big.width = W * 5; big.height = H * 5;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(k, 0, 0, W * 5, H * 5);

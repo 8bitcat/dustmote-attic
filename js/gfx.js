@@ -7,7 +7,7 @@ import { Pix } from './kit.js';
 
 // konceptets palett (#2a1d1a #8a6a4f #f2e2c0 #c9463d #5fa8a0) med toner runt omkring
 export const PAL = {
-  ink0: '#160f0d', ink1: '#2a1d1a', ink2: '#3d2b25', ink3: '#5a4036', ink4: '#7a5c4c',
+  ink0: '#241614', ink1: '#33211d', ink2: '#432e27', ink3: '#5a4036', ink4: '#7a5c4c',
   wd0: '#c9a27a', wd1: '#a88360', wd2: '#8a6a4f', wd3: '#6b4f3a', wd4: '#4d3829',
   pa0: '#fff6e0', pa1: '#f2e2c0', pa2: '#e0c99c', pa3: '#c4a878',
   br0: '#ffe7a3', br1: '#e8b55a', br2: '#c48a32', br3: '#8f5f1e', br4: '#5c3c12',
@@ -91,6 +91,7 @@ export function ringC(c, cx, cy, r, col, w = 1) {
 // ---------- pixelcirklar (förrenderade masker) ----------
 const discs = new Map();
 export function discCanvas(r, col) {
+  r = Math.round(r * 2) / 2;   // halva steg: annars en ny canvas för varje bildruta (röken ur skorstenen)
   const key = r + col;
   let k = discs.get(key);
   if (!k) {
@@ -104,9 +105,8 @@ export function discCanvas(r, col) {
 }
 export function disc(c, cx, cy, r, col) { const k = discCanvas(r, col); c.drawImage(k, Math.round(cx - k.width / 2), Math.round(cy - k.height / 2)); }
 
-// rastrerat ljussken (ingen mjuk gradient): cachas per radie och färg
+// ljussken i fyra platta ringar (ingen mjuk gradient och inget raster): cachas per radie och färg
 const glows = new Map();
-export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export function glowCanvas(r, color) {
   r = Math.max(2, Math.round(r));
   const key = r + color;
@@ -114,12 +114,11 @@ export function glowCanvas(r, color) {
   if (!g) {
     g = document.createElement('canvas'); g.width = g.height = r * 2;
     const k = g.getContext('2d'); k.fillStyle = color;
-    for (let py = 0; py < r * 2; py++) for (let px = 0; px < r * 2; px++) {
-      const d = Math.hypot(px - r + 0.5, py - r + 0.5) / r;
-      if (d >= 1) continue;
-      const v = (1 - d) * (1 - d) * 1.25;
-      if (v * 16 > BAYER[(px & 3) + (py & 3) * 4] + 0.5) k.fillRect(px, py, 1, 1);
+    for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) {
+      const d = Math.hypot(x - r + 0.5, y - r + 0.5) / r; if (d >= 1) continue;
+      k.globalAlpha = d < 0.34 ? 1 : d < 0.56 ? 0.66 : d < 0.78 ? 0.38 : 0.16; k.fillRect(x, y, 1, 1);
     }
+    if (glows.size > 160) glows.clear();
     glows.set(key, g);
   }
   return g;
@@ -144,50 +143,8 @@ export function dust(c, x, y, w, h, t, alpha = 0.7, col = PAL.dust, n = 34) {
   c.restore();
 }
 
-// ---------- ramar och skyltar ----------
-// kind: 'wood' (ekram med ådring), 'paper' (gulnat papper), 'brass' (mässingsplåt med nitar), 'dark' (natt), 'teal' (emalj)
-const PANEL = {
-  wood: { a: PAL.wd3, b: PAL.wd4, edge: PAL.ink1, hi: PAL.wd2, lo: PAL.wd4 },
-  paper: { a: PAL.pa1, b: PAL.pa2, edge: PAL.ink3, hi: PAL.pa0, lo: PAL.pa2 },
-  brass: { a: PAL.br2, b: PAL.br3, edge: PAL.br4, hi: PAL.br1, lo: PAL.br3 },
-  dark: { a: PAL.ink2, b: PAL.ink1, edge: PAL.ink0, hi: PAL.ink3, lo: PAL.ink0 },
-  teal: { a: PAL.te2, b: PAL.te3, edge: PAL.ink1, hi: PAL.te1, lo: PAL.te3 },
-};
-export function panel(c, x, y, w, h, kind = 'wood', deco = true) {
-  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = PANEL[kind] || PANEL.wood;
-  rect(c, x + 2, y + h, w - 2, 2, 'rgba(14,8,6,0.45)');
-  rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
-  rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
-  if (kind === 'wood') {   // ådring: långa ljusare och mörkare streck
-    for (let py = y + 3; py < y + h - 3; py += 3) {
-      const r = rnd(py * 31 + x), len = 6 + Math.floor(r * (w - 14));
-      const px = x + 3 + Math.floor(rnd(py * 7 + w) * Math.max(1, w - len - 6));
-      rect(c, px, py, len, 1, r < 0.5 ? K.b : PAL.wd2);
-    }
-  } else if (kind === 'paper') {   // fläckar och veck
-    for (let i = 0; i < Math.floor(w * h / 400); i++) { const fx = x + 3 + rnd(i * 5 + x) * (w - 6), fy = y + 3 + rnd(i * 9 + y) * (h - 6); rect(c, fx, fy, 1, 1, PAL.pa2); }
-  }
-  rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
-  rect(c, x + 2, y + h - 2, w - 4, 1, K.lo); rect(c, x + w - 2, y + 2, 1, h - 4, K.lo);
-  if (deco && (kind === 'brass' || kind === 'wood')) { rivet(c, x + 3, y + 3); rivet(c, x + w - 5, y + 3); rivet(c, x + 3, y + h - 5); rivet(c, x + w - 5, y + h - 5); }
-}
-export function rivet(c, x, y) { rect(c, x, y, 2, 2, PAL.br3); rect(c, x, y, 1, 1, PAL.br0); }
-// en pappersetikett som hänger i ett snöre (rubriker på rutorna)
-export function tag(c, cx, y, label, col = PAL.pa1) {
-  const tw = textW(label) + 18, x = Math.round(cx - tw / 2);
-  // snöret
-  rect(c, Math.round(cx) - 10, y - 5, 1, 5, PAL.ink3); rect(c, Math.round(cx) + 10, y - 5, 1, 5, PAL.ink3);
-  rect(c, x + 2, y + 15, tw - 2, 2, 'rgba(14,8,6,0.45)');
-  rect(c, x, y + 1, tw, 13, PAL.ink2); rect(c, x + 1, y, tw - 2, 15, PAL.ink2);
-  rect(c, x + 1, y + 1, tw - 2, 13, col);
-  rect(c, x + 2, y + 1, tw - 4, 1, PAL.pa0);
-  rect(c, x + 1, y + 12, tw - 2, 2, PAL.pa2);
-  // hål med mässingsring i vänstra hörnet
-  rect(c, x + 4, y + 5, 3, 3, PAL.br2); rect(c, x + 5, y + 6, 1, 1, PAL.ink1);
-  rect(c, x + tw - 7, y + 5, 3, 3, PAL.br2); rect(c, x + tw - 6, y + 6, 1, 1, PAL.ink1);
-  text(c, label, cx, y + 3, { align: 'c', color: PAL.ink1 });
-}
+// ramar, skyltar, knappar och logotypen: js/ram.js
+export { panel, inset, ekvagg, ram, rivet, tag, logo, plate, runda, kant } from './ram.js';
 
 // en ikon ur sprite-arket, centrerad i en 16×16-ruta
 export function icon(c, name, x, y, o = {}) {

@@ -2,7 +2,9 @@
 // med hit(), och ett tryck går till den yta som anmäldes sist (överst). block() spärrar allt under en ruta.
 // Utseendet: knapparna är lackade träplattor (röd lack, teal emalj) och mässingsplåtar med nitar; rutorna är
 // ekramar med gulnat papper i mitten och en pappersetikett i ett snöre som rubrik.
-import { V, PAL, rect, panel, icon, rivet, tag } from './gfx.js';
+import { V, PAL, rect, panel, icon, tag, inset } from './gfx.js';
+import { KINDS, knapp, medaljong, prick } from './ram.js';
+import { R as RA, INK } from './kit.js';
 import { text, textW } from './font.js';
 import { play } from './sound.js';
 
@@ -65,50 +67,31 @@ export function endScroll(c) { clipStack.pop(); c.restore(); }
 export function resetScroll(id) { scrolls.delete(id); }
 export function scrollTo(id, off) { const s = scrolls.get(id) || { off: 0, v: 0 }; s.off = off; scrolls.set(id, s); }
 
-// knapptyper: red (röd lack, huvudknapp), brass (mässingsplåt), teal (emalj), wood (ek), paper, green, dark
-const KINDS = {
-  red: { top: PAL.re0, mid: PAL.re1, low: PAL.re2, edge: PAL.ink0, ink: PAL.pa0, gloss: true },
-  brass: { top: PAL.br0, mid: PAL.br1, low: PAL.br2, edge: PAL.br4, ink: PAL.ink1, plate: true },
-  teal: { top: PAL.te0, mid: PAL.te1, low: PAL.te2, edge: PAL.ink1, ink: PAL.ink1, gloss: true },
-  sky: { top: PAL.te0, mid: PAL.te1, low: PAL.te2, edge: PAL.ink1, ink: PAL.ink1, gloss: true },
-  wood: { top: PAL.wd1, mid: PAL.wd2, low: PAL.wd3, edge: PAL.ink1, ink: PAL.pa0, plate: true },
-  stone: { top: PAL.wd1, mid: PAL.wd2, low: PAL.wd3, edge: PAL.ink1, ink: PAL.pa0, plate: true },
-  paper: { top: PAL.pa0, mid: PAL.pa1, low: PAL.pa2, edge: PAL.ink3, ink: PAL.ink1 },
-  cream: { top: PAL.pa0, mid: PAL.pa1, low: PAL.pa2, edge: PAL.ink3, ink: PAL.ink1 },
-  green: { top: PAL.gr0, mid: PAL.gr1, low: PAL.gr2, edge: PAL.ink1, ink: PAL.ink0, gloss: true },
-  dark: { top: PAL.ink3, mid: PAL.ink2, low: PAL.ink1, edge: PAL.ink0, ink: PAL.wd1 },
-};
+// knapptyper (js/ram.js): red (röd lack, huvudknapp), brass (mässingsplåt), teal (emalj), wood (ek), paper, green, dark
+const SKUGGA = 'rgba(26,12,16,0.4)', ALIAS = { sky: 'teal', stone: 'wood', cream: 'paper' };
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = KINDS[o.disabled ? 'dark' : o.kind || 'brass'] || KINDS.brass;
+  const k0 = ALIAS[o.kind] || o.kind, kind = o.disabled ? 'dark' : KINDS[k0] ? k0 : 'brass';
   const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const dy = down ? 1 : 0;
-  rect(c, x + 2, y + h - 1, w - 2, 2, 'rgba(14,8,6,0.5)');
-  rect(c, x + 1, y + dy, w - 2, h - 1, K.edge); rect(c, x, y + 1 + dy, w, h - 3, K.edge);
-  rect(c, x + 1, y + 1 + dy, w - 2, h - 3, K.mid);
-  rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, h - 6, K.top);
-  rect(c, x + 1, y + h - 4 + dy, w - 2, 2, K.low);
-  if (K.gloss && !o.disabled) { rect(c, x + 3, y + 2 + dy, Math.max(2, Math.round((w - 6) * 0.4)), 1, PAL.white); }
-  if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 3, y + 3 + dy); rivet(c, x + w - 5, y + 3 + dy); }
-  const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
+  rect(c, x + 2, y + h - 1, w - 3, 2, SKUGGA);
+  c.drawImage(knapp(kind, w, h - 1, !o.noDeco && !o.disabled), x, y + dy);
+  const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 10) / 2) + dy;
   if (tw > w - 6) (globalThis.__ofl ||= new Set()).add(`${label} (${tw}>${w - 6})`); // testet (tools/shot.mjs) listar texter som inte får plats
-  if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
-  if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: o.disabled ? PAL.ink4 : K.ink });
+  if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 18) / 2) + dy);
+  if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: KINDS[kind].ink });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
-export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.ink0); rect(c, x + 1, y + 1, 4, 4, PAL.re1); rect(c, x + 1, y + 1, 2, 1, PAL.re0); }
+export function dot(c, x, y) { c.drawImage(prick(), Math.round(x) - 1, Math.round(y) - 1); }
 // rund ikonknapp: en mässingsmedaljong
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
-  rect(c, x + 2, y + s - 1, s - 2, 2, 'rgba(14,8,6,0.5)');
-  rect(c, x + 2, y + dy, s - 4, s - 1, PAL.ink0); rect(c, x, y + 2 + dy, s, s - 5, PAL.ink0); rect(c, x + 1, y + 1 + dy, s - 2, s - 3, PAL.ink0);
-  const fill = o.on ? PAL.re1 : o.kind === 'wood' ? PAL.wd2 : PAL.br2, hi = o.on ? PAL.re0 : o.kind === 'wood' ? PAL.wd1 : PAL.br1;
-  rect(c, x + 2, y + 1 + dy, s - 4, s - 3, fill); rect(c, x + 1, y + 2 + dy, s - 2, s - 5, fill);
-  rect(c, x + 3, y + 1 + dy, s - 6, 1, hi); rect(c, x + 1, y + 3 + dy, 1, s - 8, hi);
-  icon(c, name, x + ((s - 16) >> 1), y + ((s - 16) >> 1) + dy);
+  rect(c, x + 3, y + s - 1, s - 5, 2, SKUGGA);
+  c.drawImage(medaljong(o.on ? 'red' : o.kind === 'wood' ? 'wal' : 'gold', s), x, y + dy);
+  icon(c, name, x + ((s - 16) >> 1), y + ((s - 17) >> 1) + dy);
   if (o.dot) dot(c, x + s - 5, y - 2);
-  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.ink0); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.br1 }); }
+  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 10, tw + 4, 11, INK); rect(c, x + s - tw - 4, y + s - 9, tw + 6, 9, INK); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: RA.gold[1] }); }
 }
 // mörk slöja + centrerad ekram med papper. → { x, y, w, h } för innehållet
 // när rutan öppnades (main.js sätter den): rutan fälls ner som en lapp i ett snöre
@@ -124,7 +107,7 @@ export function modal(c, w, h, title, onClose, kind = 'wood') {
   if (u < 1) { rect(c, x + 18, 0, 1, y + 2, PAL.wd3); rect(c, x + w - 19, 0, 1, y + 2, PAL.wd3); }
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
-  if (kind === 'wood') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.ink1); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.pa1); rect(c, x + 6, y + 13, w - 12, 1, PAL.pa0); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.pa2); }
+  if (kind === 'wood') inset(c, x + 5, y + 12, w - 10, h - 17);
   if (title) tag(c, V.W / 2, y - 6, title);
   if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18, on: true });
   return kind === 'wood' ? { x: x + 9, y: y + 17, w: w - 18, h: h - 23 } : { x: x + 6, y: y + 12, w: w - 12, h: h - 18 };

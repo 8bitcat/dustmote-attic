@@ -1,7 +1,9 @@
 // Husvyn (Kvistgården i genomskärning, tolv rum, stora LETA-knappen) och alla rutor: rumskortet, paus, resultat,
 // tiden slut, gammelfasterns brev, samlarboken, dagens gåva, sviten, dagens rum, butiken, kompisar, inställningar,
 // fler spel, notisfrågan och belöningar. Allt nås inom två tryck från husvyn.
-import { V, PAL, rect, panel, spr, sprite, glow, dust, rnd, icon, mix, BAYER, disc } from './gfx.js';
+import { V, PAL, rect, panel, spr, sprite, sprSize, glow, dust, icon, disc, ringC, logo } from './gfx.js';
+import { kvallen, minirum, lastrum, dorr, pynt, rabatt } from './hus.js';
+import { brytare } from './ram.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from './ui.js';
 import { G, say1 } from './app.js';
@@ -27,11 +29,18 @@ const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // kortar en text med punkt så att den får plats (andra språk är längre)
 const fit = (s, w) => { if (textW(s) <= w) return s; let t = s; while (t.length > 2 && textW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
 const fmtS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-function stars(c, n, x, y, max = 3) { for (let i = 0; i < max; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.br2 : PAL.pa3 }); }
+function stars(c, n, x, y, max = 3) { for (let i = 0; i < max; i++) spr(c, i < n ? 's_star' : 's_star0', x + i * 10, y - 1); }
+// en sak i rätt storlek mitt i en ruta (k = 1 i rumsstorlek, 2 i liststorlek)
+const mitt = (c, id, x, y, w, h, o = {}) => { const z = sprSize(id, o.scale || 1); spr(c, id, x + Math.round((w - z.w) / 2), y + Math.round((h - z.h) / 2), o); };
+// ett utsnitt av rummet i rätt storlek (rumskortet och dagens rum)
+function utsnitt(c, i, x, y, w, h, sy) {
+  const b = Math.min(w, RW), sx = Math.round((RW - b) / 2); rect(c, x - 1, y - 1, w + 2, h + 2, PAL.ink0); rect(c, x, y, w, h, PAL.ink2);
+  c.drawImage(preview(i), sx, sy, b, h, x + Math.round((w - b) / 2), y, b, h);
+}
 export const productName = (k) => L(PTEXT[k].name);
 export function goHome() { G.go('home'); music('meny'); ambience('amb_hus'); miljo('hus'); }
 
-// små förhandsbilder av rummen till husvyn (ritas en gång)
+// rummen till rumskortet och dagens rum (ritas en gång)
 const previews = new Map();
 function preview(i) {
   if (!previews.has(i)) { const p = compose(i, 'husvy-' + i, 8, 10); const k = document.createElement('canvas'); k.width = RW; k.height = RH; const g = k.getContext('2d'); g.drawImage(p.base, 0, 0); for (const it of p.items) g.drawImage(sprite(it.id, 0, null, it.flip), it.x, it.y); previews.set(i, k); }
@@ -40,69 +49,46 @@ function preview(i) {
 
 // ---------- s6: inredningen på huset ----------
 const SLINGA = ['#e05a4a', '#f0c040', '#6ac06a', '#6a9ae0'];
-function drawDecor(c, hx, hy, hw, gy, C2, t) {
+function drawDecor(c, hx, hy, hw, gy, t) {
   const on = new Map(decorOpen().map((d) => [d.id, decorVal(d)]).filter(([, v]) => v >= 0)), col = (id) => DECOR.find((d) => d.id === id).cols[on.get(id)];
   const cx = Math.round(V.W / 2), chx = Math.round(V.W / 2 + hw * 0.18);
-  if (on.has('rok')) for (let k = 0; k < 4; k++) { const u = ((t * 0.35 + k / 4) % 1); c.save(); c.globalAlpha = 0.7 * (1 - u); disc(c, chx + 5 + Math.sin(u * 6 + k) * 3 + u * 6, hy - 8 - u * 26, 2 + u * 4, col('rok')); c.restore(); }
-  if (on.has('flojel')) {
-    const k = col('flojel'), sw = Math.round(Math.sin(t * 0.8) * 2);
-    rect(c, cx, hy - 14, 1, 18, PAL.ink0); rect(c, cx - 4, hy - 6, 9, 1, PAL.ink0);
-    rect(c, cx - 5 + sw, hy - 15, 11, 2, k); rect(c, cx + 5 + sw, hy - 16, 2, 4, k); rect(c, cx - 6 + sw, hy - 16, 1, 4, k);   // pilen
-    rect(c, cx - 1, hy - 21, 4, 4, k); rect(c, cx + 2, hy - 22, 2, 2, PAL.re1); rect(c, cx - 2, hy - 19, 2, 2, k);           // tuppen
-  }
-  if (on.has('katt')) {
-    const k = col('katt'), x = Math.round(V.W / 2 + hw * 0.30), y = hy + 6, tl = Math.round(Math.sin(t * 2) * 2);
-    rect(c, x - 3, y, 7, 6, k); rect(c, x - 2, y - 4, 5, 4, k); rect(c, x - 2, y - 5, 1, 1, k); rect(c, x + 2, y - 5, 1, 1, k);
-    rect(c, x - 1, y - 3, 1, 1, PAL.lamp); rect(c, x + 1, y - 3, 1, 1, PAL.lamp); rect(c, x + 4, y + 3 + tl, 3, 1, k); rect(c, x + 6, y + 1 + tl, 1, 3, k);
-  }
-  if (on.has('krans')) {
-    const a = C2.find((q) => q.i === 11), wx = a.x + a.w / 2, wy = a.y + 9;
-    disc(c, wx, wy, 6, '#2f5a2a'); disc(c, wx, wy, 3, PAL.wd4); for (let k = 0; k < 6; k++) rect(c, wx + Math.round(Math.cos(k) * 5) - 1, wy + Math.round(Math.sin(k) * 5) - 1, 2, 2, '#4a8a3a');
-    rect(c, wx - 2, wy + 4, 5, 3, col('krans'));
-  }
+  if (on.has('rok')) for (let k = 0; k < 4; k++) { const u = ((t * 0.35 + k / 4) % 1 + 1) % 1; c.save(); c.globalAlpha = 0.75 * (1 - u); disc(c, chx + 6 + Math.sin(u * 6 + k) * 3 + u * 6, hy - 14 - u * 26, 2 + u * 4, col('rok')); c.restore(); }
+  if (on.has('flojel')) c.drawImage(pynt('flojel', col('flojel'), Math.round(Math.sin(t * 0.8) * 1.4)), cx - 13, hy - 32);
+  if (on.has('katt')) c.drawImage(pynt('katt', col('katt'), Math.round(Math.sin(t * 2) * 1.4)), cx - 39, hy - 13);
+  if (on.has('krans')) c.drawImage(pynt('krans', col('krans')), cx - 8, hy - 5);
   if (on.has('slinga')) {
-    const y0 = hy + 50, v = col('slinga');
-    for (let x = hx - 2; x < hx + hw + 2; x++) { const s = Math.round(Math.sin(((x - hx) / 18) * Math.PI) ** 2 * 3); rect(c, x, y0 + 1 + Math.abs(s), 1, 1, PAL.ink0); }
-    for (let k = 0, x = hx + 4; x < hx + hw; x += 9, k++) { const lit = (Math.floor(t * 2) + k) % 3 !== 0, cc = v === 'mix' ? SLINGA[k % 4] : v; rect(c, x, y0 + 3, 2, 2, lit ? cc : PAL.ink2); if (lit) glow(c, x + 1, y0 + 4, 4, cc, 0.5); }
+    const y0 = hy + 51, v = col('slinga');
+    for (let x = hx - 2; x < hx + hw + 2; x++) rect(c, x, y0 + 1 + Math.round(Math.sin(((x - hx) / 18) * Math.PI) ** 2 * 3), 1, 1, '#2f3b2c');
+    for (let k = 0, x = hx + 4; x < hx + hw - 2; x += 9, k++) { const lit = (Math.floor(t * 2) + k) % 3 !== 0, cc = v === 'mix' ? SLINGA[k % 4] : v; if (lit) glow(c, x + 1, y0 + 5, 5, cc, 1); rect(c, x, y0 + 2, 2, 1, PAL.br3); rect(c, x, y0 + 3, 2, 3, lit ? cc : PAL.ink2); if (lit) rect(c, x, y0 + 3, 1, 1, '#fffbe6'); }
   }
-  if (on.has('blommor')) for (let x = hx + 2; x < hx + hw - 2; x += 3) {   // rabatter längs husgrunden, gången lämnas fri
-    if (Math.abs(x - cx) < 12) continue;
-    const h = 2 + ((x * 7) % 3);
-    rect(c, x, gy - h + 2, 1, h, '#4a7a3a'); rect(c, x, gy - h + 1, 2, 2, (x * 5) % 4 ? col('blommor') : PAL.pa0);
-  }
-  if (on.has('lykta')) {
-    const k = col('lykta'), x = cx - 34, y = gy + 8;
-    rect(c, x - 2, y, 5, 2, PAL.ink0); rect(c, x, y - 24, 1, 24, k); rect(c, x - 3, y - 30, 7, 6, k); rect(c, x - 2, y - 29, 5, 4, PAL.lamp);
-    glow(c, x, y - 27, 14 + Math.sin(t * 3), PAL.lamp, 0.9);
-  }
-  if (on.has('brevlada')) {
-    const k = col('brevlada'), x = cx + 26, y = gy + 8;
-    rect(c, x, y - 10, 2, 10, PAL.wd2); rect(c, x - 4, y - 16, 10, 7, PAL.ink0); rect(c, x - 3, y - 15, 8, 5, k); rect(c, x + 5, y - 19, 1, 5, PAL.re1); rect(c, x + 5, y - 19, 3, 2, PAL.re1);
-  }
+  if (on.has('blommor')) { const w = Math.floor(hw / 2 - 20), k = rabatt(w, col('blommor')); c.drawImage(k, hx + 6, gy - 3); c.drawImage(k, hx + hw - w - 6, gy - 3); }
+  if (on.has('lykta')) { const x = cx - 34, y = gy + 12; glow(c, x + 8, y - 29, 17 + Math.round(Math.sin(t * 3)), PAL.lamp, 1.1); c.drawImage(pynt('lykta', col('lykta')), x, y - 38); }
+  if (on.has('brevlada')) c.drawImage(pynt('brevlada', col('brevlada')), cx + 22, gy - 9);
 }
 
 // ---------- husvyn ----------
-function houseCells(x0, y0, w) {
-  const cw = Math.floor((w - 10) / 4), ch = 40, out = [];
+function houseCells(x0, y0, w, ch) {
+  const cw = Math.floor((w - 10) / 4), out = [];
   // bottenvåningen 0–3, våning två 4–7, våning tre 8–10 (tre breda), vinden 11 under taket
   for (let f = 0; f < 3; f++) {
     const n = f === 2 ? 3 : 4, ww = f === 2 ? Math.floor((w - 8) / 3) : cw;
     for (let k = 0; k < n; k++) out.push({ i: f * 4 + k, x: x0 + 3 + k * (ww + 1) + (f === 2 ? 1 : 0), y: y0 + (2 - f) * (ch + 4) + 50, w: ww - 1, h: ch });
   }
   out.push({ i: 11, x: x0 + Math.round(w / 2 - 34), y: y0 + 14, w: 68, h: 34 });
-  return { cells: out.slice(0, 12), h: 50 + 3 * (ch + 4) };
+  return out.slice(0, 12);
 }
 export function drawHome(c) {
   const t = G.t;
-  // kvällshimmel och en trädgård
-  for (let y = 0; y < V.H; y++) rect(c, 0, y, V.W, 1, mix('#3a2e4a', '#c98a5a', Math.min(1, y / (V.H * 0.8))));
-  for (let i = 0; i < 18; i++) rect(c, rnd(i * 7) * V.W, V.top + rnd(i * 3) * 80, 1, 1, '#f2e2c0');
+  // huset står på marken strax ovanför LETA-panelen. Rummen får växa på långa telefoner, resten blir himmel
+  const ty = V.top + 4, iy = ty + 44, hw = V.cw - 12, hx = V.cx + 6, hy0 = iy + 20, byL = V.H - V.bot - 96;
+  const ch = 40 + Math.max(0, Math.min(10, Math.floor((byL - 16 - (54 + 3 * 44) - hy0 - 66) / 3))), hoj = 54 + 3 * (ch + 4);
+  const hy = Math.max(hy0, byL - 16 - hoj), gy = hy + hoj;
+  c.drawImage(kvallen({ W: V.W, H: V.H, topp: V.top + 64, hx, hy, hw, gy, ch, slut: byL, skylt: nextLocked() > 0 ? 1 : 0 }), 0, 0);
   dust(c, 0, 0, V.W, V.H, t, 0.4);
-  const ty = V.top + 4;
   // ---- skylten och de runda knapparna ----
   panel(c, V.cx + 4, ty, V.cw - 8, 40, 'wood');
-  text(c, 'DUSTMOTE', V.W / 2, ty + 6, { align: 'c', color: PAL.br1, outline: PAL.ink0, scale: 2 });
-  text(c, 'ATTIC', V.W / 2, ty + 26, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
+  { const lg = logo(); c.drawImage(lg, Math.round(V.W / 2 - lg.width / 2), ty + 7); }
+  text(c, 'ATTIC', V.W / 2, ty + 27, { align: 'c', color: PAL.pa0, outline: PAL.ink0 });
   // de runda knapparna har text under sig (förut bara ikoner): Svit, Meny, Gåva, Vänner
   iconButton(c, V.cx + 9, ty + 5, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null });
   iconButton(c, V.cx + 40, ty + 5, 'settings', () => G.show('settings'), { size: 22, kind: 'wood' });
@@ -116,61 +102,40 @@ export function drawHome(c) {
     [x0, x1, x2, x3].forEach((x, k) => text(c, lt[k], Math.round(x), ty + 29, { align: 'c', color: PAL.pa0, outline: PAL.ink0 }));
   }
   // nycklar, ledtrådar och stjärnor. Ledtrådsräknaren öppnar butiken, så den har ett ＋
-  const iy = ty + 44;
-  rect(c, V.cx + 6, iy, V.cw - 12, 16, 'rgba(22,15,13,0.7)');
+  panel(c, V.cx + 6, iy, V.cw - 12, 17, 'dark', false);
   // a4/a5: nycklar och ledtrådar som flyger hit räknas upp när de landar; a2: nycklarna på väg till dörren räknas ned
   const showK = S.keys - flyLeft('key') + doorLeft(), showH = S.hints - flyLeft('hint');
   const popK = G.fly?.kind === 'key' && flyPop(), popH = G.fly?.kind === 'hint' && flyPop();
   icon(c, 'key', V.cx + 8, iy - (popK ? 1 : 0)); text(c, fmt(showK), V.cx + 25, iy + 4 - (popK ? 1 : 0), { color: popK ? PAL.lamp : PAL.br0 });
   const hx0 = V.cx + V.cw / 2 - 26, px = V.cx + V.cw / 2 - 9 + textW(fmt(showH)) + 4;
   icon(c, 'hint', hx0, iy - (popH ? 1 : 0)); text(c, fmt(showH), V.cx + V.cw / 2 - 9, iy + 4 - (popH ? 1 : 0), { color: popH ? PAL.lamp : PAL.pa0 });
-  rect(c, px, iy + 3, 10, 10, PAL.ink0); rect(c, px + 1, iy + 4, 8, 8, PAL.br2); rect(c, px + 4, iy + 5, 2, 6, PAL.ink0); rect(c, px + 2, iy + 7, 6, 2, PAL.ink0);
-  text(c, `★ ${totalStars()}/${ROOMS.length * MODES.length * 3}`, V.cx + V.cw - 10, iy + 4, { align: 'r', color: PAL.br1 });
+  panel(c, px, iy + 3, 11, 11, 'brass', false); rect(c, px + 5, iy + 5, 1, 7, PAL.ink0); rect(c, px + 2, iy + 8, 7, 1, PAL.ink0);
+  { const st = `${totalStars()}/${ROOMS.length * MODES.length * 3}`; text(c, st, V.cx + V.cw - 11, iy + 4, { align: 'r', color: PAL.br1 }); spr(c, 's_star', V.cx + V.cw - 22 - textW(st), iy + 3); }
   hit(hx0 - 2, iy - 4, px + 14 - hx0, 24, () => { G.st8('butik_oppnad_raknare'); G.show('shop', { mark: 'forstoring' }); });
 
   // ---- huset ----
-  // huset står på marken strax ovanför LETA-panelen; extra höjd på långa telefoner blir himmel
-  const hw = V.cw - 12, hx = V.cx + 6, hy0 = iy + 20, byL = V.H - V.bot - 96;
-  const hy = Math.max(hy0, byL - 16 - (54 + 3 * 44)), gy = hy + 54 + 3 * 44;
-  const C2 = houseCells(hx, hy, hw).cells;
-  // marken: gräs, en grusgång till ytterdörren och buskar
-  for (let y = gy; y < V.H; y++) rect(c, 0, y, V.W, 1, mix('#3d5a2a', '#2a1d1a', Math.min(1, (y - gy) / 70)));
-  for (let k = 0; k < 40; k++) { const gx = Math.floor(rnd(k * 11 + 3) * V.W), gh = 1 + Math.floor(rnd(k * 5) * 3); rect(c, gx, gy + 2 + Math.floor(rnd(k * 13) * 10) - gh, 1, gh, '#5a7a3a'); }
-  for (let y = gy; y < byL; y++) { const u = (y - gy) / Math.max(1, byL - gy), pw = Math.round(14 + u * 26); rect(c, V.W / 2 - pw / 2, y, pw, 1, (y & 1) ? '#8a6a4f' : '#7a5c44'); }
-  for (const [bx0, s] of [[hx - 8, 1], [hx + hw - 18, -1]]) for (let k = 0; k < 3; k++) disc(c, bx0 + 12 + k * 7 * s, gy - 4 + (k % 2) * 3, 7 - k, k === 1 ? '#4a6a32' : '#3d5a2a');
-  if (V.top + 64 < hy - 30) { disc(c, V.cx + V.cw - 34, hy - 34, 10, '#f2e2c0'); disc(c, V.cx + V.cw - 30, hy - 37, 9, mix('#3a2e4a', '#c98a5a', Math.min(1, (hy - 37) / (V.H * 0.8)))); }
-  // taket och fasaden
-  for (let k = 0; k < 46; k++) { const w2 = Math.round(hw * (0.36 + k / 46 * 0.66)); rect(c, V.W / 2 - w2 / 2, hy + 4 + k, w2, 1, k < 2 ? PAL.ink0 : k % 5 === 0 ? '#5e2a26' : '#7a3a34'); }
-  rect(c, V.W / 2 + hw * 0.18, hy - 6, 10, 18, PAL.ink1); rect(c, V.W / 2 + hw * 0.18 + 1, hy - 6, 8, 3, '#8a4a40');
-  rect(c, hx, hy + 50, hw, 3 * 44 + 2, PAL.ink1); rect(c, hx + 1, hy + 50, hw - 2, 3 * 44, PAL.wd4);
-  rect(c, hx - 4, hy + 50 + 3 * 44, hw + 8, 4, PAL.ink0);
+  const C2 = houseCells(hx, hy, hw, ch);
   const np = nextPlay(), nl = nextLocked();
   for (const cell of C2) {
     const { i, x, y, w, h: ch } = cell, open = isOpen(i);
     rect(c, x - 1, y - 1, w + 2, ch + 2, PAL.ink0);
     if (open) {
-      c.save(); c.imageSmoothingEnabled = true; const pv = preview(i), sw = RW, sh = Math.round(RW * ch / w);
-      c.drawImage(pv, 0, Math.max(0, RH - sh - 10), sw, Math.min(RH, sh), x, y, w, ch); c.restore();
-      // damm och spindelväv tills rummet är i ordning (ett steg per klarat läge)
-      const md = modesDone(i);
-      if (md < 4) { c.save(); c.globalAlpha = 0.55 - md * 0.12; c.fillStyle = '#8a7a6a'; for (let py = 0; py < ch; py++) for (let px = 0; px < w; px++) if ((px + py * 3) % (2 + md) === 0) c.fillRect(x + px, y + py, 1, 1); c.restore(); }
-      if (md === 0) { for (let k = 0; k < 6; k++) { rect(c, x + k, y + k, 1, 1, '#e0e0e0'); rect(c, x + w - 1 - k, y + k, 1, 1, '#e0e0e0'); } }
-      if (md >= 4) glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 0.6);
-      rect(c, x, y + ch - 9, w, 9, 'rgba(22,15,13,0.75)');
-      text(c, `★${roomStars(i)}`, x + 2, y + ch - 8, { color: PAL.br1 });
-      if (S.letters[i]) icon(c, 'letter', x + w - 15, y + ch - 13);
+      // rummet, och under det en ekskylt med stjärnorna och brevet
+      const md = modesDone(i), rh = ch - 10;
+      c.drawImage(minirum(i, w, rh, md), x, y);
+      if (md >= 4) glow(c, x + w / 2, y + rh / 2, w * 0.45, PAL.lamp, 0.5);
+      rect(c, x, y + rh, w, 10, PAL.ink1); rect(c, x, y + rh, w, 1, PAL.ink0); rect(c, x, y + rh + 1, w, 1, PAL.ink3);
+      spr(c, md ? 's_star' : 's_star0', x + 1, y + rh); text(c, `${roomStars(i)}`, x + 13, y + rh + 2, { color: PAL.br1 });
+      if (S.letters[i]) spr(c, 'envelope', x + w - 15, y + rh - 1);
       hit(x, y, w, ch, () => G.show('roomcard', { i }));
     } else {
-      rect(c, x, y, w, ch, PAL.ink2);
-      for (let py = 0; py < ch; py += 4) rect(c, x, y + py, w, 1, PAL.ink1);
-      const dx = x + Math.round(w / 2 - 8), dy = y + ch - 26;
-      rect(c, dx - 1, dy - 1, 18, 27, PAL.ink0); rect(c, dx, dy, 16, 26, i === nl ? PAL.wd2 : PAL.wd4); rect(c, dx + 12, dy + 12, 2, 2, PAL.br1);
+      const dx = x + Math.round(w / 2 - 9), dy = y + ch - 27;
+      c.drawImage(lastrum(w, ch, i === nl), x, y); c.drawImage(dorr(i === nl), dx, dy);
       if (i === nl) {
-        const can = S.keys >= DOOR(i), pulse = Math.floor(t * 2) % 2;
-        icon(c, 'lock', dx, dy + 2, { alpha: pulse || !can ? 1 : 0.6 });
-        rect(c, x + 1, y + 1, w - 2, 9, 'rgba(22,15,13,0.8)');
-        text(c, `${DOOR(i)}`, x + w / 2 + 2, y + 2, { align: 'c', color: can ? PAL.gr0 : PAL.br0 }); spr(c, 'key', x + w / 2 - textW(String(DOOR(i))) / 2 - 12, y + 3);
-        if (can && pulse) glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 1);
+        const can = S.keys >= DOOR(i), pulse = Math.floor(t * 2) % 2, tw = textW(String(DOOR(i))) + 17, sx = x + Math.round((w - tw) / 2);
+        if (can) glow(c, x + w / 2, y + ch - 14, 22, PAL.lamp, pulse ? 1.3 : 0.7);
+        icon(c, 'lock', dx + 1, dy + 5);
+        rect(c, sx - 2, y + 1, tw + 4, 10, PAL.ink0); spr(c, 'key', sx, y + 3); text(c, `${DOOR(i)}`, sx + 17, y + 2, { color: can ? PAL.gr0 : PAL.br0 });
         hit(x, y, w, ch, () => openDoor(i));
       } else hit(x, y, w, ch, () => say1(L(['Open the doors in order. The next one glows.', 'Öppna dörrarna i tur och ordning. Nästa dörr lyser.'])));
     }
@@ -180,8 +145,8 @@ export function drawHome(c) {
       // a6: dammet blåser ut ur rummet man städade, och arvingen står där en stund
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k - 4.5) * 0.32, d = 4 + td * 26; spr(c, 'puff', x + w / 2 + Math.cos(a) * d - 4, y + ch / 2 + Math.sin(a) * d - 4 - td * 6, { f: Math.min(2, Math.floor(td * 2)), alpha: Math.max(0, 1 - td / 1.6) }); }
       glow(c, x + w / 2, y + ch / 2, w * 0.7, PAL.lamp, 1.4 * (1 - td / 1.6));
-      spr(c, 'heir', x + 4, y + ch - 22 + Math.round(Math.sin(t * 8)), { f: Math.floor(t * 4) % 2 });
-    } else if (i === np.room && open) { const bob = Math.round(Math.sin(t * 3) * 1); spr(c, 'heir', x + w - 12, y + ch - 22 + bob, { f: Math.floor(t * 1.5) % 2 }); glow(c, x + w - 3, y + ch - 10, 10, PAL.lamp, 1.2); }
+      spr(c, 'heir', x + 4, y + ch - 35 + Math.round(Math.sin(t * 8)), { f: Math.floor(t * 4) % 2 });
+    } else if (i === np.room && open) { glow(c, x + w - 4, y + ch - 19, 11, PAL.lamp, 1.2); spr(c, 'heir', x + w - 18, y + ch - 34, { f: Math.floor(t * 1.5) % 2 }); }
     if (G.door?.i === i) cell.door = { x: x + w / 2, y: y + ch - 14 };
   }
   if (G.tidy && t - G.tidy.t >= 1.6) G.tidy = null;
@@ -197,12 +162,12 @@ export function drawHome(c) {
       button(c, sx + sw - 60, sy + 5, 56, 18, L(['Open', 'Öppna']), () => openDoor(nl), { kind: 'red', icon: 'lock' });
     } else {
       text(c, fit(L(['You need {0} more keys', 'Du behöver {0} nycklar till'], DOOR(nl) - S.keys), tw), sx + 6, sy + 16, { color: PAL.ink3 });
-      spr(c, 'key', sx + sw - 16, sy + 10);
+      spr(c, 'key', sx + sw - 21, sy + 11);
       hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
     }
   }
   // ---- s6: inredningen och knappen Inred på takets högra sida ----
-  drawDecor(c, hx, hy, hw, gy, C2, t);
+  drawDecor(c, hx, hy, hw, gy, t);
   {
     const nd = decorOpen().length;
     if (nd > (S.seen.decorTold | 0) && !G.modal && !G.queue.length) {
@@ -264,12 +229,11 @@ function doorLeft() { const d = G.door; if (!d) return 0; const n = Math.min(d.n
 function drawDoorOpening(c, x, y, w, ch, u) {
   if (u < 0.95) {
     const up = Math.max(0, (u - 0.6) / 0.35);
+    const dx = x + Math.round(w / 2 - 9), dy = y + ch - 27 - Math.round(up * 28);
     c.save(); c.beginPath(); c.rect(x, y, w, ch); c.clip();
-    c.globalAlpha = 1 - up; rect(c, x, y, w, ch, PAL.ink2); for (let py = 0; py < ch; py += 4) rect(c, x, y + py, w, 1, PAL.ink1); c.globalAlpha = 1;
-    const dx = x + Math.round(w / 2 - 8), dy = y + ch - 26 - Math.round(up * 28);
-    rect(c, dx - 1, dy - 1, 18, 27, PAL.ink0); rect(c, dx, dy, 16, 26, PAL.wd2); rect(c, dx + 12, dy + 12, 2, 2, PAL.br1);
+    c.globalAlpha = 1 - up; c.drawImage(lastrum(w, ch, true), x, y); c.globalAlpha = 1; c.drawImage(dorr(true), dx, dy);
     c.restore();
-    if (u < 0.75) { const fall = Math.max(0, u - 0.45); icon(c, 'lock', dx, dy + 2 + Math.round(fall * fall * 400), { alpha: 1 - fall / 0.3 }); }
+    if (u < 0.75) { const fall = Math.max(0, u - 0.45); icon(c, 'lock', dx + 1, dy + 5 + Math.round(fall * fall * 400), { alpha: 1 - fall / 0.3 }); }
     glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 0.6 + Math.sin(u * 20) * 0.3);
   }
   if (u > 0.8 && u < 1.25) { const v = (u - 0.8) / 0.45; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; spr(c, 'puff', x + w / 2 + Math.cos(a) * (6 + v * 18) - 4, y + ch - 12 + Math.sin(a) * (4 + v * 10) - 4, { f: Math.min(2, Math.floor(v * 3)), alpha: 1 - v }); } }
@@ -301,7 +265,7 @@ M.roomcard = (c, d) => {
   const i = d.i, room = ROOMS[i];
   const r = modal(c, 236, 66 + MODES.length * 39 + 26 + 23, L(room.name), G.close);   // +23: ramen i modal()
   let y = r.y;
-  c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 62, PAL.ink1); c.drawImage(preview(i), 0, 60, RW, 120, r.x, y, r.w, 60); c.restore();
+  utsnitt(c, i, r.x, y, r.w, 60, 96);
   if (d.fresh) { text(c, L(['The door is open!', 'Dörren är öppen!']), r.x + r.w / 2, y + 4, { align: 'c', color: PAL.br0, outline: PAL.ink0 }); }
   y += 66;
   MODES.forEach((m, mi) => {
@@ -313,7 +277,7 @@ M.roomcard = (c, d) => {
     const lbl = st ? L(['Again', 'Igen']) : L(['Play', 'Spela']), bw = open ? Math.max(54, textW(lbl) + 12) : 54;
     para(c, open ? L(m.about) : L(['Clear {0} first.', 'Klara {0} först.'], L(MODES[mi - 1].name).toLowerCase()), r.x + 22, y + 15, r.w - 28 - bw, { color: open ? PAL.ink3 : PAL.ink4 });
     if (open) {
-      stars(c, st, r.x + r.w - 58, y + 4);
+      stars(c, st, r.x + r.w - 38, y + 4);
       button(c, r.x + r.w - 4 - bw, y + 14, bw, 19, lbl, () => { G.close(); startRoom(i, m.id); }, { kind: st ? 'teal' : 'red' });
     }
     y += h + 3;
@@ -324,19 +288,19 @@ M.roomcard = (c, d) => {
 
 // ---------- resultatet ----------
 M.result = (c, d) => {
-  const r = modal(c, 222, d.daily ? 206 : 196, d.daily ? L(['Daily room done!', 'Dagens rum klart!']) : L(['Room tidy!', 'Rummet är städat!']), null);
+  const r = modal(c, 222, d.daily ? 212 : 202, d.daily ? L(['Daily room done!', 'Dagens rum klart!']) : L(['Room tidy!', 'Rummet är städat!']), null);
   const u = Math.min(1, (G.t - (d.t0 || 0)) / 1.2);
   glow(c, r.x + r.w / 2, r.y + 14, 30, PAL.lamp, 1.2);
   // a4: stjärnorna studsar in en i taget med ett ding
   for (let k = 0; k < 3; k++) {
     const tk = G.t - (d.t0 || 0) - 0.3 - k * 0.3, on = k < d.stars && tk > 0, bo = on && tk < 0.3 ? Math.round(Math.sin(tk / 0.3 * Math.PI) * 6) : 0;
     if (on && !d[`s${k}`]) { d[`s${k}`] = 1; play('ding', 0.7, 1 + k * 0.12); }
-    text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + k * 18, r.y + 4 - bo, { color: on ? PAL.br2 : PAL.pa3, scale: 2 });
+    { const z = sprSize('i_star', 2); spr(c, on ? 'i_star' : 'i_star0', Math.round(r.x + r.w / 2 - z.w / 2 + (k - 1) * 28), r.y - 2 - bo + (k === 1 ? 0 : 3), { scale: 2 }); }
   }
-  text(c, L(['{0} left on the clock', '{0} kvar på klockan'], fmtS(d.left)), r.x + r.w / 2, r.y + 26, { align: 'c', color: PAL.ink1 });
-  text(c, L(['Wrong taps: {0} · Hints: {1}', 'Fel tryck: {0} · Ledtrådar: {1}'], d.wrong, d.hints), r.x + r.w / 2, r.y + 38, { align: 'c', color: PAL.ink3 });
-  let y = r.y + 54;
-  if (d.keys) { const kn = Math.round(d.keys * Math.max(0, Math.min(1, (G.t - (d.t0 || 0) - 1.2) / 0.6))); panel(c, r.x + 20, y, r.w - 40, 22, 'brass', false); spr(c, 'key', r.x + r.w / 2 - 28, y + 8); text(c, `+${kn}` + (owns('husnyckel') ? ' (×2)' : ''), r.x + r.w / 2 - 10, y + 7, { color: PAL.ink1 }); y += 28; }
+  text(c, L(['{0} left on the clock', '{0} kvar på klockan'], fmtS(d.left)), r.x + r.w / 2, r.y + 31, { align: 'c', color: PAL.ink1 });
+  text(c, L(['Wrong taps: {0} · Hints: {1}', 'Fel tryck: {0} · Ledtrådar: {1}'], d.wrong, d.hints), r.x + r.w / 2, r.y + 43, { align: 'c', color: PAL.ink3 });
+  let y = r.y + 59;
+  if (d.keys) { const kn = Math.round(d.keys * Math.max(0, Math.min(1, (G.t - (d.t0 || 0) - 1.2) / 0.6))); panel(c, r.x + 20, y, r.w - 40, 22, 'brass', false); spr(c, 'key', r.x + r.w / 2 - 29, y + 7); text(c, `+${kn}` + (owns('husnyckel') ? ' (×2)' : ''), r.x + r.w / 2 - 10, y + 7, { color: PAL.ink1 }); y += 28; }
   if (d.combo >= 2) { text(c, d.comboKeys ? L(['Best combo ×{0} · +{1} keys', 'Bästa kombo ×{0} · +{1} nycklar'], d.combo, d.comboKeys) : L(['Best combo ×{0}', 'Bästa kombo ×{0}'], d.combo), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.br3 }); y += 14; }
   if (d.dailyKeys) { text(c, L(['+{0} keys for the daily room', '+{0} nycklar för dagens rum'], d.dailyKeys), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.gr2 }); y += 14; }
   if (d.letter) { text(c, L(['A letter from Aunt Ottilia!', 'Ett brev från faster Ottilia!']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.re2 }); y += 14; }
@@ -374,17 +338,17 @@ function nextStep() {
 M.timeup = (c, d) => {
   // Nattlampan bara när man har lampor, eller i nattläget från rum 3 (konceptet, beslutet 14 dec)
   const R0 = current(), lampBtn = S.lamps > 0 || (R0?.mode === 'natt' && R0.room >= 2);
-  const r = modal(c, 214, lampBtn ? 206 : 178, L(["Time's up!", 'Tiden är slut!']), null);
+  const r = modal(c, 214, lampBtn ? 211 : 183, L(["Time's up!", 'Tiden är slut!']), null);
   icon(c, 'clock', r.x + r.w / 2 - 8, r.y + 2);
   text(c, L(['You found {0} of 8.', 'Du hittade {0} av 8.'], d.found), r.x + r.w / 2, r.y + 20, { align: 'c', color: PAL.ink1 });
   // det som var kvar, som skuggor: nästa försök känns närmare
   const left = (R0?.items || []).filter((it) => !it.found);
   if (left.length) {
     text(c, left.length === 1 ? L(['This one was left:', 'Den här var kvar:']) : L(['These were left:', 'De här var kvar:']), r.x + r.w / 2, r.y + 32, { align: 'c', color: PAL.ink3 });
-    const cs = 24, x0 = r.x + Math.round((r.w - left.length * (cs + 2)) / 2);
-    left.forEach((it, k) => { const x = x0 + k * (cs + 2), sc = Math.max(it.w, it.h) * 2 <= cs - 2 ? 2 : 1; panel(c, x, r.y + 43, cs, cs, 'paper', false); spr(c, it.id, x + Math.round((cs - it.w * sc) / 2), r.y + 43 + Math.round((cs - it.h * sc) / 2), { scale: sc, sil: PAL.ink2 }); });
+    const cs = Math.min(30, Math.floor(r.w / left.length) - 2), x0 = r.x + Math.round((r.w - left.length * (cs + 2)) / 2);
+    left.forEach((it, k) => { const x = x0 + k * (cs + 2), z = sprSize(it.id, 2), sc = Math.max(z.w, z.h) <= cs - 2 ? 2 : 1; panel(c, x, r.y + 43, cs, 30, 'paper', false); mitt(c, it.id, x, r.y + 43, cs, 30, { scale: sc, sil: PAL.ink2 }); });
   }
-  let ty2 = r.y + 72;
+  let ty2 = r.y + 77;
   ty2 += para(c, L(['Try again. The things hide in new places.', 'Försök igen. Sakerna gömmer sig på nya ställen.']), r.x + 4, ty2, r.w - 8, { color: PAL.ink3, align: 'c' }) * LINE;
   if (S.hints > 0) para(c, L(['Tip: the magnifier points out one thing (you have {0}).', 'Tips: förstoringsglaset pekar ut en sak (du har {0}).'], S.hints), r.x + 4, ty2 + 2, r.w - 8, { color: PAL.gr2, align: 'c' });
   let y = r.y + r.h - (lampBtn ? 54 : 24);
@@ -404,16 +368,14 @@ M.letter = (c, d) => {
     if (!fin && hatchReady() && !S.seen.hatchTip) { S.seen.hatchTip = 1; persist(); say1(L(['All twelve letters! Open the hatch in the collector\'s book.', 'Alla tolv brev! Öppna vindsluckan i samlarboken.'])); }
   };
   const lw = Math.min(236, V.cw - 8) - 20, nl = wrap(L(body), lw).length, r = modal(c, 236, 56 + Math.max(6, nl + 1) * LINE + 34, L(['A letter', 'Ett brev']), close, 'paper');
-  rect(c, r.x - 2, r.y - 2, r.w + 4, r.h + 4, PAL.pa0); rect(c, r.x - 2, r.y - 2, r.w + 4, 1, PAL.pa2);
-  spr(c, 'ottilia', r.x + 2, r.y + 2, { scale: 2 });
+  spr(c, 'ottilia', r.x + 4, r.y + 4);
   text(c, L(['From Aunt Ottilia', 'Från faster Ottilia']), r.x + 44, r.y + 6, { color: PAL.re2 });
   text(c, fit(L(fin ? LUCKA.name : ROOMS[i].name), r.w - 86), r.x + 44, r.y + 18, { color: PAL.ink3 });
   if (!fin) {   // s3: saken som är gömd i brevet
-    const id = CLUES[i], s = sprite(id), cx = r.x + r.w - 20;
-    spr(c, id, cx - s.width, r.y + 4, { scale: 2 });
-    text(c, `${i + 1}/12`, cx, r.y + 6 + s.height * 2, { align: 'c', color: PAL.re2 });
+    const id = CLUES[i]; mitt(c, id, r.x + r.w - 40, r.y + 2, 32, 32, { scale: 2 });
+    text(c, `${i + 1}/12`, r.x + r.w - 24, r.y + 36, { align: 'c', color: PAL.re2 });
   }
-  for (let k = 0; k < Math.max(6, nl + 1); k++) rect(c, r.x + 2, r.y + 56 + k * LINE + 9, r.w - 4, 1, '#e8d8b8');
+  for (let k = 0; k < Math.max(6, nl + 1); k++) rect(c, r.x + 2, r.y + 56 + k * LINE + 9, r.w - 4, 1, PAL.pa2);
   para(c, L(body), r.x + 4, r.y + 56, r.w - 8, { color: PAL.bl2 });
   button(c, r.x + 40, r.y + r.h - 22, r.w - 80, 20, L(['Fold the letter', 'Vik ihop brevet']), close, { kind: 'paper', icon: 'letter' });
 };
@@ -427,7 +389,7 @@ M.book = (c) => {
   const y0 = r.y + 26, hh = r.y + r.h - y0;
   if (tab === 'obj') {
     // s2: sakerna i samlingar, med stämpel när samlingen är hel och hämtad
-    const per = 5, cw = Math.floor((r.w - 4) / per), ch = 34, gh = 20;
+    const per = 5, cw = Math.floor((r.w - 4) / per), ch = 38, gh = 20;
     const intro = L(['A full collection gives +{0} hints and +{1} keys.', 'En hel samling ger +{0} ledtrådar och +{1} nycklar.'], COLL_PRIS.hints, COLL_PRIS.keys);
     const introH = wrap(intro, r.w - 8).length * LINE + 6;
     const totH = introH + COLL.reduce((s, g) => s + gh + Math.ceil(g.ids.length / per) * ch + 4, 0);
@@ -442,8 +404,7 @@ M.book = (c) => {
         text(c, fit(L(g.name), r.w - 70), r.x + 2, gy + 7, { color: got ? PAL.re2 : PAL.ink1 });
         if (got) {   // stämpeln
           const sx = r.x + r.w - 14, sy = gy + 9;
-          c.strokeStyle = PAL.re1; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 7, 0, Math.PI * 2); c.stroke();
-          text(c, '★', sx, sy - 3, { align: 'c', color: PAL.re1 });
+          ringC(c, sx, sy, 8, PAL.re1, 1); ringC(c, sx, sy, 6, PAL.re1, 1); spr(c, 's_star', sx - 5, sy - 5, { sil: PAL.re1 });
           text(c, `${have}/${g.ids.length}`, sx - 12, gy + 7, { align: 'r', color: PAL.ink3 });
         } else if (full && inV(gy + 2, 16)) {
           button(c, r.x + r.w - 62, gy + 2, 58, 16, L(['Collect', 'Hämta']), () => {
@@ -460,9 +421,8 @@ M.book = (c) => {
       const x = r.x + (k % per) * cw, y = gy + Math.floor(k / per) * ch, n = S.found[id] | 0;
       if (y < y0 - ch || y > r.y + r.h) return;
       panel(c, x + 1, y, cw - 3, ch - 3, n ? 'paper' : 'dark', false);
-      const s = sprite(id);
-      spr(c, id, x + Math.round((cw - 2 - s.width * 2) / 2), y + 2, { scale: 2, sil: n ? null : PAL.ink1 });
-      if (n) text(c, `×${n}`, x + cw - 4, y + ch - 12, { align: 'r', color: PAL.ink3 });
+      mitt(c, id, x - (n ? 1 : 0), y, cw - 1, ch - 4, { scale: 2, sil: n ? null : PAL.ink0 });
+      if (n > 1) text(c, `×${n}`, x + cw - 5, y + ch - 13, { align: 'r', color: PAL.ink2, outline: PAL.pa1 });
       hit(x, y, cw, ch, () => say1(n ? L(OBJ[id]) + ' · ' + L(['found {0} times', 'hittad {0} gånger'], n) : L(['Not found yet.', 'Inte hittad än.'])));
       });
       gy += Math.ceil(g.ids.length / per) * ch + 4;
@@ -478,10 +438,9 @@ M.book = (c) => {
     let gy = y0 - off;
     if (gy + gH > y0) {
       text(c, L(['Ottilia\'s riddle', 'Ottilias gåta']) + `  ${nRead}/12`, r.x + 2, gy + 4, { color: PAL.re2 });
-      rect(c, r.x + 2, gy + 16, r.w - 6, 24, PAL.pa1);
+      panel(c, r.x, gy + 15, r.w - 4, 25, 'paper', false);
       CLUES.forEach((id, k) => {
-        const s = sprite(id), has = !!S.letters[k];
-        spr(c, id, r.x + 4 + k * sw + Math.round((sw - s.width) / 2), gy + 18 + Math.round((20 - s.height) / 2), { sil: has ? null : PAL.pa3 });
+        mitt(c, id, r.x + 2 + k * sw, gy + 15, sw, 24, { sil: S.letters[k] ? null : PAL.pa3 });
       });
       if (!S.hatch && hatchReady()) {
         if (gy + 42 >= y0 - 1) button(c, r.x + 30, gy + 42, r.w - 64, 22, L(['Open the hatch', 'Öppna vindsluckan']), () => {
@@ -515,7 +474,7 @@ M.book = (c) => {
 M.inred = (c) => {
   // raderna krymper på låga skärmar (375×667), så att alla åtta får plats
   const n = modesCleared(), intro = L(['Cleared modes unlock things for the house: {0} so far.', 'Klarade lägen låser upp saker till huset: {0} hittills.'], n);
-  const iH = wrap(intro, 214).length * LINE + 4, maxH = V.H - V.top - V.bot - 20;
+  const iH = wrap(intro, Math.min(236, V.cw - 8) - 22).length * LINE + 4, maxH = V.H - V.top - V.bot - 20;
   const rh = Math.max(22, Math.min(30, Math.floor((maxH - 23 - iH - 4) / DECOR.length))), sw = Math.min(18, rh - 9);
   const r = modal(c, 236, iH + 4 + DECOR.length * rh + 23, L(['Decorate the house', 'Inred huset']), G.close);
   para(c, intro, r.x + 2, r.y + 2, r.w - 4, { color: PAL.ink3 });
@@ -551,9 +510,9 @@ M.streak = (c) => {
 M.gift = (c, d) => {
   const intro = L(['One gift for every day you visit. Missing a day never takes anything away.', 'En gåva för varje dag du kommer. En missad dag tar aldrig bort något.']);
   const ni = wrap(intro, Math.min(236, V.cw - 8) - 22).length, gy = Math.max(28, ni * LINE + 6);
-  const r = modal(c, 236, 208 + gy, L(["Today's gift", 'Dagens gåva']), G.close);
+  const r = modal(c, 236, 194 + gy, L(["Today's gift", 'Dagens gåva']), G.close);
   para(c, intro, r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
-  const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7;
+  const cw = Math.floor((r.w - 12) / 4), ch = 62, cur = S.gift.i % 7;
   GIFTS.forEach((gf, i) => {
     const big = i === 6, col = big ? 2 : i % 4, row = big ? 1 : Math.floor(i / 4);
     const x = r.x + col * (cw + 4), y = r.y + gy + row * (ch + 6), w = big ? cw * 2 + 4 : cw;
@@ -562,9 +521,9 @@ M.gift = (c, d) => {
     if (d.flip && i === d.flip.i) { flipCard(c, d.flip, gf, x, y, w, ch); return; }
     panel(c, x, y, w, ch, now ? 'brass' : took ? 'dark' : 'paper', now);
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.ink4 : PAL.ink3 });
-    if (big) { icon(c, 'key', x + w / 2 - 18, y + 16); icon(c, 'hint', x + w / 2 + 2, y + 16); }
-    else icon(c, gf.box ? 'gift' : gf.k ? 'key' : 'hint', x + w / 2 - 8, y + 16);
-    text(c, gf.box ? L(['Mystery', 'Mysterium']) : [gf.k && `+${gf.k}`, gf.h && `+${gf.h}`].filter(Boolean).join(' '), x + w / 2, y + 36, { align: 'c', color: took ? PAL.ink4 : PAL.ink1 });
+    if (big) { mitt(c, 'key', x, y + 14, w / 2, 32, { scale: 2 }); mitt(c, 'i_hint', x + w / 2, y + 14, w / 2, 32, { scale: 2 }); }
+    else mitt(c, gf.box ? 'i_gift' : gf.k ? 'key' : 'i_hint', x, y + 14, w, 32, { scale: 2 });
+    text(c, gf.box ? L(['Mystery', 'Mysterium']) : [gf.k && `+${gf.k}`, gf.h && `+${gf.h}`].filter(Boolean).join(' '), x + w / 2, y + 48, { align: 'c', color: took ? PAL.ink4 : PAL.ink1 });
     if (took) icon(c, 'check', x + w - 16, y + ch - 16);
   });
   if (d.flip) {
@@ -584,20 +543,20 @@ M.gift = (c, d) => {
 
 function flipCard(c, f, gf, x, y, w, ch) {
   const u = G.t - f.t, sh = f.box ? 0.4 : 0;
-  if (u < sh) { const dx = Math.round(Math.sin(u * 70) * 2); panel(c, x + dx, y, w, ch, 'brass', true); icon(c, 'gift', x + dx + w / 2 - 8, y + 16); return; }
+  if (u < sh) { const dx = Math.round(Math.sin(u * 70) * 2); panel(c, x + dx, y, w, ch, 'brass', true); mitt(c, 'i_gift', x + dx, y + 14, w, 32, { scale: 2 }); return; }
   const v = Math.min(1, (u - sh) / 0.45), sx = Math.abs(Math.cos(v * Math.PI)), ww = Math.max(2, Math.round(w * sx)), xx = x + Math.round((w - ww) / 2), back = v > 0.5;
   panel(c, xx, y - Math.round(Math.sin(v * Math.PI) * 4), ww, ch, back ? 'paper' : 'brass', !back);
-  if (ww < 18) return;
+  if (ww < 34) return;
   const g = f.gt;
-  if (back) { glow(c, x + w / 2, y + ch / 2, w * 0.7, PAL.lamp, 1); icon(c, g.k ? 'key' : 'hint', x + w / 2 - 8, y + 12); text(c, [g.k && `+${g.k}`, g.h && `+${g.h}`].filter(Boolean).join(' '), x + w / 2, y + 32, { align: 'c', color: PAL.re2 }); }
-  else icon(c, gf.box ? 'gift' : gf.k ? 'key' : 'hint', x + w / 2 - 8, y + 16);
+  if (back) { glow(c, x + w / 2, y + ch / 2, w * 0.7, PAL.lamp, 1); mitt(c, g.k ? 'key' : 'i_hint', x, y + 10, w, 32, { scale: 2 }); text(c, [g.k && `+${g.k}`, g.h && `+${g.h}`].filter(Boolean).join(' '), x + w / 2, y + 46, { align: 'c', color: PAL.re2 }); }
+  else mitt(c, gf.box ? 'i_gift' : gf.k ? 'key' : 'i_hint', x, y + 14, w, 32, { scale: 2 });
 }
 // belöningsruta: { icon, title, body }
 M.reward = (c, d) => {
   const r = modal(c, 204, 156, null, G.close);
   for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 36 + Math.sin(a) * 26, 2, 2, [PAL.re1, PAL.br1, PAL.te1, PAL.pa0][i % 4]); }
   glow(c, r.x + r.w / 2, r.y + 34, 30, PAL.lamp, 1.2);
-  icon(c, d.icon || 'gift', r.x + r.w / 2 - 8, r.y + 26);
+  { const n = sprSize(`i_${d.icon}`).w ? `i_${d.icon}` : sprSize(d.icon || '').w ? d.icon : 'i_gift'; mitt(c, n, r.x, r.y + 16, r.w, 36, { scale: 2 }); }
   text(c, d.title || '', r.x + r.w / 2, r.y + 62, { align: 'c', color: PAL.re2 });
   para(c, d.body || '', r.x + 4, r.y + 76, r.w - 8, { color: PAL.ink1, align: 'c' });
   button(c, r.x + 30, r.y + r.h - 26, r.w - 60, 22, 'OK', () => { if (d.fly) G.fly = { ...d.fly, t: G.t, y: r.y + 34 }; G.close(); }, { kind: 'green' });
@@ -615,12 +574,12 @@ M.dagens = (c) => {
   const ns = wrap(sub, Math.min(240, V.cw - 8) - 18 - 34).length;
   const r = modal(c, 240, 244 + (ns - 1) * LINE, L(["Daily room #{0}", 'Dagens rum #{0}'], d.n), G.close);
   let y = r.y;
-  c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 52, PAL.ink1); c.drawImage(preview(d.room), 0, 70, RW, 100, r.x, y, r.w, 50); c.restore();
-  rect(c, r.x, y + 38, r.w, 12, 'rgba(22,15,13,0.75)');
+  utsnitt(c, d.room, r.x, y, r.w, 50, 100);
+  rect(c, r.x, y + 38, r.w, 12, PAL.ink1); rect(c, r.x, y + 38, r.w, 1, PAL.ink3);
   text(c, `${L(ROOMS[d.room].name)} · ${L(MODES.find((m) => m.id === d.mode).name)}`, r.x + r.w / 2, y + 40, { align: 'c', color: PAL.pa0 });
   y += 56;
   stars(c, rec.stars | 0, r.x + 2, y + 2);
-  para(c, sub, r.x + 32, y + 2, r.w - 34, { color: PAL.ink1 });
+  para(c, sub, r.x + 34, y + 2, r.w - 36, { color: PAL.ink1 });
   y += 14 + (ns - 1) * LINE;
   const bw = rec.done ? (r.w - 6) / 2 : r.w;
   button(c, r.x, y, bw, 24, rec.done ? L(['Search again', 'Leta igen']) : L(['SEARCH · +3 keys', 'LETA · +3 nycklar']), () => { G.close(); startRoom(d.room, d.mode, { daily: true, seed: d.seed }); }, { kind: 'red', icon: 'play' });
@@ -669,8 +628,8 @@ M.shop = (c, d) => {
     const h = 70, mark = d.mark === k, own = owns(k) && PRODUCTS[k].once;
     panel(c, r.x, y, r.w - 2, h, mark ? 'brass' : 'paper', false);
     if (mark) { rect(c, r.x - 1, y - 1, r.w, 1, PAL.re1); rect(c, r.x - 1, y + h, r.w, 1, PAL.re1); }
-    glow(c, r.x + 16, y + 22, 14, PAL.lamp, 0.8);
-    spr(c, k === 'husnyckel' ? 'key' : k === 'forstoring' ? 'i_hint' : 'lantern', r.x + 6, y + 10, { scale: 2 });
+    glow(c, r.x + 19, y + 24, 16, PAL.lamp, 1);
+    mitt(c, k === 'husnyckel' ? 'key' : k === 'forstoring' ? 'i_hint' : 'lantern', r.x + 3, y + 6, 33, 34, { scale: 2 });
     text(c, productName(k), r.x + 38, y + 5, { color: PAL.re2 });
     para(c, L(PTEXT[k].what), r.x + 38, y + 16, r.w - 44, { color: PAL.ink1 });
     button(c, r.x + 38, y + h - 23, r.w - 44, 19, own ? L(['✓ Yours', '✓ Din']) : priceText(k), () => doBuy(k), { kind: own ? 'dark' : 'red', disabled: own, onDisabled: () => {} });
@@ -722,7 +681,7 @@ M.friends = (c) => {
   list.forEach((f, i) => {
     const yy = y + i * rowH - off;
     panel(c, r.x, yy, r.w - 4, rowH - 3, 'paper', false);
-    rect(c, r.x + 6, yy + 10, 6, 6, PAL.ink0); rect(c, r.x + 7, yy + 11, 4, 4, f.inne ? PAL.gr1 : PAL.wd1);
+    disc(c, r.x + 9, yy + 13, 3, PAL.ink1); disc(c, r.x + 9, yy + 13, 2, f.inne ? PAL.gr1 : PAL.wd1);
     text(c, f.namn || '?', r.x + 18, yy + 5, { color: PAL.ink1 });
     text(c, L(['{0} rooms', '{0} rum'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days', 'dagar']) : ''), r.x + 18, yy + 15, { color: PAL.ink3 });
     if (f.idag) { stars(c, f.idag.stjarnor | 0, r.x + r.w - 38, yy + 5); text(c, fmtS(f.idag.tips | 0), r.x + r.w - 10, yy + 15, { align: 'r', color: PAL.gr2 }); } else text(c, L(['not yet today', 'inte än i dag']), r.x + r.w - 10, yy + 10, { align: 'r', color: PAL.ink4 });
@@ -737,8 +696,7 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   text(c, label, x + 20, y + 6, { color: PAL.ink1 });
   const bx = x + w - 30;
   hit(x, y, w, 20, fn);
-  rect(c, bx, y + 4, 30, 13, PAL.ink0); rect(c, bx + 1, y + 5, 28, 11, on ? PAL.gr1 : PAL.wd1);
-  rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.pa0);
+  c.drawImage(brytare(on), bx, y + 4);
 }
 M.settings = (c) => {
   const gc = gcState().available;   // 1.3: Game Center bara i iPhone-appen
@@ -817,10 +775,10 @@ M.more = (c) => {
 
 // spelets egen ruta före Apples fråga om notiser (efter första städade rummet)
 M.notis = (c) => {
-  const r = modal(c, 220, 196, L(['The house is waking up', 'Huset vaknar']), null);
+  const r = modal(c, 220, 208, L(['The house is waking up', 'Huset vaknar']), null);
   spr(c, 'ottilia', r.x + 2, r.y + 4);
-  para(c, L(['Your first room is tidy! A new daily room opens every day, and friends can beat your time. Shall I tell you when?', 'Ditt första rum är städat! Ett nytt dagens rum öppnas varje dag, och kompisar kan slå din tid. Ska jag säga till när?']), r.x + 24, r.y + 2, r.w - 26, { color: PAL.ink1 });
-  para(c, L(['At most one reminder a day. Turn it off in the settings.', 'Högst en påminnelse om dagen. Stäng av i inställningarna.']), r.x + 2, r.y + 88, r.w - 4, { color: PAL.ink3, align: 'c' });
+  para(c, L(['Your first room is tidy! A new daily room opens every day, and friends can beat your time. Shall I tell you when?', 'Ditt första rum är städat! Ett nytt dagens rum öppnas varje dag, och kompisar kan slå din tid. Ska jag säga till när?']), r.x + 40, r.y + 2, r.w - 42, { color: PAL.ink1 });
+  para(c, L(['At most one reminder a day. Turn it off in the settings.', 'Högst en påminnelse om dagen. Stäng av i inställningarna.']), r.x + 2, r.y + 102, r.w - 4, { color: PAL.ink3, align: 'c' });
   button(c, r.x, r.y + r.h - 52, r.w, 24, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'red', icon: 'bell' });
   button(c, r.x + 30, r.y + r.h - 22, r.w - 60, 20, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'paper' });
 };

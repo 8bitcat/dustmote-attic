@@ -101,8 +101,9 @@ let lastScreen = G.screen, scrT = -9, lastModal = null;
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 20 ? f : 1; } catch { return 1; } })();
 function frame(now) {
+  requestAnimationFrame(frame);   // först: ett fel i en bildruta får aldrig stanna spelet
   const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt;
-  ctx.imageSmoothingEnabled = false;
+  ctx.reset?.(); ctx.imageSmoothingEnabled = false;
   begin();
   if (G.screen !== lastScreen) { lastScreen = G.screen; scrT = G.t; }
   if (G.modal !== lastModal) { lastModal = G.modal; anim.mT = G.t; }
@@ -113,7 +114,6 @@ function frame(now) {
   drawToast(ctx);
   window.__overlay?.(ctx);   // bara App Store-bilderna (tools/storebilder.mjs) sätter den
   end();
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
