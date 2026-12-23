@@ -2,7 +2,8 @@
 // All grafik är handpixlad i koden (js/sprites.js, js/room.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket: mörkt ekträ, gulnat papper, mässing och lack, varmt dammigt ljus från en lykta.
 import { text, textW } from './font.js';
-import { SPR } from './sprites.js';
+import { art, antal, has } from './art.js';
+import { Pix } from './kit.js';
 
 // konceptets palett (#2a1d1a #8a6a4f #f2e2c0 #c9463d #5fa8a0) med toner runt omkring
 export const PAL = {
@@ -60,40 +61,32 @@ export function rng(seed) {
 }
 export const mix = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
 
-// ---------- sprites: teckenrader + palett, förrenderade ----------
+// ---------- sprites: ritade i kod (js/art.js), förrenderade. k = bildpunkter per enhet (1 i rummet, 2 i listan) ----------
 const sprCache = new Map();
-function build(name, fi, swap, flip, sil) {
-  const s = SPR[name]; if (!s) return null;
-  const fr = s.f[Math.max(0, Math.min(fi | 0, s.f.length - 1))];
-  if (!fr) return null;
-  const h = fr.length, w = Math.max(...fr.map((r) => r.length));
-  const k = document.createElement('canvas'); k.width = w; k.height = h;
-  const g = k.getContext('2d');
-  for (let y = 0; y < h; y++) for (let x = 0; x < fr[y].length; x++) {
-    const ch = fr[y][x]; if (ch === '.' || ch === ' ') continue;
-    const col = sil || (swap && swap[ch]) || s.p[ch];
-    if (!col) continue;
-    g.fillStyle = col; g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
-  }
-  return k;
+// sil = färg: hela spriten i en färg (skuggläget i listan)
+export function sprite(name, fi = 0, swap = null, flip = false, sil = null, k = 1) {
+  const key = name + '|' + fi + '|' + (flip ? 1 : 0) + '|' + (sil || '') + '|' + k;
+  let q = sprCache.get(key);
+  if (q === undefined) { q = art(name, k, fi, sil, flip); sprCache.set(key, q); }
+  return q;
 }
-// o.sil = färg: hela spriten i en färg (skuggläget i listan)
-export function sprite(name, fi = 0, swap = null, flip = false, sil = null) {
-  const key = name + '|' + fi + '|' + (swap ? JSON.stringify(swap) : '') + '|' + (flip ? 1 : 0) + '|' + (sil || '');
-  let k = sprCache.get(key);
-  if (k === undefined) { k = build(name, fi, swap, flip, sil); sprCache.set(key, k); }
-  return k;
-}
-export const frames = (name) => SPR[name]?.f.length || 0;
+export const frames = (name) => antal(name);
+// o.scale = 2 ger den större teckningen av samma sak, aldrig en förstorad bild
 export function spr(c, name, x, y, o = {}) {
-  const k = sprite(name, o.f | 0, o.swap || null, !!o.flip, o.sil || null);
+  const k = sprite(name, o.f | 0, null, !!o.flip, o.sil || null, o.scale || 1);
   if (!k) return;
   if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; }
-  const s = o.scale || 1;
-  c.drawImage(k, Math.round(o.center ? x - k.width * s / 2 : x), Math.round(o.center ? y - k.height * s / 2 : y), k.width * s, k.height * s);
+  c.drawImage(k, Math.round(o.center ? x - k.width / 2 : x), Math.round(o.center ? y - k.height / 2 : y));
   if (o.alpha != null) c.restore();
 }
-export const sprSize = (name) => { const k = sprite(name); return k ? { w: k.width, h: k.height } : { w: 0, h: 0 }; };
+export const sprSize = (name, k = 1) => { const q = sprite(name, 0, null, false, null, k); return q ? { w: q.width, h: q.height } : { w: 0, h: 0 }; };
+// en ring i hela bildpunkter (ledtråden, stämpeln)
+const rings = new Map();
+export function ringC(c, cx, cy, r, col, w = 1) {
+  r = Math.round(r); const key = r + col + w; let k = rings.get(key);
+  if (!k) { const P = new Pix(r * 2 + 1, r * 2 + 1); P.ring(r + 0.5, r + 0.5, r + 0.5, col, w); k = P.canvas(); rings.set(key, k); }
+  c.drawImage(k, Math.round(cx) - r, Math.round(cy) - r);
+}
 
 // ---------- pixelcirklar (förrenderade masker) ----------
 const discs = new Map();
@@ -198,7 +191,7 @@ export function tag(c, cx, y, label, col = PAL.pa1) {
 
 // en ikon ur sprite-arket, centrerad i en 16×16-ruta
 export function icon(c, name, x, y, o = {}) {
-  const n = SPR['i_' + name] ? 'i_' + name : SPR[name] ? name : null;
+  const n = has('i_' + name) ? 'i_' + name : has(name) ? name : null;
   if (n) { const s = sprSize(n); spr(c, n, x + Math.floor((16 - s.w) / 2), y + Math.floor((16 - s.h) / 2), o); return; }
   rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, name[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.br1 });
 }
