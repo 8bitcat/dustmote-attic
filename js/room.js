@@ -248,8 +248,9 @@ const P = {
 
 // ---------- hela rummet ----------
 // → { base (canvas med allt utom föremålen i listan), items: [{ id, x, y, w, h, flip }] (listans 8), decoys, surfaces }
-export function compose(roomIdx, seedStr, nTargets = 8, nDecoys = 14) {
-  R = roomAt(roomIdx); season.win = null;
+// stil = köpt tapet och golv (data.js TAPETER): byter bara färg och mönster, aldrig platserna
+export function compose(roomIdx, seedStr, nTargets = 8, nDecoys = 14, stil = null) {
+  R = stil ? { ...roomAt(roomIdx), ...(stil.wall && { wall: stil.wall, pat: stil.pat }), ...(stil.floor && { floor: stil.floor }) } : roomAt(roomIdx); season.win = null;
   seedR = rng(hash('rum-' + roomIdx));   // möbler och pynt är alltid desamma i ett rum
   const base = document.createElement('canvas'); base.width = RW; base.height = RH;
   g = base.getContext('2d'); g.imageSmoothingEnabled = false;

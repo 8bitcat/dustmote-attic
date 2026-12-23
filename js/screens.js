@@ -7,11 +7,11 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, block } from '.
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, miljo, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
-import { DECOR, CLUES, LUCKA, LUCKA_PRIS, COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, DOOR, RW, RH, JUL, julOpen } from './data.js';
+import { DECOR, CLUES, LUCKA, LUCKA_PRIS, COLL, COLL_PRIS, ROOMS, MODES, OBJ, OBJ_IDS, LETTERS, GIFTS, MORE, RW, RH, JUL, COLL_NIVA, TAPETER, RUMSTAPET, TAPET_PRIS, GOLV0, julOpen } from './data.js';
 import {
   S, persist, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, isOpen, modeOpen, starsOf,
   roomStars, modesDone, nextLocked, unlockRoom, nextPlay, totalStars, roomsCleared, dailyRoom, objectsFound,
-  collHave, collReady, claimColl, lettersRead, hatchReady, openHatch, modesCleared, decorOpen, decorVal, setDecor,
+  collReady, collNiva, collNext, collMot, claimColl, doorCost, tapetOwn, tapetOn, setTapet, stilAv, buyTapet, nextTapet, lettersRead, hatchReady, openHatch, modesCleared, decorOpen, decorVal, setDecor,
 } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -33,8 +33,9 @@ export function goHome() { G.go('home'); music('meny'); ambience('amb_hus'); mil
 
 // små förhandsbilder av rummen till husvyn (ritas en gång)
 const previews = new Map();
-function preview(i) {
-  if (!previews.has(i)) { const p = compose(i, 'husvy-' + i, 8, 10); const k = document.createElement('canvas'); k.width = RW; k.height = RH; const g = k.getContext('2d'); g.drawImage(p.base, 0, 0); for (const it of p.items) g.drawImage(sprite(it.id, 0, null, it.flip), it.x, it.y); previews.set(i, k); }
+function preview(i, tapet = tapetOn(i), golv = tapetOn(i, true)) {   // '' = det gamla
+  const nr = i; i = `${nr}:${tapet}:${golv}`;
+  if (!previews.has(i)) { const p = compose(nr, 'husvy-' + nr, 8, 10, stilAv(tapet, golv)); const k = document.createElement('canvas'); k.width = RW; k.height = RH; const g = k.getContext('2d'); g.drawImage(p.base, 0, 0); for (const it of p.items) g.drawImage(sprite(it.id, 0, null, it.flip), it.x, it.y); previews.set(i, k); }
   return previews.get(i);
 }
 
@@ -166,10 +167,10 @@ export function drawHome(c) {
       const dx = x + Math.round(w / 2 - 8), dy = y + ch - 26;
       rect(c, dx - 1, dy - 1, 18, 27, PAL.ink0); rect(c, dx, dy, 16, 26, i === nl ? PAL.wd2 : PAL.wd4); rect(c, dx + 12, dy + 12, 2, 2, PAL.br1);
       if (i === nl) {
-        const can = S.keys >= DOOR(i), pulse = Math.floor(t * 2) % 2;
+        const can = S.keys >= doorCost(i), pulse = Math.floor(t * 2) % 2;
         icon(c, 'lock', dx, dy + 2, { alpha: pulse || !can ? 1 : 0.6 });
         rect(c, x + 1, y + 1, w - 2, 9, 'rgba(22,15,13,0.8)');
-        text(c, `${DOOR(i)}`, x + w / 2 + 2, y + 2, { align: 'c', color: can ? PAL.gr0 : PAL.br0 }); spr(c, 'key', x + w / 2 - textW(String(DOOR(i))) / 2 - 12, y + 3);
+        text(c, `${doorCost(i)}`, x + w / 2 + 2, y + 2, { align: 'c', color: can ? PAL.gr0 : PAL.br0 }); spr(c, 'key', x + w / 2 - textW(String(doorCost(i))) / 2 - 12, y + 3);
         if (can && pulse) glow(c, x + w / 2, y + ch / 2, w * 0.6, PAL.lamp, 1);
         hit(x, y, w, ch, () => openDoor(i));
       } else hit(x, y, w, ch, () => say1(L(['Open the doors in order. The next one glows.', 'Öppna dörrarna i tur och ordning. Nästa dörr lyser.'])));
@@ -186,19 +187,23 @@ export function drawHome(c) {
   }
   if (G.tidy && t - G.tidy.t >= 1.6) G.tidy = null;
   // ---- skylten för nästa dörr, i himlen ovanför huset (förut syntes bara en svag dörr med «3») ----
-  const canDoor = nl > 0 && S.keys >= DOOR(nl);
-  if (nl > 0 && hy - (iy + 20) >= 34) {
+  const canDoor = nl > 0 && S.keys >= doorCost(nl);
+  // alla dörrar öppna: skylten visar nästa tapet i stället, så att nycklarna alltid har något att gå till
+  const tp = nl > 0 ? null : nextTapet(), skylt = (nl > 0 || tp) && hy - (iy + 20) >= 34;
+  if (skylt) {
+    const pris = tp ? tp.pris : doorCost(nl), can = S.keys >= pris, ga = () => (tp ? G.show('tapet', { i: tp.i, golv: tp.k >= GOLV0 }) : openDoor(nl));
     const sw = V.cw - 36, sx = V.cx + 18, sy = iy + 22 + Math.min(10, Math.floor((hy - iy - 56) / 3));
     panel(c, sx, sy, sw, 28, 'paper', false);
-    const tw = sw - (canDoor ? 70 : 26);
-    text(c, fit(L(['Next door: {0}', 'Nästa dörr: {0}'], L(ROOMS[nl].name)), tw), sx + 6, sy + 5, { color: PAL.re2 });
-    if (canDoor) {
-      text(c, fit(L(['You have {0} keys. It costs {1}.', 'Du har {0} nycklar. Den kostar {1}.'], S.keys, DOOR(nl)), tw), sx + 6, sy + 16, { color: PAL.ink3 });
-      button(c, sx + sw - 60, sy + 5, 56, 18, L(['Open', 'Öppna']), () => openDoor(nl), { kind: 'red', icon: 'lock' });
+    const tw = sw - (can ? 70 : 26);
+    text(c, fit(tp ? (tp.k >= GOLV0 ? L(['New floor: {0}', 'Nytt golv: {0}'], L(ROOMS[tp.i].name)) : L(['New wallpaper: {0}', 'Ny tapet: {0}'], L(ROOMS[tp.i].name))) : L(['Next door: {0}', 'Nästa dörr: {0}'], L(ROOMS[nl].name)), tw), sx + 6, sy + 5, { color: PAL.re2 });
+    if (can) {
+      const rad = L(['You have {0} keys. It costs {1}.', 'Du har {0} nycklar. Den kostar {1}.'], S.keys, pris);   // ryms inte raden visas bara priset
+      text(c, fit(textW(rad) <= tw ? rad : L(['{0} keys', '{0} nycklar'], pris), tw), sx + 6, sy + 16, { color: PAL.ink3 });
+      button(c, sx + sw - 60, sy + 5, 56, 18, tp ? L(['Choose', 'Välj']) : L(['Open', 'Öppna']), ga, { kind: 'red', icon: tp ? null : 'lock' });
     } else {
-      text(c, fit(L(['You need {0} more keys', 'Du behöver {0} nycklar till'], DOOR(nl) - S.keys), tw), sx + 6, sy + 16, { color: PAL.ink3 });
+      text(c, fit(L(['You need {0} more keys', 'Du behöver {0} nycklar till'], pris - S.keys), tw), sx + 6, sy + 16, { color: PAL.ink3 });
       spr(c, 'key', sx + sw - 16, sy + 10);
-      hit(sx, sy, sw, 28, () => openDoor(nl), { quiet: true });
+      hit(sx, sy, sw, 28, ga, { quiet: true });
     }
   }
   // ---- s6: inredningen och knappen Inred på takets högra sida ----
@@ -211,9 +216,14 @@ export function drawHome(c) {
     }
     iconButton(c, V.cx + V.cw - 30, hy + 26, 'hammer', () => { S.seen.decorN = decorOpen().length; persist(); G.st8('inred_oppnad'); G.show('inred'); }, { size: 20, kind: 'wood', dot: decorOpen().length > (S.seen.decorN | 0) });
   }
+  // första gången nycklarna räcker till en tapet men inte till nästa dörr (och man har hunnit öppna tre rum)
+  if (!S.seen.tapetTold && !canDoor && !G.modal && !G.queue.length && !G.door && isOpen(2) && nextTapet() && S.keys >= nextTapet().pris && G.t > 1) {
+    S.seen.tapetTold = 1; persist(); G.st8('tapet_tips');
+    say1(L(['Your keys can buy new wallpaper! Tap a room, then Wallpaper.', 'Nycklarna räcker till en ny tapet! Tryck på ett rum och sedan på Tapet.']));
+  }
   // ---- Julvinden (s5): säsongsrummet 18 dec–6 jan, knappen står i himlen till vänster om taket ----
   if (julOpen()) {
-    const jy = Math.max(iy + 20 + (nl > 0 && hy - (iy + 20) >= 34 ? 44 : 2), hy - 24), jw = Math.max(64, textW(L(['Yule Attic', 'Julvinden'])) + 26);
+    const jy = Math.max(iy + 20 + (skylt ? 44 : 2), hy - 24), jw = Math.max(64, textW(L(['Yule Attic', 'Julvinden'])) + 26);
     button(c, V.cx + 6, jy, jw, 20, L(['Yule Attic', 'Julvinden']), () => { G.st8('jul_knapp'); startRoom(JUL, 'dag'); }, { kind: 'red', icon: 'xstar', dot: !S.done[`${JUL}-dag`] });
     for (let k = 0; k < 6; k++) rect(c, V.cx + 6 + ((k * 23 + t * 9) % jw), jy - 6 + ((t * 10 + k * 7) % 30), 1, 1, '#ffffff');
   }
@@ -275,10 +285,10 @@ function drawDoorOpening(c, x, y, w, ch, u) {
   if (u > 0.8 && u < 1.25) { const v = (u - 0.8) / 0.45; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; spr(c, 'puff', x + w / 2 + Math.cos(a) * (6 + v * 18) - 4, y + ch - 12 + Math.sin(a) * (4 + v * 10) - 4, { f: Math.min(2, Math.floor(v * 3)), alpha: 1 - v }); } }
 }
 function openDoor(i) {
-  const c = DOOR(i);
+  const c = doorCost(i);
   if (S.keys < c) {
     say1(L(['This door needs {0} keys. You have {1}. Tidy the rooms to earn keys.', 'Den här dörren kräver {0} nycklar. Du har {1}. Städa rummen för att få nycklar.'], c, S.keys));
-    if (i >= 3 && !owns('husnyckel') && !S.seen.offerHus) { S.seen.offerHus = 1; persist(); G.show('shop', { mark: 'husnyckel', pitch: L(['The House Key opens every door right away and doubles every key you earn.', 'Husnyckeln öppnar alla dörrar direkt och dubblar varje nyckel du får.']) }); G.st8('erbj_husnyckel'); }
+    if (i >= 3 && !owns('husnyckel') && !S.seen.offerHus && G.offer('husnyckel', L(['The House Key opens every door right away and doubles every key you earn.', 'Husnyckeln öppnar alla dörrar direkt och dubblar varje nyckel du får.']))) { S.seen.offerHus = 1; persist(); G.st8('erbj_husnyckel'); }
     return;
   }
   if (unlockRoom(i)) { play('dorr'); G.st8(`dorr_${i + 1}`); G.onDoor?.(i); G.door = { i, t: G.t, n: c }; }   // rumskortet visas när dörren har öppnats (a2)
@@ -303,6 +313,7 @@ M.roomcard = (c, d) => {
   let y = r.y;
   c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 62, PAL.ink1); c.drawImage(preview(i), 0, 60, RW, 120, r.x, y, r.w, 60); c.restore();
   if (d.fresh) { text(c, L(['The door is open!', 'Dörren är öppen!']), r.x + r.w / 2, y + 4, { align: 'c', color: PAL.br0, outline: PAL.ink0 }); }
+  button(c, r.x + r.w - 4 - Math.max(64, textW(L(['Wallpaper', 'Tapet'])) + 28), y + 38, Math.max(64, textW(L(['Wallpaper', 'Tapet'])) + 28), 20, L(['Wallpaper', 'Tapet']), () => { G.modal = 'tapet'; G.mdata = { i, kort: true }; play('klick'); }, { kind: 'brass', icon: 'hammer', noDeco: true, dot: isOpen(2) && RUMSTAPET[i].some((id, k) => !tapetOwn(i, id) && S.keys >= TAPET_PRIS(i, k)) });
   y += 66;
   MODES.forEach((m, mi) => {
     const open = modeOpen(i, mi), st = starsOf(i, m.id), h = 36;
@@ -320,6 +331,42 @@ M.roomcard = (c, d) => {
   });
   if (S.letters[i]) button(c, r.x, r.y + r.h - 22, r.w, 20, L(["Read Aunt Ottilia's letter", 'Läs faster Ottilias brev']), () => { G.modal = 'letter'; G.mdata = { i }; play('sida'); music('brev'); }, { kind: 'brass', icon: 'letter' });
   else para(c, L(["Tidy this room by day to open Aunt Ottilia's letter.", 'Städa rummet i dagsläge för att öppna faster Ottilias brev.']), r.x, r.y + r.h - 20, r.w, { color: PAL.ink3, align: 'c' });
+};
+
+// ---------- tapeterna och golven: ett tryck på en rad provar i bilden, knappen köper eller sätter upp ----------
+M.tapet = (c, d) => {
+  const i = d.i, room = ROOMS[i], golv = !!d.golv, ids = ['', ...RUMSTAPET[i].slice(golv ? GOLV0 : 0, golv ? 2 * GOLV0 : GOLV0)], rh = 32, bildH = 116;
+  d.v ??= tapetOn(i); d.g ??= tapetOn(i, true);
+  const back = () => { if (d.kort) { G.modal = 'roomcard'; G.mdata = { i }; } else G.close(); };
+  const r = modal(c, 236, bildH + 46 + ids.length * rh + 23, L(room.name), back);
+  c.save(); c.imageSmoothingEnabled = false; rect(c, r.x - 1, r.y - 1, r.w + 2, bildH + 2, PAL.ink1);
+  const bw = Math.min(r.w, RW), stil = stilAv(d.v, d.g) || {};
+  rect(c, r.x, r.y, r.w, bildH, (stil.wall || room.wall)[2]); c.drawImage(preview(i, d.v, d.g), 0, RH - bildH - 8, bw, bildH, r.x + Math.round((r.w - bw) / 2), r.y, bw, bildH); c.restore();
+  let y = r.y + bildH + 6;
+  const hw = Math.floor((r.w - 58) / 2);
+  icon(c, 'key', r.x + 1, y + 2); text(c, fmt(S.keys), r.x + 18, y + 6, { color: PAL.ink1 });
+  [[L(['Wallpaper', 'Tapet']), false], [L(['Floor', 'Golv']), true]].forEach(([lbl, g2], k) => button(c, r.x + 54 + k * (hw + 4), y, hw, 20, lbl, () => { d.golv = g2; play('klick'); }, { kind: g2 === golv ? 'red' : 'paper', noDeco: true }));
+  y += 26;
+  ids.forEach((id, n) => {
+    const k = n - 1 + (golv ? GOLV0 : 0), egen = !id || tapetOwn(i, id), uppe = tapetOn(i, golv) === id, w = id ? TAPETER[id] : room, pris = id ? TAPET_PRIS(i, k) : 0, yy = y;
+    const prova = () => { if (golv) d.g = id; else d.v = id; };
+    panel(c, r.x, yy, r.w, rh - 3, (golv ? d.g : d.v) === id ? 'brass' : 'paper', false);
+    hit(r.x, yy, r.w, rh - 3, () => { prova(); play('klick', 0.6); }, { quiet: true });
+    rect(c, r.x + 5, yy + 4, 21, 21, PAL.ink0);
+    if (golv) for (let q = 0; q < 4; q++) { rect(c, r.x + 6, yy + 5 + q * 5, 19, q < 3 ? 5 : 4, w.floor[0]); rect(c, r.x + 6, yy + 5 + q * 5, 19, 1, w.floor[1]); rect(c, r.x + 10 + (q % 2) * 8, yy + 5 + q * 5, 1, 4, w.floor[1]); }
+    else { rect(c, r.x + 6, yy + 5, 19, 13, w.wall[0]); for (let q = 0; q < 4; q++) rect(c, r.x + 8 + q * 5, yy + 5, 2, 13, w.wall[1]); rect(c, r.x + 6, yy + 18, 19, 6, w.wall[2]); }
+    const lbl = uppe ? L(['In place', 'På plats']) : egen ? L(['Use', 'Använd']) : String(pris), kw = Math.max(58, textW(lbl) + (egen ? 12 : 30));
+    text(c, fit(id ? L(w.name) : L(['The old one', 'Det gamla']), r.w - 42 - kw), r.x + 32, yy + 11, { color: PAL.ink1 });
+    (d.knappar ||= [])[n] = { x: r.x + r.w - 5 - kw / 2, y: yy + 15 };   // för proven
+    if (uppe) text(c, lbl, r.x + r.w - 6, yy + 11, { align: 'r', color: PAL.gr2 });
+    else button(c, r.x + r.w - 5 - kw, yy + 5, kw, 20, lbl, () => {
+      prova();
+      if (egen) { setTapet(i, id, golv); play('klick'); return; }
+      if (!buyTapet(i, k)) { play('fel', 0.4); say1(L(['You need {0} more keys', 'Du behöver {0} nycklar till'], pris - S.keys)); try { window.balans8?.valutaSlut(); } catch { /* ingen statistik */ } return; }
+      play('puff'); play('kop', 0.7); G.st8('tapet_kopt');
+    }, { kind: egen ? 'teal' : S.keys >= pris ? 'red' : 'paper', icon: egen ? null : 'key', noDeco: true });
+    y += rh;
+  });
 };
 
 // ---------- resultatet ----------
@@ -363,8 +410,8 @@ function homeAfter(d) {
 // vart «Nästa» leder: en dörr som går att öppna när inget nytt rum väntar, annars nästa rum att städa
 function nextStep() {
   const np = nextPlay(), nl = nextLocked();
-  if (nl > 0 && S.keys >= DOOR(nl) && np.mode !== 'dag') {
-    return { label: L(['Open the door', 'Öppna dörren']), line: L(['Next door: {0} · {1} keys', 'Nästa dörr: {0} · {1} nycklar'], L(ROOMS[nl].name), DOOR(nl)), go: () => { goHome(); openDoor(nl); } };
+  if (nl > 0 && S.keys >= doorCost(nl) && np.mode !== 'dag') {
+    return { label: L(['Open the door', 'Öppna dörren']), line: L(['Next door: {0} · {1} keys', 'Nästa dörr: {0} · {1} nycklar'], L(ROOMS[nl].name), doorCost(nl)), go: () => { goHome(); openDoor(nl); } };
   }
   const md = MODES.find((m) => m.id === np.mode);
   return { label: L(['Next', 'Nästa']), line: L(['Next: {0} · {1}', 'Nästa: {0} · {1}'], L(ROOMS[np.room].name), L(md.name)), go: () => startRoom(np.room, np.mode) };
@@ -428,7 +475,8 @@ M.book = (c) => {
   if (tab === 'obj') {
     // s2: sakerna i samlingar, med stämpel när samlingen är hel och hämtad
     const per = 5, cw = Math.floor((r.w - 4) / per), ch = 34, gh = 20;
-    const intro = L(['A full collection gives +{0} hints and +{1} keys.', 'En hel samling ger +{0} ledtrådar och +{1} nycklar.'], COLL_PRIS.hints, COLL_PRIS.keys);
+    const intro = L(['A full collection gives +{0} hints and +{1} keys.', 'En hel samling ger +{0} ledtrådar och +{1} nycklar.'], COLL_PRIS[0].hints, COLL_PRIS[0].keys)
+      + ' ' + L(['Find every thing {0} times for silver and {1} times for gold.', 'Hitta varje sak {0} gånger för silver och {1} gånger för guld.'], COLL_NIVA[1], COLL_NIVA[2]);
     const introH = wrap(intro, r.w - 8).length * LINE + 6;
     const totH = introH + COLL.reduce((s, g) => s + gh + Math.ceil(g.ids.length / per) * ch + 4, 0);
     const off = scroll(c, 'book', r.x, y0, r.w, hh, totH);
@@ -437,18 +485,18 @@ M.book = (c) => {
     if (gy + introH > y0) para(c, intro, r.x + 4, gy + 2, r.w - 8, { color: PAL.ink3 });
     gy += introH;
     for (const g of COLL) {
-      const have = collHave(g), full = have === g.ids.length, got = !!S.coll[g.id];
+      const niva = collNiva(g), have = collMot(g), full = !!collNext(g) && have === g.ids.length, got = niva > 0;
       if (gy > y0 - gh && gy < r.y + r.h) {
         text(c, fit(L(g.name), r.w - 70), r.x + 2, gy + 7, { color: got ? PAL.re2 : PAL.ink1 });
-        if (got) {   // stämpeln
-          const sx = r.x + r.w - 14, sy = gy + 9;
-          c.strokeStyle = PAL.re1; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 7, 0, Math.PI * 2); c.stroke();
-          text(c, '★', sx, sy - 3, { align: 'c', color: PAL.re1 });
+        if (got && !full) {   // stämpeln: röd, silver, guld. Siffran räknar mot nästa stämpel
+          const sx = r.x + r.w - 14, sy = gy + 9, sc = [PAL.re1, '#8a92a0', PAL.br2][niva - 1];
+          c.strokeStyle = sc; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 7, 0, Math.PI * 2); c.stroke();
+          text(c, '★', sx, sy - 3, { align: 'c', color: sc });
           text(c, `${have}/${g.ids.length}`, sx - 12, gy + 7, { align: 'r', color: PAL.ink3 });
         } else if (full && inV(gy + 2, 16)) {
           button(c, r.x + r.w - 62, gy + 2, 58, 16, L(['Collect', 'Hämta']), () => {
-            if (!claimColl(g)) return;
-            play('rekord'); say1(L(['{0}: +{1} hints, +{2} keys', '{0}: +{1} ledtrådar, +{2} nycklar'], L(g.name), COLL_PRIS.hints, COLL_PRIS.keys));
+            const p = claimColl(g); if (!p) return;
+            play('rekord'); say1(L(['{0}: +{1} hints, +{2} keys', '{0}: +{1} ledtrådar, +{2} nycklar'], L(g.name), p.hints, p.keys));
             G.st8('samling_hamtad'); G.st8(`samling_hamtad_${g.id}`);
           }, { kind: 'brass', noDeco: true, dot: true });
         } else {
@@ -542,9 +590,9 @@ M.inred = (c) => {
 M.streak = (c) => {
   const r = modal(c, 214, 150, L(['Tidy streak', 'Städsviten']), G.close);
   icon(c, 'streak', r.x + 4, r.y + 6);
-  text(c, streakNow() === 1 ? L(['1 day in a row', '1 dag i rad']) : L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + 26, r.y + 10, { color: PAL.re2 });
-  para(c, L(['Tidy one room a day to keep the streak. One missed day a week is forgiven. The streak makes the daily gift bigger.', 'Städa ett rum om dagen för att hålla sviten. En missad dag i veckan förlåts. Sviten gör dagens gåva större.']), r.x + 2, r.y + 30, r.w - 4, { color: PAL.ink1 });
-  text(c, L(['Best: {0}', 'Bäst: {0}'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
+  text(c, L(['Days tidied: {0}', 'Städade dagar: {0}'], streakNow()), r.x + 26, r.y + 10, { color: PAL.re2 });
+  para(c, L(['Every day you tidy a room counts. A missed day only pauses the streak, it never starts over. The streak makes the daily gift bigger.', 'Varje dag du städar ett rum räknas. En missad dag pausar bara sviten, den börjar aldrig om. Sviten gör dagens gåva större.']), r.x + 2, r.y + 30, r.w - 4, { color: PAL.ink1 });
+  text(c, L(['Longest in a row: {0}', 'Längst i rad: {0}'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
 };
 
 // ---------- dagens gåva: sju kort ----------
@@ -615,7 +663,7 @@ M.dagens = (c) => {
   const ns = wrap(sub, Math.min(240, V.cw - 8) - 18 - 34).length;
   const r = modal(c, 240, 244 + (ns - 1) * LINE, L(["Daily room #{0}", 'Dagens rum #{0}'], d.n), G.close);
   let y = r.y;
-  c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 52, PAL.ink1); c.drawImage(preview(d.room), 0, 70, RW, 100, r.x, y, r.w, 50); c.restore();
+  c.save(); c.imageSmoothingEnabled = true; rect(c, r.x - 1, y - 1, r.w + 2, 52, PAL.ink1); c.drawImage(preview(d.room, '', ''), 0, 70, RW, 100, r.x, y, r.w, 50); c.restore();
   rect(c, r.x, y + 38, r.w, 12, 'rgba(22,15,13,0.75)');
   text(c, `${L(ROOMS[d.room].name)} · ${L(MODES.find((m) => m.id === d.mode).name)}`, r.x + r.w / 2, y + 40, { align: 'c', color: PAL.pa0 });
   y += 56;

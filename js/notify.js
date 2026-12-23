@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server dustmote.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: dagens torn nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   roterar), en vänlig rad om sviten på kvällen (den nollas aldrig), och en sista efter 3 och 7 dagar. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första städade rummet: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «Sara hittade allt i dagens rum på 0:41».
@@ -37,7 +37,7 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 export function plan(now = Date.now()) {
   const out = [], done = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(done ? 1 : 0, 19, 30), body: L(['Your tidy streak of {0} days has 2 hours left. One room is enough to keep it.', 'Din städsvit på {0} dagar räcker 2 timmar till. Ett rum räcker för att hålla den.'], sn) });
+  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(done ? 1 : 0, 19, 30), body: L(['You have tidied the house on {0} days. Another room is waiting when you feel like it.', 'Du har städat huset {0} dagar. Ett rum till väntar när du har lust.'], sn) });
   // varannan dag: dagens föremål (det första i morgondagens lista), annars en roterande text
   let knock = L(KNOCKS[(dayNo + 1) % KNOCKS.length]);
   if ((dayNo + 1) % 2 === 0) { try { const d = new Date(now + DAY), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, dr = dailyRoom(ds), it = compose(dr.room, dr.seed).items[0]; if (it) knock = L(["Today's object: the lost {0}. It is somewhere in {1}.", 'Dagens föremål: {0} som försvunnit. Det finns någonstans i {1}.'], L(OBJ[it.id]).toLowerCase(), L(ROOMS[dr.room].name)); } catch { /* ok */ } }

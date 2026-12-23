@@ -4,7 +4,7 @@ import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end, anim } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, roomsCleared, dailyRoom } from './state.js';
+import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, roomsCleared, dailyRoom, modesCleared } from './state.js';
 import { drawHome, drawModal, goHome, productName } from './screens.js';
 import { startRoom, initSceneInput, updateScene, drawScene, current } from './scene.js';
 import { unlock, music, ambience, miljo, play } from './sound.js';
@@ -25,7 +25,7 @@ const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.ap
 visaInfo(); vidAppinfo(visaInfo);
 
 G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(k); G.st8('bjud_in'); };
-const streakReward = (st) => { if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The house is glad to see you. Keep the streak going!', 'Huset blir glatt av att se dig. Håll sviten vid liv!']) }); } };
+const streakReward = (st) => { if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days of tidying!', '{0} dagar av städning!'], st.milestone), body: L(['The house is glad to see you.', 'Huset blir glatt av att se dig.']) }); } };
 
 // ett rum är städat
 G.onRoomDone = (d) => {
@@ -51,20 +51,24 @@ G.onRoomDone = (d) => {
   if (S.tot.rooms === 1) { G.st8('forsta_vinst'); if (canAsk()) G.show('notis'); }
   streakReward(st);
   if (d.stars === 3 || d.letter) happyMoment(d.letter ? 'brev' : 'tre', S.days.length);
+  try { window.balans8?.niva(modesCleared()); } catch { /* ingen statistik */ }
   gcSynka();
 };
 // tiden tog slut. Nattlampan erbjuds första gången man förlorar på tid i nattläge
 G.onTimeUp = (d) => {
   G.st8('tid_slut');
-  if (d.mode === 'natt' && d.room >= 2 && !d.daily && S.lamps <= 0 && !S.seen.offerLampa) {
+  if (d.mode === 'natt' && d.room >= 2 && !d.daily && S.lamps <= 0 && !S.seen.offerLampa
+    && G.offer('nattlampa', L(['Night mode is hard! The Night Lamp gives +30 seconds in 10 rooms.', 'Nattläget är svårt! Nattlampan ger +30 sekunder i 10 rum.']))) {
     S.seen.offerLampa = 1; persist();
-    G.show('shop', { mark: 'nattlampa', pitch: L(['Night mode is hard! The Night Lamp gives +30 seconds in 10 rooms.', 'Nattläget är svårt! Nattlampan ger +30 sekunder i 10 rum.']) });
     G.st8('erbj_lampa');
   }
   G.show('timeup', d);
 };
 G.onDoor = (i) => { happyMoment('dorr', S.days.length); };
 G.onScreen = () => {};
+// ett nytt spelpass (minst 30 min i bakgrunden) får visa ett erbjudande igen
+let borta = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) borta = Date.now(); else if (borta && Date.now() - borta > 18e5) G.erbjudit = false; });
 
 // ---------- start ----------
 let ready = false;
@@ -102,6 +106,7 @@ let lastScreen = G.screen, scrT = -9, lastModal = null;
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 20 ? f : 1; } catch { return 1; } })();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt;
+  if (!document.hidden) window.balans8?.tick(dt);
   ctx.imageSmoothingEnabled = false;
   begin();
   if (G.screen !== lastScreen) { lastScreen = G.screen; scrT = G.t; }

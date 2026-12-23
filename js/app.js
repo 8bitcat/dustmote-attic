@@ -19,6 +19,9 @@ export const G = {
   },
   // stäng rutan och gör fn när rutorna i kön (brevet, notisfrågan …) har visats. Annars försvann de med G.go.
   then(fn) { G.after = fn; G.close(); },
+  // erbjudanden som visar sig själva: högst ett per spelpass (nollas i main.js efter en längre paus). → true om det visades
+  erbjudit: false,
+  offer(mark, pitch) { if (G.erbjudit) return false; G.erbjudit = true; G.show('shop', { mark, pitch }); return true; },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
 

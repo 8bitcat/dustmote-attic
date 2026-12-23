@@ -8,7 +8,7 @@ import { L } from './i18n.js';
 import { play, music, ambience, miljo } from './sound.js';
 import { compose, season } from './room.js';
 import { ROOMS, OBJ, RW, RH, TIME, MODES, roomAt, JUL, RIDDLE } from './data.js';
-import { S, persist, foundObj, owns, finishRoom, collOf, collHave } from './state.js';
+import { S, persist, foundObj, owns, finishRoom, collOf, collMot, collNext, tapetStil } from './state.js';
 
 export let R = null;                         // pågående rum
 export const current = () => R;
@@ -18,7 +18,7 @@ const PENALTY = 5;
 // ---------- start ----------
 export function startRoom(i, mode = 'dag', o = {}) {
   const seed = o.seed || `${i}-${mode}-${Date.now()}`;
-  const comp = compose(i, seed);
+  const comp = compose(i, seed, 8, 14, o.daily ? null : tapetStil(i));   // dagens rum: samma tapet för alla
   const order = comp.items.slice();
   if (mode === 'ord') order.sort((a, b) => (a.id < b.id ? -1 : 1)).reverse();   // omkastad lista: annan ordning än rummet
   if (mode === 'gata') order.sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -136,10 +136,11 @@ const comboOn = () => R.combo >= 2 && R.lastT != null && R.lastT - R.t < COMBO &
 const FLY = 0.6;   // sekunder från fynd till att saken landar i listan (a1)
 function foundIt(it) {
   it.found = true; it.ft = G.t; R.found++;
-  foundObj(it.id); persist();
+  const nyckel = foundObj(it.id); persist();
+  if (nyckel) setTimeout(() => { play('gava'); say1(L(['There was a key under it! +1 key', 'Det låg en nyckel under! +1 nyckel'])); }, 300);
   // s2: den här saken gjorde en samling hel
-  const g = S.found[it.id] === 1 && collOf(it.id);
-  if (g && !S.coll[g.id] && collHave(g) === g.ids.length) { G.st8('samling_klar'); G.st8(`samling_klar_${g.id}`); setTimeout(() => say1(L(['Collection complete: {0}! Collect the reward in the book.', 'Samlingen är hel: {0}! Hämta belöningen i samlarboken.'], L(g.name))), 700); }
+  const g = collOf(it.id);
+  if (g && S.found[it.id] === collNext(g) && collMot(g) === g.ids.length) { G.st8('samling_klar'); G.st8(`samling_klar_${g.id}`); setTimeout(() => say1(L(['Collection complete: {0}! Collect the reward in the book.', 'Samlingen är hel: {0}! Hämta belöningen i samlarboken.'], L(g.name))), 700); }
   play('ding', 1, 1 + R.found * 0.03);
   setTimeout(() => play('klick', 0.5), FLY * 1000);
   R.fx.push({ k: 'spark', x: it.x + it.w / 2, y: it.y + it.h / 2, t: G.t });
@@ -176,12 +177,10 @@ function win() {
 export function useHint() {
   if (!R || R.over) return;
   const inGuide = R.guide >= 0 && GUIDE[R.guide][0] === 'hint';
-  // slut på ledtrådar: först gratisvägen, butiken högst en gång per rum (förut vid varje tryck)
+  // slut på ledtrådar: först gratisvägen, butiken högst en gång per spelpass
   if (S.hints <= 0 && !inGuide) {
     const free = L(['Free hints come with the daily gift and the daily room.', 'Gratis ledtrådar får du i dagens gåva och i dagens rum.']);
-    if (R.shopShown) { say1(free); play('fel', 0.4); return; }
-    R.shopShown = true;
-    G.show('shop', { mark: 'forstoring', pitch: `${L(['Out of hints.', 'Slut på ledtrådar.'])} ${free} ${L(['The Magnifying Glass gives you 10 right away.', 'Förstoringsglaset ger dig 10 direkt.'])}` });
+    if (!G.offer('forstoring', `${L(['Out of hints.', 'Slut på ledtrådar.'])} ${free} ${L(['The Magnifying Glass gives you 10 right away.', 'Förstoringsglaset ger dig 10 direkt.'])}`)) { say1(free); play('fel', 0.4); return; }
     G.st8('erbj_glas_knapp'); G.st8('butik_oppnad_ledtrad'); return;
   }
   const left = R.items.filter((x) => !x.found);
@@ -220,9 +219,9 @@ export function updateScene(dt) {
     if (R.t <= R.tickAt - 1 && R.t > 0) { R.tickAt = Math.ceil(R.t); play('tick', 0.7); }
     // Förstoringsglaset erbjuds när ett eller två föremål återstår och under 15 s är kvar (tidigast rum 3, en gång)
     const left = R.items.length - R.found;
-    if (!R.offered && left <= 2 && left > 0 && R.t < 15 && R.room >= 2 && S.hints <= 0 && !S.seen.offerGlas && !R.daily) {
+    if (!R.offered && left <= 2 && left > 0 && R.t < 15 && R.room >= 2 && S.hints <= 0 && !S.seen.offerGlas && !R.daily
+      && G.offer('forstoring', L(['So close! The Magnifying Glass points out what you are missing: 10 hints.', 'Så nära! Förstoringsglaset pekar ut det du saknar: 10 ledtrådar.']))) {
       R.offered = true; S.seen.offerGlas = 1; persist();
-      G.show('shop', { mark: 'forstoring', pitch: L(['So close! The Magnifying Glass points out what you are missing: 10 hints.', 'Så nära! Förstoringsglaset pekar ut det du saknar: 10 ledtrådar.']) });
       G.st8('erbj_glas');
     } else if (!R.offered && left <= 2 && left > 0 && R.t < 15 && S.hints > 0) { R.offered = true; say1(L(['Stuck? Tap the magnifier for a hint.', 'Fastnat? Tryck på förstoringsglaset för en ledtråd.'])); }
     if (R.t <= 0) { R.t = 0; R.over = true; play('tid_slut'); G.onTimeUp?.({ room: R.room, mode: R.mode, found: R.found, left: R.items.length - R.found, daily: R.daily }); }

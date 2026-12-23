@@ -66,3 +66,10 @@
 
 ## 23 dec
 - 2026-12-23 · **1.3 är ute** (READY_FOR_SALE, släppt 05:48). PPO-testet «Brevet först» är godkänt och igång sedan 22 dec 01:41 (Apple svarar «already running» på `starta`). Rekommenderat val: ingen ny App Store-version före 6 jan (14 dagar från 1.3), eftersom en ny version avslutar testet. Ändringar går ut som självuppdatering.
+- 2026-12-23 · **Balansrundan (grenen `balans`, blir självuppdatering 1.4.0, inte släppt än).** Mätt 1.3: alla 60 lägen klara dag 5, 1 640 nycklar utan användning dag 24, nytt 5 av 14 dagar. Valen:
+  - Dörr 2 och 3 kostar som förut (3 och 4), sedan 8–66 nycklar. Den som började före 1.4 behåller de gamla priserna (`S.pv` = 1).
+  - Nycklarna köper nu tapeter och golv: fem av varje till varje rum, 5–14 nycklar, från rumskortet eller skylten i himlen. Bara färg och mönster byts, sakerna göms på samma platser, och dagens rum har alltid det gamla. Inga nya köp för pengar.
+  - Samlingarna har silver (8 fynd av varje sak) och guld (25). LETA växlar mellan rummen i stället för att ge samma rum om och om igen.
+  - Första fyndet ger en nyckel direkt. Sviten räknar städade dagar och börjar aldrig om, och kvällsnotisen har ingen nedräkning. Game Center-prestationen räknar fortfarande dagar i rad.
+  - Högst ett erbjudande som visar sig självt per spelpass (`G.offer`).
+  - Mätningen `js/balans8.js` (nivå = klarade lägen). Provet: `tools/balans-prov.mjs`, med i `npm test`.
