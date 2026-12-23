@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Pebblepond Curl i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
 // kategori Games → Sports, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).

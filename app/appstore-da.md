@@ -50,11 +50,12 @@ skjulte genstande,find,søg,gåde,detektiv,mysterie,loft,hus,arv,breve,daglig,af
 
 **What's New**
 ```
-Game Center er her:
-• 17 præstationer med håndtegnede medaljer
-• Ranglister for stjerner, bedste kombo og dagens rum
-• Verden i dagens rum viser de hurtigste tider i hele verden
-• Del åbner iPhonens delingsmenu
+Alt er tegnet om:
+• Alle rum, møbler og skjulte ting i ny, rigere pixelgrafik
+• Et nyt hus med små rum fulde af detaljer
+• Nye tapeter og gulve til hvert rum, for de nøgler du tjener
+• Sølv- og guldstempler i samlerbogen
+• Roligere stribe: en misset dag nulstiller den aldrig
 ```
 
 **Support URL**

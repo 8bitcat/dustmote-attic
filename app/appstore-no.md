@@ -50,11 +50,12 @@ finn,søk,gåte,detektiv,mysterium,loft,hus,arv,brev,daglig,avslappende,offline,
 
 **What's New**
 ```
-Game Center er her:
-• 17 prestasjoner med håndtegnede medaljer
-• Topplister for stjerner, beste kombo og dagens rom
-• Verden i dagens rom viser de raskeste tidene i hele verden
-• Del åpner iPhones delingsark
+Alt er tegnet på nytt:
+• Alle rom, møbler og skjulte ting i ny, rikere pikselgrafikk
+• Et nytt hus med små rom fulle av detaljer
+• Nye tapeter og gulv til hvert rom, for nøklene du tjener
+• Sølv- og gullstempler i samleboken
+• Roligere rekke: en dag du går glipp av, nullstiller den aldri
 ```
 
 **Support URL**

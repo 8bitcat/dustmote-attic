@@ -50,11 +50,12 @@ achar,encontrar,charada,detetive,mistério,sótão,casa,cartas,diário,relaxante
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Chegou o Game Center:
-• 17 conquistas com medalhas desenhadas à mão
-• Placares de estrelas, melhor combo e sala do dia
-• Mundo, na sala do dia, mostra os tempos mais rápidos do mundo todo
-• Compartilhar abre a folha de compartilhamento do iPhone
+Tudo foi redesenhado:
+• Todas as salas, os móveis e os objetos escondidos em uma pixel art nova e mais rica
+• Uma nova casa com salinhas cheias de detalhes
+• Novos papéis de parede e pisos para cada sala, com as chaves que você ganha
+• Carimbos de prata e ouro no livro de coleção
+• Sequência mais tranquila: um dia perdido nunca a zera
 ```
 
 **Support URL**

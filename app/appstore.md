@@ -53,11 +53,12 @@ gömda föremål,hitta,leta,gåta,pussel,detektiv,mysterium,vind,hus,arv,brev,da
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center är här:
-• 17 prestationer med handritade medaljer
-• Topplistor för stjärnor, bästa kombo och dagens rum
-• Världen i dagens rum visar de snabbaste tiderna i hela världen
-• Dela öppnar iPhones delningsruta
+Allt är omritat:
+• Alla rum, möbler och gömda saker i ny, rikare pixelgrafik
+• Ett nytt hus med små rum fulla av detaljer
+• Nya tapeter och golv till varje rum, för nycklarna du tjänar
+• Silver- och guldstämplar i samlarboken
+• Lugnare svit: en missad dag nollställer den aldrig
 ```
 
 **Support URL**

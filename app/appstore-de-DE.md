@@ -50,11 +50,12 @@ versteckte Objekte,suchen,finden,Rätsel,Detektiv,Geheimnis,Dachboden,Haus,Brief
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center ist da:
-• 17 Erfolge mit handgezeichneten Medaillen
-• Bestenlisten für Sterne, beste Kombo und den Raum des Tages
-• Welt im Raum des Tages zeigt die schnellsten Zeiten weltweit
-• Teilen öffnet das iPhone-Teilen-Menü
+Alles ist neu gezeichnet:
+• Alle Räume, Möbel und versteckten Dinge in neuer, reicherer Pixelgrafik
+• Ein neues Haus mit kleinen Räumen voller Details
+• Neue Tapeten und Böden für jeden Raum, bezahlt mit verdienten Schlüsseln
+• Silber- und Goldstempel im Sammelbuch
+• Ruhigere Serie: Ein verpasster Tag setzt sie nie zurück
 ```
 
 **Support URL**

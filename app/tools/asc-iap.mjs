@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Dustmote Attic köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i kronor med Sverige som basland (Apple räknar om övriga länder), konceptets
 // priser: Husnyckeln 49 kr, Förstoringsglas 29 kr, Nattlampa 19 kr (js/state.js PRODUCTS visar $-reserv på webben). Alla länder utom Kina. Spelets sida: js/shop.js.

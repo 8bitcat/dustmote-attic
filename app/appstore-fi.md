@@ -50,11 +50,12 @@ etsi,löydä,arvoitus,etsivä,mysteeri,ullakko,talo,kirjeet,rentouttava,offline,
 
 **What's New**
 ```
-Game Center on täällä:
-• 17 saavutusta käsin piirretyin mitalein
-• Tulostaulut tähdille, parhaalle kombolle ja päivän huoneelle
-• Maailma päivän huoneessa näyttää nopeimmat ajat kaikkialta
-• Jaa avaa iPhonen jakovalikon
+Kaikki on piirretty uudelleen:
+• Kaikki huoneet, huonekalut ja piilotetut esineet uudella, rikkaammalla pikseligrafiikalla
+• Uusi talo, jonka pienet huoneet ovat täynnä yksityiskohtia
+• Uudet tapetit ja lattiat joka huoneeseen ansaituilla avaimilla
+• Hopea- ja kultaleimat keräilykirjassa
+• Rauhallisempi putki: väliin jäänyt päivä ei koskaan nollaa sitä
 ```
 
 **Support URL**

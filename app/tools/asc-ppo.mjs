@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Product Page Optimization (bonus 13) för Dustmote Attic via App Store Connect API. Kopierad från
 // mobilfabriken-konsol/app/tools/asc-ppo.mjs (20 dec) och anpassad.
 // Testet «Brevet först»: faster Ottilias brev med rubriken «Ett hus fullt av hemligheter» som första bild

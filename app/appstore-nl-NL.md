@@ -50,11 +50,12 @@ zoeken,vinden,raadsel,detective,mysterie,zolder,huis,brieven,dagelijks,voorwerp,
 
 **What's New**
 ```
-Game Center is er:
-• 17 prestaties met handgetekende medailles
-• Ranglijsten voor sterren, beste combo en de kamer van de dag
-• Wereld in de kamer van de dag toont de snelste tijden overal
-• Delen opent het deelmenu van de iPhone
+Alles is opnieuw getekend:
+• Alle kamers, meubels en verborgen voorwerpen in nieuwe, rijkere pixelart
+• Een nieuw huis met kleine kamers vol details
+• Nieuw behang en nieuwe vloeren voor elke kamer, met de sleutels die je verdient
+• Zilveren en gouden stempels in het verzamelboek
+• Rustigere reeks: een gemiste dag zet hem nooit terug
 ```
 
 **Support URL**

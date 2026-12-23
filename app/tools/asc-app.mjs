@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Dustmote Attic i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
 // kategori Games → Puzzle, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
@@ -212,7 +213,7 @@ async function bilder() {
 async function bilderFor(sv, mapp) {
   const sets = await alla(`/v1/appStoreVersionLocalizations/${sv.id}/appScreenshotSets`);
   for (const B of BILDSET) {
-    const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
+    const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && /-\d+\.png$/.test(f)).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
     if (!filer.length) { console.log(`✗ inga ${B.prefix}*.png i ${mapp} – kör node tools/storebilder.mjs`); continue; }
     for (const f of filer) { const b = fs.readFileSync(path.join(mapp, f)); const w = b.readUInt32BE(16), h = b.readUInt32BE(20); if (w !== B.mått[0] || h !== B.mått[1]) throw new Error(`${f} är ${w}×${h}, ${B.typ} vill ha ${B.mått.join('×')}`); }
     let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);

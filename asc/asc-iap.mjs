@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Pebblepond Curls köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13. Priser i USD med USA som basland (Apple räknar om övriga länder):
 // den USD-nivå vars svenska pris ligger närmast kronpriset i KONCEPT.md. Alla länder utom Kina.

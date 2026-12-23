@@ -33,7 +33,7 @@ const { png } = await import('./nodcanvas.mjs');
 globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => VANNER, text: async () => JSON.stringify(VANNER) });
 // en spelare som kommit en bit in i huset: sex rum öppna, fem brev, en svit och dagens rum klart
 const nu = new Date(), idag = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
-localStorage.setItem('dustmote.save', JSON.stringify({ v: 1, keys: 6, hints: 4, lamps: 0, open: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 },
+localStorage.setItem('dustmote.save', JSON.stringify({ v: 1, pv: 2, keys: 30, hints: 4, lamps: 0, open: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 },
   done: { '0-dag': 3, '0-natt': 3, '0-skugga': 2, '0-ord': 3, '1-dag': 3, '1-natt': 2, '2-dag': 3, '2-natt': 1, '3-dag': 2, '4-dag': 3 }, letters: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 },
   gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, daily: { [idag]: { done: true, best: 58, stars: 3, tries: 2 } }, days: [idag], nick: 'Curious Quill',
   seen: { guide: 1, first: 1, firstFind: 1, offerHus: 1, combo: 1, tipGata: 1, tipSkugga: 1, decorTold: 8, decorN: 8 }, sessions: 9, tot: { rooms: 10, objects: 80, wrong: 6, hintsUsed: 3 }, t0: Date.now() - 6 * 864e5 }));

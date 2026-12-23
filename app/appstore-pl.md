@@ -50,11 +50,12 @@ szukaj,znajdź,zagadka,detektyw,tajemnica,strych,dom,listy,relaks,offline,przedm
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Nadchodzi Game Center:
-• 17 osiągnięć z ręcznie rysowanymi medalami
-• Rankingi gwiazdek, najlepszego kombo i pokoju dnia
-• Świat w pokoju dnia pokazuje najszybsze czasy na całym świecie
-• Udostępnij otwiera menu udostępniania iPhone'a
+Wszystko narysowane od nowa:
+• Wszystkie pokoje, meble i ukryte przedmioty w nowej, bogatszej grafice pikselowej
+• Nowy dom z małymi pokojami pełnymi szczegółów
+• Nowe tapety i podłogi do każdego pokoju, za zdobyte klucze
+• Srebrne i złote pieczątki w albumie kolekcjonera
+• Spokojniejsza seria: opuszczony dzień nigdy jej nie zeruje
 ```
 
 **Support URL**

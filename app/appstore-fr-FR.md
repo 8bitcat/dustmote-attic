@@ -50,11 +50,12 @@ trouver,chercher,énigme,devinette,détective,mystère,grenier,maison,lettres,qu
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center est là :
-• 17 succès avec des médailles dessinées à la main
-• Classements des étoiles, du meilleur combo et de la pièce du jour
-• Monde, dans la pièce du jour, montre les temps les plus rapides du monde entier
-• Partager ouvre la feuille de partage de l'iPhone
+Tout est redessiné :
+• Toutes les pièces, les meubles et les objets cachés dans un pixel art plus riche
+• Une nouvelle maison aux petites pièces pleines de détails
+• Nouveaux papiers peints et sols pour chaque pièce, avec les clés gagnées en jouant
+• Tampons d'argent et d'or dans le livre de collection
+• Série plus calme : un jour manqué ne la remet jamais à zéro
 ```
 
 **Support URL**

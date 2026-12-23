@@ -53,11 +53,12 @@ find,seek,spot,i spy,riddle,puzzle,detective,mystery,attic,house,letters,daily,o
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center is here:
-• 17 achievements with hand-drawn medals
-• Leaderboards for stars, best combo and the Daily Room
-• World in the Daily Room shows the fastest times everywhere
-• Sharing opens the iPhone share sheet
+Everything is redrawn:
+• All rooms, furniture and hidden things in new, richer pixel art
+• A new house with small rooms full of details
+• New wallpapers and floors for every room, paid with the keys you earn
+• Silver and gold stamps in the collector's book
+• Calmer streak: a missed day never resets it
 ```
 
 **Support URL**
@@ -91,11 +92,11 @@ https://8bitcat.github.io/dustmote-attic/
 
 7) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares times in today's daily room. Data is stored on our own server dustmote.8bitcat.io and is erased with "Reset my finder code" in Settings.
 
-8) Notifications: the game asks only after the first room is tidied, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (the daily room, a streak about to end, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to dustmote.8bitcat.io, which can send "a friend found everything in today's room in m:ss" (at most once a day). Turned off in Settings.
+8) Notifications: the game asks only after the first room is tidied, with its own explanation first ("Yes, remind me" / "Not now"). Local reminders (the daily room, an evening reminder, one reminder after 3 and 7 days) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to dustmote.8bitcat.io, which can send "a friend found everything in today's room in m:ss" (at most once a day). Turned off in Settings.
 
 9) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
 
 10) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
 
-11) New in 1.3: Game Center. Sign-in is silent and the game never waits for it; everything works without Game Center. Settings > Game Center opens the dashboard, and Daily > World opens today's Daily Room leaderboard (fastest time, resets every day). Leaderboards: stars, best combo and the daily room. 17 achievements are reported automatically from the player's progress. Sharing now uses the iOS share sheet. Earlier in 1.2: combos, collections, Aunt Ottilia's riddle, the Riddles mode, decorating the house and the seasonal Yule Attic (18 Dec to 6 Jan).
+11) New in 1.4: all graphics are redrawn (rooms, furniture, things, house, menus, icon). Keys can also be spent on wallpapers and floors (tap a room in the house > Wallpaper): looks only, the things are hidden in the same places, and the Daily Room always has the original look. The collector's book has silver and gold stamps. A missed day pauses the streak and never resets it. Since 1.3: Game Center (Settings > Game Center) with silent sign-in; everything works without it.
 ```

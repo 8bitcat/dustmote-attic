@@ -73,3 +73,10 @@
   - Första fyndet ger en nyckel direkt. Sviten räknar städade dagar och börjar aldrig om, och kvällsnotisen har ingen nedräkning. Game Center-prestationen räknar fortfarande dagar i rad.
   - Högst ett erbjudande som visar sig självt per spelpass (`G.offer`).
   - Mätningen `js/balans8.js` (nivå = klarade lägen). Provet: `tools/balans-prov.mjs`, med i `npm test`.
+- 2026-12-23 · **Omritningen (1.5.0, Opus 5.6).** All grafik är omritad i kod i spelets egen stil: 13 rum, möbler, 52 föremål, figurer, huset, menyer, tapeter, golv, appikon, startbild, App Store- och Game Center-bilder. Rekommenderade val:
+  - 1 bildpunkt är lika stor överallt. Rummen i huset är egna små teckningar, inte förminskade bilder.
+  - Balansrundans 1.4.0 är inslagen oförändrad. Bara utseendet på tapeter, golv, provbitar och stämplar är nytt.
+  - Ny App Store-version 1.5 direkt, eftersom ikonen och butiksbilderna visade gammal grafik (OMRITNING.md). PPO-testet stoppas inte.
+  - Bilderna i App Store-händelsen byts inte, den går ut 6 jan.
+  - Fel rättat från 1.3: skorstensröken skapade nya ytor varje bildruta som aldrig släpptes, troligen orsaken till att spelet kunde frysa för den med 12 klarade lägen eller fler.
+  - Tornsidan: https://kingensdator.taildec823.ts.net/rapport/dustmote-attic-omritning/

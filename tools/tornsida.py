@@ -10,7 +10,7 @@ G=[('hem','Huset',['hem-nyborjare','hem-langre','hem-alla']),
 N={'hem-nyborjare':'Ny spelare','hem-langre':'En bit in','hem-alla':'Hela huset öppet'}
 alla=[os.path.basename(f)[:-10] for f in sorted(glob.glob('tools/out/omritning/*-efter.png'))]
 G[-1][2] is None
-G=[(a,b,c or [x for x in alla if x.startswith('ruta-')]) for a,b,c in G]
+G=[(a,b,c or [x for x in alla if x.startswith('ruta-') and os.path.exists(f'tools/out/omritning/{x}-fore.png')]) for a,b,c in G]
 def spara(im,n,w=585):
     im=im.convert('RGB'); 
     if im.width!=w: im=im.resize((w,im.height*w//im.width),Image.LANCZOS)

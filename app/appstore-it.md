@@ -50,11 +50,12 @@ cercare,trovare,indovinello,detective,mistero,soffitta,casa,lettere,lente,indizi
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Arriva Game Center:
-• 17 obiettivi con medaglie disegnate a mano
-• Classifiche di stelle, miglior combo e stanza del giorno
-• Mondo, nella stanza del giorno, mostra i tempi più veloci in tutto il mondo
-• Condividi apre il foglio di condivisione dell'iPhone
+Tutto è stato ridisegnato:
+• Tutte le stanze, i mobili e gli oggetti nascosti in una pixel art nuova e più ricca
+• Una nuova casa con piccole stanze piene di dettagli
+• Nuove carte da parati e nuovi pavimenti per ogni stanza, con le chiavi che guadagni
+• Timbri d'argento e d'oro nel libro della collezione
+• Serie più tranquilla: un giorno saltato non la azzera mai
 ```
 
 **Support URL**

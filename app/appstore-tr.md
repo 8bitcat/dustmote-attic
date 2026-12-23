@@ -50,11 +50,12 @@ bul,ara,bilmece,dedektif,gizem,tavan arası,ev,mektup,rahatlatıcı,çevrimdış
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center geldi:
-• Elle çizilmiş madalyalarla 17 başarı
-• Yıldızlar, en iyi kombo ve günün odası için lider tabloları
-• Günün odasındaki Dünya, her yerden en hızlı süreleri gösterir
-• Paylaş, iPhone paylaşım menüsünü açar
+Her şey yeniden çizildi:
+• Tüm odalar, mobilyalar ve gizli eşyalar yeni, daha zengin piksel grafiklerle
+• Ayrıntılarla dolu küçük odalarıyla yeni bir ev
+• Kazandığın anahtarlarla her odaya yeni duvar kâğıtları ve zeminler
+• Koleksiyon kitabında gümüş ve altın damgalar
+• Daha sakin seri: kaçırılan bir gün seriyi asla sıfırlamaz
 ```
 
 **Support URL**

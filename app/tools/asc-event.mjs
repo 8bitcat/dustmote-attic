@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Dustmote Attic via API (apprapporten 18 dec, p3). Kopierad från Farm
 // Dreams verktyg. Händelsen pekar på Julvinden i spelet (s5, data.js SEASON), som finns från självuppdatering 1.1.6
 // och pågår till och med 6 januari 2027.

@@ -50,11 +50,12 @@ cari,temui,teka-teki,detektif,misteri,loteng,rumah,surat,harian,santai,objek,pet
 
 **What's New** (max 4,000 – sent only on updates, never on the first version)
 ```
-Game Center sudah tiba:
-• 17 pencapaian dengan pingat lukisan tangan
-• Papan pendahulu untuk bintang, kombo terbaik dan bilik harian
-• Dunia dalam bilik harian menunjukkan masa terpantas di seluruh dunia
-• Kongsi membuka helaian perkongsian iPhone
+Semuanya dilukis semula:
+• Semua bilik, perabot dan barang tersembunyi dengan pixel art baharu yang lebih kaya
+• Rumah baharu dengan bilik kecil yang penuh butiran
+• Kertas dinding dan lantai baharu untuk setiap bilik, dengan kunci yang anda peroleh
+• Cap perak dan emas dalam buku koleksi
+• Rentetan lebih tenang: hari yang terlepas tidak pernah memulakannya semula
 ```
 
 **Support URL**
