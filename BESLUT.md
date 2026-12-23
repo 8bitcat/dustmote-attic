@@ -80,3 +80,4 @@
   - Bilderna i App Store-händelsen byts inte, den går ut 6 jan.
   - Fel rättat från 1.3: skorstensröken skapade nya ytor varje bildruta som aldrig släpptes, troligen orsaken till att spelet kunde frysa för den med 12 klarade lägen eller fler.
   - Tornsidan: https://kingensdator.taildec823.ts.net/rapport/dustmote-attic-omritning/
+  - Inskickad: 1.5 bygge 5, inskick fe74f856 (WAITING_FOR_REVIEW 23 dec 15:44), AFTER_APPROVAL. Game Center-bilderna byts efter godkännandet i ett eget inskick.

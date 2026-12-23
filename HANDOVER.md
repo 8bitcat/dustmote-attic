@@ -1,20 +1,24 @@
-# HANDOVER – Dustmote Attic (avslutande överlämning 23 dec 2026)
+# HANDOVER – Dustmote Attic (omritningen, 23 dec 2026)
 
 ## Läget nu
-- **Inget arbete pågår.** Inga bakgrundsskal, vakter, loopar eller köplatser i sessionen.
-- **App Store:** 1.3 (bygge 4) är ute sedan 23 dec 05:48 (READY_FOR_SALE). Alla inskick är COMPLETE, inget ligger hos Apple.
-- **Game Center:** på i 1.3. 3 topplistor och 17 prestationer är LIVE, med medaljbild på alla 15 språk (hela kollen körd 23 dec, 0 fel).
-- **PPO-testet «Brevet först»** (experiment `b203e527-1206-4b28-84a0-387f962d0012`) är godkänt och igång sedan 22 dec 01:41 svensk tid.
-  50 % trafik, 15 språk, iPhone 6,9" och 6,5". Kör inte `starta` igen (409 «already running»). API:t visar läget APPROVED även när testet körs.
-- **Självuppdatering:** 1.3.0 «Game Center» på Pages (zip 200).
-- **App Store-händelsen «The Yule Attic»** visas till 6 jan och går ut av sig själv.
+- **Självuppdatering 1.5.0 «Allt är omritat»** är ute på Pages (sha kontrollerad 23 dec). Den innehåller balansrundans 1.4.0 (tapeter och golv).
+- **App Store 1.5** med ny ikon, nya butiksbilder och nyheter på 15 språk: bygge 5, WAITING_FOR_REVIEW sedan 23 dec 15:44 (inskick fe74f856), släpps automatiskt. Bygget är i TestFlight (Carl INSTALLED). 6,5-tumsbilderna är borttagna, Apple skalar 6,9-tumsbilderna.
+- **Game Center-bilderna** (17 medaljer) är omritade i `app/store/gc/`, men inte uppladdade än. Se punkt 1 nedan.
+- **PPO-testet «Brevet först»** (experiment `b203e527-1206-4b28-84a0-387f962d0012`) är igång sedan 22 dec 01:41 och stoppas inte av en ny version.
+  **App Store-bilderna byts med 1.5 (inskickad 23 dec).** Siffrorna före och efter bytet går inte att jämföra rakt av. Testets variant visar den gamla grafiken.
+  Nya variantbilder ritas med `node tools/storebilder.mjs alla --ppo`.
+- **App Store-händelsen «The Yule Attic»** visas till 6 jan med den gamla bilden och går ut av sig själv.
+- **Tornsidan före/efter:** https://kingensdator.taildec823.ts.net/rapport/dustmote-attic-omritning/ (byggs med `python tools/tornsida.py`).
 
-## Balansrundan 23 dec (grenen `balans`)
-- Klar men inte släppt. Går ut som självuppdatering 1.4.0, ingen ny App Store-version. Se BESLUT.md 23 dec.
+## Så är grafiken byggd (Opus 5.6, 23 dec)
+- `js/kit.js` ritkittet, `js/art.js` föremål och figurer, `js/mobler.js` möbler, väggar och golv, `js/hus.js` huset, `js/ram.js` rutor, knappar och logotyp.
+- `art(namn, k)`: k måste vara ett heltal, annars blir bilden randig.
+- Titta utan webbläsare: `node tools/sida.mjs [filter] [skala]` (env W, H, D, SPRAK) ritar varje skärm till `tools/out/sidor/`.
+- Ikon och startbild `tools/ikon.mjs`, medaljer `tools/gc-bilder.mjs`, butiksbilder `tools/storebilder.mjs alla` (cirka 2 min).
 - `npm test` kräver Sonniss-filerna i `audio/miljo/` (finns bara i spelets egen mapp, inte i en worktree).
 
 ## Väntar – gör detta när tornet väcker dig
-1. **Skicka ingen ny App Store-version före 6 jan 2027.** En ny version avslutar PPO-testet. Ändringar går ut som självuppdatering.
+1. **När 1.5 är READY_FOR_SALE:** byt de 17 Game Center-bilderna på 15 språk i ett eget inskick (`app/tools/asc-gamecenter.mjs`). Timkvoten delas av alla spel.
 2. **Från 6 jan, eller vid ett säkert resultat:** läs PPO-resultatet och gör den vinnande bildordningen till standard i nästa version.
    PPO-ikontestet väntar tills det är provat att xtool-bygget klarar alternativa ikoner.
 3. **Grafikkortet: AI-ljudet job-000051 är PAUSAT** (stoppvakten 16 dec). Ingen process och ingen PID att bevaka. Spelet har syntljud.
@@ -24,14 +28,14 @@
    När det är klart:
    - kolla att `ut-dm-kedja.log` slutar med «ALLT KLART»;
    - mät om med `node tools/prov-mix.mjs` och skriv nya `EFF` i js/sound.js;
-   - släpp med `node tools/slapp.mjs 1.3.1 "Musik och ljud"` (nästa lediga nummer).
+   - släpp med `node tools/slapp.mjs 1.5.1 "Musik och ljud"` (nästa lediga nummer).
 4. **Efter 6 jan:** Julvinden stängs själv (`julOpen` i js/data.js).
 
 ## Öppna frågor
 - Inga till Carl. De rekommenderade valen står i BESLUT.md (20–23 dec).
 
 ## Bevis
-- BESLUT.md (20–23 dec), git-taggen v1.3.0, commit c0fa6a9.
+- BESLUT.md (20–23 dec), git-taggarna v1.3.0 och v1.5.0 (a2823cc).
 - Prov av 1.3 (20 dec): `npm test` ALLT OK, `tools/gc-prov.mjs` 20/20. Skärmbilder i `shots/gc-*.png` och `shots/ppo-koll.png`.
 - ASC, ett verktyg i taget (nyckeln delas av alla sessioner, 429 är vanligt):
   - `node app/tools/asc-app.mjs koll | inskick`
