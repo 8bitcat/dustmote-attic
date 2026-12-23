@@ -52,9 +52,10 @@ const SLINGA = ['#e05a4a', '#f0c040', '#6ac06a', '#6a9ae0'];
 function drawDecor(c, hx, hy, hw, gy, t) {
   const on = new Map(decorOpen().map((d) => [d.id, decorVal(d)]).filter(([, v]) => v >= 0)), col = (id) => DECOR.find((d) => d.id === id).cols[on.get(id)];
   const cx = Math.round(V.W / 2), chx = Math.round(V.W / 2 + hw * 0.18);
+  const trang = hy - 32 < V.top + 64; // korta telefoner: flöjeln på högra taket och inte över resursraden
   if (on.has('rok')) for (let k = 0; k < 4; k++) { const u = ((t * 0.35 + k / 4) % 1 + 1) % 1; c.save(); c.globalAlpha = 0.75 * (1 - u); disc(c, chx + 6 + Math.sin(u * 6 + k) * 3 + u * 6, hy - 14 - u * 26, 2 + u * 4, col('rok')); c.restore(); }
-  if (on.has('flojel')) c.drawImage(pynt('flojel', col('flojel'), Math.round(Math.sin(t * 0.8) * 1.4)), cx - 13, hy - 32);
-  if (on.has('katt')) c.drawImage(pynt('katt', col('katt'), Math.round(Math.sin(t * 2) * 1.4)), cx - 39, hy - 13);
+  if (on.has('flojel')) c.drawImage(pynt('flojel', col('flojel'), Math.round(Math.sin(t * 0.8) * 1.4)), trang ? cx + 60 : cx - 13, trang ? hy + 1 : hy - 32);
+  if (on.has('katt')) c.drawImage(pynt('katt', col('katt'), Math.round(Math.sin(t * 2) * 1.4)), cx + 22, hy - 13);
   if (on.has('krans')) c.drawImage(pynt('krans', col('krans')), cx - 8, hy - 5);
   if (on.has('slinga')) {
     const y0 = hy + 51, v = col('slinga');

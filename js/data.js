@@ -1,7 +1,7 @@
 // Dustmote Attic – föremålen, rummen i Kvistgården, gammelfaster Ottilias brev, gåvorna och «Fler spel».
 // All text är par [engelska, svenska].
 
-// ---------- föremålen (spritenamn = id, js/sprites.js) ----------
+// ---------- föremålen (spritenamn = id, js/art.js) ----------
 export const OBJ = {
   key: ['Brass key', 'Mässingsnyckel'], watch: ['Pocket watch', 'Fickur'], seal: ['Owl seal', 'Ugglesigill'],
   quill: ['Quill pen', 'Fjäderpenna'], monocle: ['Monocle', 'Monokel'], teacup: ['Teacup', 'Tekopp'],

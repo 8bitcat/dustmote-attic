@@ -4,7 +4,6 @@
 import { compose, RW, RH } from '../js/room.js';
 import { ROOMS, OBJ_IDS } from '../js/data.js';
 import { sprite } from '../js/gfx.js';
-import { SPR } from '../js/sprites.js';
 const S = 3, cols = 4, ut = document.getElementById('ut'), q = new URLSearchParams(location.search);
 const vis = q.get('vis') || 'rum';
 if (vis === 'rum') {
@@ -17,7 +16,7 @@ if (vis === 'rum') {
     window.__antal = (window.__antal || []).concat([[ROOMS[i].id, R.items.length, R.decoys.length, R.slots]]);
   });
 } else {
-  const names = Object.keys(SPR); const S2 = 6, cw = 20;
+  const names = OBJ_IDS; const S2 = 6, cw = 20;
   ut.width = 10 * cw * S2; ut.height = Math.ceil(names.length / 10) * (cw + 6) * S2;
   const c = ut.getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#e0c99c'; c.fillRect(0, 0, ut.width, ut.height);
   names.forEach((n, i) => { const k = sprite(n); const x = (i % 10) * cw, y = Math.floor(i / 10) * (cw + 6); c.drawImage(k, x * S2 + 6, y * S2 + 6, k.width * S2, k.height * S2); c.fillStyle = '#000'; c.font = '14px sans-serif'; c.fillText(n, x * S2 + 4, (y + cw + 4) * S2); });

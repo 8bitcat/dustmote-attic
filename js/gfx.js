@@ -1,5 +1,5 @@
 // Ritytan och grafiken för Dustmote Attic. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
-// All grafik är handpixlad i koden (js/sprites.js, js/room.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
+// All grafik är handpixlad i koden (js/art.js, js/room.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket: mörkt ekträ, gulnat papper, mässing och lack, varmt dammigt ljus från en lykta.
 import { text, textW } from './font.js';
 import { art, antal, has } from './art.js';
