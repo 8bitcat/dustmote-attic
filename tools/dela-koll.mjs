@@ -7,7 +7,7 @@ import { startServer } from './serve.mjs';
 const lang = process.argv[2] || 'sv';
 const PORT = 9600 + Math.floor(Math.random() * 300);
 await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const LANK = 'https://apps.apple.com/app/id6846996345';
 let fel = 0;
 const ok = (v, s) => { console.log((v ? '✓ ' : '✗ ') + s); if (!v) fel++; };

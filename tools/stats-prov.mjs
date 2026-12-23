@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9800 + Math.floor(Math.random() * 90);
 const srv = await startServer(PORT);
-const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 393, height: 852 } });
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); const pg = await br.newPage({ viewport: { width: 393, height: 852 } });
 const hand = [];
 await pg.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
 await pg.route('**/stats.8bitcat.io/**', (r) => { const b = r.request().postData() || ''; hand.push(r.request().url().replace(/^https:\/\/stats\.8bitcat\.io/, '') + ' ' + b.slice(0, 300)); r.fulfill({ status: 204, body: '' }); });

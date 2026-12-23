@@ -9,7 +9,7 @@ import { execFileSync } from 'child_process';
 const gammal = process.argv.includes('--gammal');
 const PORT = 9800 + Math.floor(Math.random() * 90);
 const srv = await startServer(PORT);
-const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
 async function kor(status) {
   const pg = await br.newPage();

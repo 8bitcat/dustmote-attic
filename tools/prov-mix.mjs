@@ -11,7 +11,7 @@ const SEK = +arg('sek', 60), RUM = arg('rum', 'bibliotek'), UTAN = process.argv.
 const MAL = { tra: 14, natt: 14, kyl: 16, brasa: 18 };
 const PORT = 9400 + Math.floor(Math.random() * 150);
 const srv = await startServer(PORT);
-let br; try { br = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] }); } catch { br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); }
+let br; try { br = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); } catch { br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); }
 const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.route('**/dustmote.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
 for (const u of ['**/stats.8bitcat.io/**', '**/appar.8bitcat.io/**', '**/8bitcat.github.io/**']) await ctx.route(u, (r) => r.fulfill({ status: 204, body: '' }));

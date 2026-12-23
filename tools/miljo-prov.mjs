@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { startServer } from './serve.mjs';
 const PORT = 9600 + Math.floor(Math.random() * 150);
 const srv = await startServer(PORT);
-let br; try { br = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] }); } catch { br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); }
+let br; try { br = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); } catch { br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); }
 let fel = 0;
 const koll = (ok, t) => { console.log((ok ? '✓ ' : '✗ ') + t); if (!ok) fel++; };
 const SONNISS = ['vind_fonster_vissel', 'kok_kyl'];

@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9900 + Math.floor(Math.random() * 90);
 const srv = await startServer(PORT);
-const br = await chromium.launch(); let fel = 0;
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); let fel = 0;
 for (const ny of [true, false]) {
   const pg = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });
   const err = []; pg.on('pageerror', (e) => err.push(e.message));

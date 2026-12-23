@@ -6,7 +6,7 @@ import { startServer } from './serve.mjs';
 import { SC } from './scener.mjs';
 const [, , suf = 'efter', filt = ''] = process.argv;
 const W = +(process.env.W || 390), H = +(process.env.H || 844), LANG = process.env.SPRAK || 'sv', UT = process.env.UT || 'tools/out/omritning';
-const PORT = 9500 + Math.floor(Math.random() * 300), srv = await startServer(PORT), br = await chromium.launch(), fel = [];
+const PORT = 9500 + Math.floor(Math.random() * 300), srv = await startServer(PORT), br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), fel = [];
 fs.mkdirSync(UT, { recursive: true });
 const VAL = SC.filter(([n]) => !filt || new RegExp(filt).test(n));
 async function kor(del) {

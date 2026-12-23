@@ -9,7 +9,7 @@ const { startServer } = await import('./serve.mjs');
 const UT = new URL('../app/store/event/julvinden/', import.meta.url);
 fs.mkdirSync(UT, { recursive: true });
 const srv = await startServer(9330);
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 400, height: 800 } });
 await pg.route('**/*8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.goto('http://127.0.0.1:9330/?lang=en&jul=1'); await pg.waitForFunction(() => window.__dm?.ready);
