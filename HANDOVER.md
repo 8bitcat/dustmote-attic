@@ -1,5 +1,11 @@
 # HANDOVER – Dustmote Attic (avslutande överlämning 21 dec 2026, ~06:30)
 
+## Uppdatering 23 dec (gäller före texten nedan)
+- **1.3 är ute** (READY_FOR_SALE, 23 dec 05:48). Båda inskicken är COMPLETE.
+- **PPO-testet «Brevet först» är igång** sedan 22 dec 01:41. Kör inte `starta` igen (409 «already running»).
+- **Skicka ingen ny App Store-version före 6 jan.** Läs då resultatet och gör den vinnande bildordningen till standard (punkt 3 nedan).
+- Punkt 1 och 2 under «Väntar» är klara. AI-ljudet (job-000051) är fortfarande pausat.
+
 ## Läget nu
 - **Inget arbete pågår.** Inga bakgrundsskal, vakter, loopar eller köplatser i sessionen. Byggjobbet job-000344 är klart.
 - **App Store:** 1.2 (bygge 3) ute. **1.3 (bygge 4) inskickad 21 dec 06:06** i reviewSubmission
