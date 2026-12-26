@@ -6,7 +6,7 @@ import { L } from './i18n.js';
 import { play } from './sound.js';
 
 export const G = {
-  t: 0, screen: 'home', data: null, modal: null, mdata: null, queue: [], after: null,
+  t: 0, skydd: [], screen: 'home', data: null, modal: null, mdata: null, queue: [], after: null,
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
@@ -28,12 +28,23 @@ export const G = {
 // ---------- små meddelanden överst ----------
 let toast = null;
 export function say1(msg, kind = 'info') { toast = { msg, kind, t: G.t }; }
+// Guiden och små lappar anmäler sina rutor i G.skydd varje bildruta. Ett meddelande läggs på närmaste lediga plats (helst nedanför) och
+// täcker aldrig dem. Finns ingen ledig plats: null, och meddelandet väntar tills guiden har gått vidare.
+export function friPlats(x, w, h, onskad) {
+  const min = V.top + 2, max = V.H - V.bot - h - 2, mark = 3, rutor = G.modal ? [] : G.skydd;
+  const krock = (y) => rutor.some((r) => x < r.x + r.w + mark && x + w > r.x - mark && y < r.y + r.h + mark && y + h > r.y - mark);
+  const alla = [onskad, ...rutor.flatMap((r) => [Math.ceil(r.y + r.h) + 6, Math.floor(r.y) - h - 6])];
+  const fria = alla.filter((y, i) => !krock(y) && (i === 0 || (y >= min && y <= max)));
+  return fria.length ? fria.sort((a, b) => (a < onskad) - (b < onskad) || Math.abs(a - onskad) - Math.abs(b - onskad))[0] : null;
+}
 export function drawToast(c) {
   if (!toast) return;
   const age = G.t - toast.t;
   if (age > 2.6) { toast = null; return; }
   const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
-  const y = V.top + 40 + Math.round(Math.max(0, 1 - age * 8) * -20), x = Math.round(V.W / 2 - w / 2);
+  const x = Math.round(V.W / 2 - w / 2), plats = friPlats(x, w, h, V.top + 40);
+  if (plats === null) { toast.t = G.t; return; }   // guiden tar all plats: vänta
+  const y = plats + (G.skydd.length ? 0 : Math.round(Math.max(0, 1 - age * 8) * -20));   // glider inte in när guiden syns, då kunde den åka över guidens ruta
   panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'paper', false);
   lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.re0 : PAL.ink1 }));
 }

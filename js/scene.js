@@ -412,6 +412,7 @@ function drawGuide(c) {
   if (step[0] === 'room') y = mid > vy + vh / 2 ? Math.max(vy + 4, T[1] - h - 12) : Math.min(vy + vh - h - 4, T[1] + T[3] + 12);
   const x = Math.round((V.W - w) / 2);
   panel(c, x, y, w, h, 'paper', false);
+  G.skydd.push({ x, y, w, h }, { x: T[0], y: T[1], w: T[2], h: T[3] });   // meddelanden täcker varken rutan eller målet
   // pil mot målet
   { const ax = Math.round(Math.max(x + 10, Math.min(x + w - 10, T[0] + T[2] / 2))), b = Math.sin(G.t * 6) * 2, up = y > mid; if (!up) for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y + h + 1 + i + b, 9 - i * 2, 1, PAL.pa1); else for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y - 2 - i + b, 9 - i * 2, 1, PAL.pa1); }
   text(c, L(step[1]), x + w / 2, y + 6, { align: 'c', color: PAL.re2 });

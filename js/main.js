@@ -109,7 +109,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt;
   if (!document.hidden) window.balans8?.tick(dt);
   ctx.reset?.(); ctx.imageSmoothingEnabled = false;
-  begin();
+  begin(); G.skydd = [];
   if (G.screen !== lastScreen) { lastScreen = G.screen; scrT = G.t; }
   if (G.modal !== lastModal) { lastModal = G.modal; anim.mT = G.t; }
   anim.t = G.t;
