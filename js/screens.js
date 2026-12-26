@@ -113,7 +113,7 @@ export function drawHome(c) {
   icon(c, 'hint', hx0, iy - (popH ? 1 : 0)); text(c, fmt(showH), V.cx + V.cw / 2 - 9, iy + 4 - (popH ? 1 : 0), { color: popH ? PAL.lamp : PAL.pa0 });
   panel(c, px, iy + 3, 11, 11, 'brass', false); rect(c, px + 5, iy + 5, 1, 7, PAL.ink0); rect(c, px + 2, iy + 8, 7, 1, PAL.ink0);
   { const st = `${totalStars()}/${ROOMS.length * MODES.length * 3}`; text(c, st, V.cx + V.cw - 11, iy + 4, { align: 'r', color: PAL.br1 }); spr(c, 's_star', V.cx + V.cw - 22 - textW(st), iy + 3); }
-  hit(hx0 - 2, iy - 4, px + 14 - hx0, 24, () => { G.st8('butik_oppnad_raknare'); G.show('shop', { mark: 'forstoring' }); });
+  hit(hx0 - 2, iy - 4, px + 14 - hx0, 24, () => { G.st8('butik_oppnad_raknare'); G.show('shop', { mark: 'forstoring', plats: 'raknare' }); });
 
   // ---- huset ----
   const C2 = houseCells(hx, hy, hw, ch);
@@ -398,7 +398,7 @@ M.timeup = (c, d) => {
   if (S.hints > 0) para(c, L(['Tip: the magnifier points out one thing (you have {0}).', 'Tips: förstoringsglaset pekar ut en sak (du har {0}).'], S.hints), r.x + 4, ty2 + 2, r.w - 8, { color: PAL.gr2, align: 'c' });
   let y = r.y + r.h - (lampBtn ? 54 : 24);
   if (S.lamps > 0) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s ({0} left)', 'Nattlampa: +30 s ({0} kvar)'], S.lamps), () => { S.lamps--; persist(); G.close(); extend(); play('lykta'); G.st8('nattlampa_fortsatt'); }, { kind: 'brass', icon: 'lamp' }); y += 30; }
-  else if (lampBtn) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s in 10 rooms', 'Nattlampa: +30 s i 10 rum']), () => { G.st8('butik_oppnad_tid'); G.modal = 'shop'; G.mdata = { mark: 'nattlampa' }; }, { kind: 'paper', icon: 'lamp' }); y += 30; }
+  else if (lampBtn) { button(c, r.x, y, r.w, 24, L(['Night Lamp: +30 s in 10 rooms', 'Nattlampa: +30 s i 10 rum']), () => { G.st8('butik_oppnad_tid'); G.modal = 'shop'; G.mdata = { mark: 'nattlampa', plats: 'tid' }; }, { kind: 'paper', icon: 'lamp' }); y += 30; }
   const bw = (r.w - 6) / 2;
   button(c, r.x, y, bw, 24, L(['Try again', 'Försök igen']), () => { const R = current(); G.then(() => startRoom(R.room, R.mode, R.daily ? { daily: true, seed: R.seed } : {})); }, { kind: 'red', icon: 'restore' });
   button(c, r.x + bw + 6, y, bw, 24, L(['House', 'Huset']), () => G.then(goHome), { kind: 'wood', icon: 'house' });
@@ -665,8 +665,8 @@ async function doBuy(k) {
 }
 const restoreSay = (n) => say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.']));
 M.shop = (c, d) => {
-  // mätningen: att butiken öppnades (varifrån står i händelsen före) och om ett erbjudande visades
-  if (!d.st8) { d.st8 = 1; G.st8('butik_oppnad'); if (d.pitch) G.st8('erbjudande_visat'); }
+  // mätningen: butiken öppnades och varifrån, och om ett erbjudande visades
+  if (!d.st8) { d.st8 = 1; try { window.stats8?.butik(d.plats || (d.pitch ? 'erbjudande_' + d.mark : 'flik')); } catch { /* ingen statistik */ } if (d.pitch) G.st8('erbjudande_visat'); }
   const r = modal(c, 244, 318 + (d.pitch ? wrap(d.pitch, 240).length * LINE + 4 : 0), L(['Shop', 'Butik']), G.close);
   let y = r.y;
   if (d.pitch) y += para(c, d.pitch, r.x + 2, y, r.w - 4, { color: PAL.re2, align: 'c' }) * LINE + 4;
