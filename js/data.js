@@ -175,7 +175,7 @@ export function julOpen(d = new Date()) {
 }
 // nycklar som krävs för att låsa upp rum i. Balansrundan 23 dec: de två första dörrarna kostar som förut, sedan växer priset.
 // Den som började före 1.4 behåller de gamla priserna (gammalt = true, se state.js doorCost)
-const DORRAR = [0, 3, 4, 8, 16, 24, 32, 40, 48, 54, 60, 66];
+const DORRAR = [0, 3, 4, 6, 13, 19, 26, 32, 38, 43, 48, 53];
 export const DOOR = (i, gammalt = false) => (i <= 0 ? 0 : gammalt ? 2 + i : DORRAR[i]);
 // ---------- tapeterna: nycklarnas andra användning. Fem tapeter och fem golv till varje rum. Bara färg och mönster byts, så sakerna göms på samma
 // platser. Dagens rum har alltid det gamla, så att det är lika för alla ----------
@@ -212,7 +212,7 @@ export const RUMSTAPET = [
   ['hav', 'sol', 'plommon', 'mint', 'natt', 'ek', 'valnot', 'korsbar', 'ask', 'bla'],
   ['plommon', 'mint', 'natt', 'terra', 'gradde', 'valnot', 'korsbar', 'ask', 'bla', 'ek'],
 ];
-export const TAPET_PRIS = (i, k) => 5 + (i >> 1) + (k % GOLV0);
+export const TAPET_PRIS = (i, k) => 8 + (i >> 2) + (k % GOLV0);
 export const TIME = (i, mode) => (i === JUL ? 165 : 0) || Math.round((i === 0 && mode === 'dag' ? 180 : ({ dag: 150, natt: 150, skugga: 140, ord: 140, gata: 165 })[mode] || 150) - Math.min(i, 11) * 3);
 export const RW = 216, RH = 232, FLOOR_Y = 172;                   // rummets storlek i pixlar och var golvet börjar
 
@@ -253,7 +253,7 @@ export const LETTERS = [
 ];
 
 // ---------- dagens gåva: sju kort, ett per dag man kommer. k = nycklar, h = ledtrådar ----------
-export const GIFTS = [{ k: 1 }, { h: 1 }, { k: 2 }, { h: 2 }, { box: 1 }, { k: 3 }, { k: 5, h: 3 }];
+export const GIFTS = [{ k: 6 }, { h: 1 }, { k: 8 }, { h: 2 }, { box: 1 }, { k: 10 }, { k: 16, h: 3 }];
 
 // smeknamn till kompislistan (ingen textinmatning)
 export const NICK_A = ['Dusty', 'Curious', 'Lucky', 'Quiet', 'Sunny', 'Brassy', 'Tiny', 'Misty', 'Merry', 'Sharp', 'Cozy', 'Jolly', 'Wise', 'Nimble', 'Mossy', 'Keen'];

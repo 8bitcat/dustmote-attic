@@ -81,3 +81,7 @@
   - Fel rättat från 1.3: skorstensröken skapade nya ytor varje bildruta som aldrig släpptes, troligen orsaken till att spelet kunde frysa för den med 12 klarade lägen eller fler.
   - Tornsidan: https://kingensdator.taildec823.ts.net/rapport/dustmote-attic-omritning/
   - Inskickad: 1.5 bygge 5, inskick fe74f856 (WAITING_FOR_REVIEW 23 dec 15:44), AFTER_APPROVAL. Game Center-bilderna byts efter godkännandet i ett eget inskick.
+
+## 26 dec
+- 2026-12-26 · **Balansen (självuppdatering 1.5.2).** Mätt mot reglerna, 0 missar. Dörrarna kostar lite mindre från dörr 5 (6–53 nycklar), tapeterna börjar på 8 nycklar, dagens gåva ger fler nycklar. Inga priser i kronor ändras. Köparen med husnyckeln kommer fram 1,9 gånger fortare (gränsen är 2).
+  - Köpskyddet är version 3. Butiken mäts nu med plats: flik, raknare, tid eller erbjudande_<vara>.
